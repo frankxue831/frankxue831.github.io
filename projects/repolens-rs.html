@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "RepoLens"
-description: RepoLens is an agent-facing repository memory and context layer for AI coding agents.
+description: RepoLens is an open-source Rust tool that gives coding agents repository context and typed memory across sessions.
 permalink: /projects/repolens-rs/
 lang: en
 alternate: /zh/projects/repolens-rs/
@@ -28,10 +28,8 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
         <p>
             <code>RepoLens</code> scans a repository into structured, immutable
             "packs," exposes that model through an {% include glossary-term.html term="mcp" %} server, and pairs it with
-            a typed, decaying memory graph. The goal isn't to write code for the
-            agent — it's to stop every new session from starting cold. It is a
-            private pre-release; the snapshot it describes is named under
-            <em>Evidence</em> below.
+            a typed, decaying memory graph. Agents can use the same pack and memory when they return to the project.
+            The source is available in <code>repolens-kit</code> on GitHub.
         </p>
 
         <figure class="fig">
@@ -86,41 +84,28 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
             instead of glossed.
         </p>
         <p>
-            <strong>A regression-locked benchmark over "more context must be
-            better."</strong> Whether an agent's context is actually improving
-            has no answer without a measurement, so RepoLens emits calibrated
-            evidence findings (agent-readable) and keeps a five-case eval
-            contract with one case regression-locked. <strong>Cost:</strong> the
-            contract is a maintenance burden, and the eval is scaffolding —
-            humans grade it; it isn't automated proof.
+            <strong>Grade context recovery with concrete tasks.</strong>
+            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/docs/superpowers/evals/first-agent-cases.json" rel="noopener noreferrer">six test cases</a>
+            ask questions an agent faces when it first opens a repository, including where to start making a change.
+            <strong>Cost:</strong> evaluating an agent's answers still takes a human reviewer.
         </p>
 
         <h2 id="evidence">Evidence</h2>
         <p>
-            A private working snapshot of <code>origin/main</code> — there is no
-            public source, crate, or docs page to inspect. What backs the claims
-            instead is the running surface: <code>scan</code>, <code>init</code>,
-            <code>brief --task</code>, <code>remember --file</code>,
-            <code>eval list / start</code>, <code>validate-plan --file</code>,
-            <code>state</code>, <code>compare-summaries</code>, and
-            <code>findings</code> are usable today through the CLI and MCP,
-            alongside the 26 MCP tools and the typed memory graph. The strongest
-            signal is the project's own <em>honest-status discipline</em> — a
-            published, per-surface map of what is shipped versus scaffolding, kept
-            deliberately calibrated so a future overclaim would stand out — and a
-            <code>dogfood</code> eval contract (five cases, one regression-locked)
-            that holds the line on context quality.
+            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md" rel="noopener noreferrer">README at <code>4ed7f21</code></a>
+            shows how to install the CLI from Git, scan a repository and recall a saved decision.
+            Its ripgrep example shows whether an anchored file still exists. If that file
+            changes, the next scan lets recall flag the edit. The reader still decides whether the note holds.
+            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/CHANGELOG.md" rel="noopener noreferrer">changelog</a>
+            lists this work under <em>Unreleased</em>.
         </p>
 
         <h2 id="next">Next</h2>
         <p>
-            The v0.1 milestone is what makes RepoLens legible as a product:
-            richer memory types — <code>Hypothesis</code>, <code>Constraint</code>,
-            <code>FailedAttempt</code>, <code>FrictionFinding</code> — and an
-            explicit <code>Confidence</code> enum (<code>TestValidated</code> /
-            <code>HumanVerified</code> / <code>ScanExtracted</code> /
-            <code>AgentAsserted</code>). Planned work remains uncommitted until
-            it is tied to a public milestone.
+            To try it on a repository you know, run <code>repolens scan --root .</code>
+            and <code>repolens init</code>. In <code>.repolens/known-constraints.md</code>,
+            review a draft rule and change its ID from <code>D-NNN</code> to <code>C-NNN</code>
+            to include it in plan checks.
         </p>
 
         <h2 id="limits">What it isn't</h2>
@@ -130,7 +115,6 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
             <li>Not a generic RAG store — memory is typed, grounded, and decays.</li>
             <li>Not multi-repo or org-wide memory today.</li>
             <li>No guarantee that recalled memory is correct.</li>
-            <li>{{ status_label }} — not a public-source project today.</li>
         </ul>
 
         <div class="project-detail__links">

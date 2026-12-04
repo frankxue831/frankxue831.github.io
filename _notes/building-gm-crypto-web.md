@@ -16,7 +16,7 @@ answer that today, you install a toolkit, find the right flags, and hope
 the defaults match the system you're comparing against.
 
 gm-crypto-web is my answer to that. It's a page at
-[frankxue.dev/gm-crypto-web](/gm-crypto-web/) where you can hash with SM3,
+[frankxue.dev/gm-crypto-web](/gm-crypto-web/?lang=en) where you can hash with SM3,
 encrypt and decrypt with SM4 (ECB and CBC), and generate keys, sign,
 verify, encrypt and decrypt with SM2, switching between hex and Base64.
 Nothing to install, nothing to configure.

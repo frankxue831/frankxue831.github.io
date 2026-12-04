@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "gm-crypto-rs — release history"
-description: The full release line for gm-crypto-rs, v0.6.0 through v1.18.0, including the cycles that merged without a published version.
+description: The full release line for gm-crypto-rs, v0.6.0 through v1.21.0, including the cycles that merged without a published version.
 permalink: /projects/gm-crypto-rs/releases/
 lang: en
 alternate: /zh/projects/gm-crypto-rs/releases/
@@ -13,7 +13,7 @@ alternate: /zh/projects/gm-crypto-rs/releases/
         gm-crypto-rs <em>release history</em>
     </h1>
     <p class="page-header__lede">
-        Every cycle from v0.6.0 to v1.18.0, newest first — including the ones
+        Every cycle from v0.6.0 to v1.21.0, newest first — including the ones
         that merged without a published version because they changed no output
         bytes. The case study is
         <a href="{{ '/projects/gm-crypto-rs/' | relative_url }}">here</a>.
@@ -25,6 +25,15 @@ alternate: /zh/projects/gm-crypto-rs/releases/
 <section class="section wrap reveal">
     <article class="project-detail prose">
         <dl class="version-grid">
+            <dt>v1.21.0</dt>
+            <dd>2026-11-30 — The C ABI adds compressed SEC1 public key import and export and support for building, parsing and verifying SM2 PKCS#10 certificate signing requests (131 to 158 entry points). The core crate tightens DER validation of key-usage bits. See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.21.0/CHANGELOG.md" rel="noopener noreferrer">v1.21.0 changelog</a>.</dd>
+
+            <dt>v1.20.0</dt>
+            <dd>2026-11-29 — The Rust <code>x509</code> feature adds SM2 PKCS#10 certificate signing requests. Callers can build a request, parse DER or PEM, and verify its self-signature. The C ABI has 131 entry points. See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.20.0/CHANGELOG.md" rel="noopener noreferrer">v1.20.0 changelog</a>.</dd>
+
+            <dt>v1.19.0</dt>
+            <dd>2026-11-24 — Rust adds import and export for compressed SEC1 SM2 public keys. The C ABI exposes HKDF-SM3, SM2 key generation and streaming hashing, pre-hashed signatures, and single-shot and streaming SM4-CTR (112 to 131 entry points). See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.19.0/CHANGELOG.md" rel="noopener noreferrer">v1.19.0 changelog</a>.</dd>
+
             <dt>v1.18.0</dt>
             <dd>2026-11-22 — Adds HKDF-SM3, SM2 key generation, and streaming SM2 hashing with pre-hashed signing and verification. Improves internal SM4 batching and wipes temporary buffers. The C ABI still has 112 entry points, and the minimum Rust version remains 1.87. The Rust API changes are additive and runtime dependencies are unchanged. See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.18.0/CHANGELOG.md" rel="noopener noreferrer">v1.18.0 changelog</a>.</dd>
 

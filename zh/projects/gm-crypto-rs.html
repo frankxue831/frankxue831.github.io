@@ -15,7 +15,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
         <em>gm-crypto-rs</em>
     </h1>
     <p class="page-header__lede">
-        国密 SM2 / SM3 / SM4 的纯 Rust 密码学库，已在 crates.io 发布。
+        用纯 Rust 实现国密 SM2、SM3 和 SM4，核心库以 <code>gmcrypto-core</code> 为名发布在 crates.io。
     </p>
 </section>
 
@@ -28,7 +28,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
             <strong>我负责的部分。</strong>我提出了最初的需求，并借助 AI 编程助手实现功能。我是 Rust 新手，主要关注实际使用体验，以及与 GmSSL 等现有实现的兼容性，并不经常逐行细审代码。起初，我自己复核改动；后来，为了提高效率，我把更多代码评审交给了遵循既定规则的 AI Agent。
         </p>
         <p>
-            <strong>目前的结果。</strong><code>gmcrypto-core</code> v1.18.0 已于 2026 年 11 月 22 日（UTC）在 crates.io 发布。CI 会核对标准测试向量，并将输出与 GmSSL 比对。GmSSL 对照实现（oracle）准备就绪且版本校验通过后，才会执行这项比对。如果准备或版本校验失败，CI 会发出警告并跳过比对，任务仍会通过。统计时序测试则在 x86-64 Linux runner 上，对选定路径检查时序泄漏回归。
+            <strong>目前的结果。</strong>核心库 <code>gmcrypto-core</code>、可选的 SIMD 后端 <code>gmcrypto-simd</code> 和 C 接口 <code>gmcrypto-c</code> 均于 2026 年 11 月 30 日（UTC）在 crates.io 发布，对应<a href="https://github.com/frankxue831/gm-crypto-rs/tree/v1.21.0" rel="noopener noreferrer">已签名的 v1.21.0 tag</a>。CI 会核对标准测试向量，并将输出与 GmSSL 比对。GmSSL 对照实现（oracle）准备就绪且版本校验通过后，才会执行这项比对。如果准备或版本校验失败，CI 会发出警告并跳过比对，任务仍会通过。统计时序测试则在 x86-64 Linux runner 上，对选定路径检查时序泄漏回归。
         </p>
         <p>
             <strong>使用限制。</strong>这个库没有经过独立审计；1.0 之前的那轮评审由两个 AI 模型以对抗方式进行。时序测试通过，只能作为测试条件下的证据，不能证明常量时间行为。
@@ -55,7 +55,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
         </div>
 
         <p class="try-online">
-            <strong>在线试用：</strong><a href="/gm-crypto-web/?lang=zh">国密在线工具</a>。在浏览器里调试 SM2/SM3/SM4，内置自检 11/11（SM3、SM4 对国标向量，SM2 做往返校验）；全部在本地计算，不上传数据。这个工具未经审计，请不要用生产密钥。
+            <strong>在线试用：</strong><a href="/gm-crypto-web/?lang=zh">国密在线工具</a>。这个 WebAssembly 工具<a href="https://github.com/frankxue831/gm-crypto-web/blob/75609f4d171c8813ded67f466fdf5f6e89feeb4b/Cargo.toml" rel="noopener noreferrer">使用 gmcrypto-core v1.21.0 构建</a>。内置的 11 项自检用国标向量核对 SM3 和 SM4，对 SM2 做往返校验。全部计算都在浏览器内完成，不上传数据。这个工具未经审计，请不要用生产密钥。
         </p>
 
 {% include picture.html src_base='/assets/img/gm-crypto-web/sm4'
@@ -81,15 +81,13 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
             v1.9 起整套都能从 C 调用。
         </p>
         <p>
-            已发布的
-            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">gm-crypto-rs-demo</a>
-            是面向使用者的示例与冒烟测试导览，覆盖散列、签名与验签、加解密、密钥交换和编码等代表性能力。它把依赖固定为
-            <code>gmcrypto-core = "=1.18.0"</code>，即当前版本；下文的源码行证据仍固定在 <code>v1.11.0</code>。
+            另有独立的命令行示例 <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>，把依赖固定为 <code>gmcrypto-core = "=1.21.0"</code>。
+            <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/docs/using-gmcrypto-core.zh-CN.md" rel="noopener noreferrer">中文使用指南</a>用可运行的示例讲解哈希、签名、加密和密钥交换。
         </p>
 
         <figure class="fig">
             {% include figures/gm-crypto-crates.zh.svg %}
-            <figcaption class="fig__cap">图 3.1 — crate 与 C ABI 结构（v1.4.0 共 85 个 FFI 入口，至 v1.8 未变；v1.9.0 起为 104 个，v1.13.0 起为 112 个，v1.17.0 仍为 112）</figcaption>
+            <figcaption class="fig__cap">图 3.1 — crate 与 C ABI 结构。C 接口的导出函数从 v1.4.0 的 85 个，增至 v1.9.0 的 104 个、v1.13.0 的 112 个、v1.19.0 的 131 个，到 v1.21.0 共 158 个。</figcaption>
         </figure>
 
         <h2 id="problem">要解决的问题</h2>
@@ -159,7 +157,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
             上面那套时序检查，会在改动密码代码的 PR 上跑，也会在 <code>main</code> 上每天跑一次，都跑在 GitHub 托管的 x86-64 Linux runner 上；核心在 <code>[lints]</code>
             表里禁掉了 unsafe（<code>unsafe_code = "forbid"</code>）。v0.14 那一轮还加了一套
             <code>cargo-fuzz</code>（libFuzzer）模糊测试，覆盖不可信输入上的解码 / 解密路径——
-            当时 16 个目标，到 v1.8 扩到 30 个，到 v1.12 是 35 个——挂在 nightly 上扫。
+            当时有 16 个目标，v1.8 增至 30 个，v1.12 增至 35 个。v1.20 把 PKCS#10 请求解析器纳入每晚的测试，共 36 个目标。
         </p>
         <p>
             这些都能自己去核对：源码、CI 工作流、{% include glossary-term.html term="dudect" %} harness 全是公开的；已发布的 <code>gmcrypto-core</code> crate、它的 <code>docs.rs</code> 文档、以及能跑的示例也都在。
@@ -194,7 +192,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
         </p>
         <dl class="version-grid">
             <dt>当前版本</dt>
-            <dd><strong>v1.18.0</strong>，2026-11-22（UTC）发布。新增 HKDF-SM3、SM2 密钥生成，以及 SM2 流式哈希和基于预计算摘要的签名与验签。改进 SM4 内部批处理，并清零临时缓冲区。C ABI 仍有 112 个入口，最低 Rust 版本仍为 1.87。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.18.0/CHANGELOG.md" rel="noopener noreferrer">v1.18.0 变更日志</a>。</dd>
+            <dd><strong>v1.21.0</strong>，2026-11-30（UTC）发布。C 调用方可以导入、导出压缩格式的 SM2 公钥，也可以生成、解析 PKCS#10 证书签名请求并验证其签名。核心库还收紧了对密钥用途位的 DER 编码校验。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.21.0/CHANGELOG.md" rel="noopener noreferrer">v1.21.0 变更日志</a>。</dd>
 
             <dt>版本缺口</dt>
             <dd>已发布的版本线上有五处缺口——v0.14、0.17–0.23、v1.5、v1.10、v1.14–v1.15——它们都没改动任何输出字节。</dd>
@@ -231,7 +229,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
             <a href="https://docs.rs/gmcrypto-core" rel="noopener noreferrer">docs.rs ↗</a>
             <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/LICENSE-APACHE" rel="noopener noreferrer">Apache-2.0 ↗</a>
             <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/LICENSE-MIT" rel="noopener noreferrer">MIT ↗</a>
-            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">示例 ↗</a>
+            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">命令行示例 ↗</a>
             <a href="{{ '/zh/projects/' | relative_url }}">← 全部作品</a>
         </div>
     </article>

@@ -47,16 +47,16 @@ alternate: /zh/projects/
                 Pure-Rust SM2&nbsp;/&nbsp;SM3&nbsp;/&nbsp;SM4 SDK for the
                 Chinese national crypto standards, with constant-time-designed
                 secret paths and an in-CI dudect leak-regression harness.
-                Public <strong>{{ project.release }}</strong> on
-                <a href="{{ project.crate_url }}" rel="noopener noreferrer">crates.io</a>
+                Core library <a href="{{ project.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>
+                <strong>{{ project.release }}</strong> on crates.io
                 — version-by-version evidence on its release-history page.
                 <a href="{{ project.detail_url | relative_url }}" class="work-list__more">{{ t.list.read_more }}</a>
                 {% when 'repolens-rs' %}
                 A repository memory and context layer for AI coding agents.
                 It exposes 26 MCP tools and pairs structured repository context
                 with typed, decaying memory so agents can keep a durable model
-                of a project across sessions. {{ project.status_label.en }}.
-                Private project — no public source link.
+                of a project across sessions.
+                <a href="{{ project.repo_url }}" rel="noopener noreferrer">Browse repolens-kit on GitHub</a>.
                 <a href="{{ project.detail_url | relative_url }}" class="work-list__more">{{ t.list.read_more }}</a>
                 {% when 'ghrunners' %}
                 A macOS CLI that tells you, in one run, why a self-hosted

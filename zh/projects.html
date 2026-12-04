@@ -39,12 +39,12 @@ alternate: /projects/
                 {% case project.slug %}
                 {% when 'gm-crypto-rs' %}
                 国密 SM2 / SM3 / SM4 的纯 Rust SDK。涉密路径按常量时间设计，
-                CI 里用 dudect 做时序泄漏检查。公开版
-                <strong>{{ project.release }}</strong> 在
-                <a href="{{ project.crate_url }}" rel="noopener noreferrer">crates.io</a>。按版本展开的证据，写在发布历史那一页。
+                CI 里用 dudect 做时序泄漏检查。核心库
+                <a href="{{ project.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>
+                <strong>{{ project.release }}</strong> 已在 crates.io 发布。按版本展开的证据，写在发布历史那一页。
                 <a href="{{ project.zh_detail_url | relative_url }}" class="work-list__more">{{ t.list.read_more }}</a>
                 {% when 'repolens-rs' %}
-                给 AI 编程 Agent 用的仓库记忆与上下文：经 MCP 暴露 26 个工具，记忆有类型、会衰减。{{ project.status_label.zh }}。私有项目——暂无公开源码链接。
+                给 AI 编程 Agent 用的仓库记忆与上下文。26 个 MCP 工具让 Agent 跨会话读取仓库信息，并保留按类型管理、会衰减的记忆。<a href="{{ project.repo_url }}" rel="noopener noreferrer">在 GitHub 查看 repolens-kit 源码</a>。
                 <a href="{{ project.zh_detail_url | relative_url }}" class="work-list__more">{{ t.list.read_more }}</a>
                 {% when 'ghrunners' %}
                 macOS 上的命令行工具，跑一次就能看出 self-hosted GitHub Actions runner 为什么卡住。只读观测（launchd 域、PID、进程树、日志、可选 GitHub API），外加受控的 launchd 控制；缺项降级为部分输出，而不是硬失败。当前状态：{{ project.status_label.zh }}。本地原型——暂无公开源码链接。

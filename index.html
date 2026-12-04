@@ -25,7 +25,7 @@ alternate: /zh/
             </p>
 
             <p class="hero__lede">
-                The projects here are mostly written in Rust: gm-crypto-rs is a library for China's SM2, SM3 and SM4 cryptography standards, published on crates.io; the tools for AI coding agents and CI runners are private projects; and the explainer-video pipeline is written in Python, with public source and pre-release status.
+                Most of these projects are written in Rust. gm-crypto-rs implements China's SM2, SM3 and SM4 cryptography standards. Its core library is on crates.io as gmcrypto-core. RepoLens gives AI coding agents repository context and memory, and its source is public. My CI runner tool is a private prototype. The Python explainer-video pipeline is also public and still in pre-release.
             </p>
 
             <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
@@ -67,9 +67,7 @@ alternate: /zh/
             </ul>
 
             <p class="hero-proof__note">
-                Only public-tagged work is independently verifiable here.
-                Private work is summarized without source links or
-                release claims.
+                The case studies link to public source where available and identify which projects have published releases.
             </p>
         </aside>
     </div>
@@ -114,8 +112,8 @@ alternate: /zh/
         <div class="preview__body">
             <p>
                 <strong>gm-crypto-rs</strong> is a pure-Rust library for China's
-                SM2, SM3 and SM4 cryptography standards, published on
-                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">crates.io</a>.
+                SM2, SM3 and SM4 cryptography standards. Its core crate is
+                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>.
                 While working with Chinese cryptographic tools, I found relatively few related tools in the Rust ecosystem, which led me to start this project. The case study covers the problem, how
                 the work was divided, the evidence, and what it doesn't claim,
                 including that it has not been independently audited.

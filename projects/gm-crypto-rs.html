@@ -15,8 +15,8 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
         <em>gm-crypto-rs</em>
     </h1>
     <p class="page-header__lede">
-        A pure-Rust library for China's SM2, SM3 and SM4 cryptography
-        standards, published on crates.io.
+        A pure-Rust implementation of China's SM2, SM3 and SM4 cryptography
+        standards. The library is published on crates.io as <code>gmcrypto-core</code>.
     </p>
 </section>
 
@@ -30,8 +30,9 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             used AI coding assistants to implement features. I am new to Rust and focus primarily on practical usability and compatibility with existing implementations such as GmSSL. I do not regularly review the code line by line. Initially, I reviewed changes myself; later, to improve efficiency, I shifted more of the code review to AI agents following defined rules.
         </p>
         <p>
-            <strong>Outcome.</strong> <code>gmcrypto-core</code> v1.18.0 is on
-            crates.io (published 2026-11-22, UTC). CI checks the standard test
+            <strong>Outcome.</strong> The core library (<code>gmcrypto-core</code>), its optional SIMD backend
+            (<code>gmcrypto-simd</code>) and its C bindings (<code>gmcrypto-c</code>) reached crates.io on
+            2026-11-30 (UTC) at the <a href="https://github.com/frankxue831/gm-crypto-rs/tree/v1.21.0" rel="noopener noreferrer">signed v1.21.0 tag</a>. CI checks the standard test
             vectors and compares outputs against GmSSL. That comparison runs
             only when the GmSSL oracle's provisioning and version check
             succeed; if either fails, the comparison is skipped with a warning
@@ -67,8 +68,9 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
 
         <p class="try-online">
             <strong>Try it in the browser:</strong>
-            <a href="/gm-crypto-web/?lang=en">SM2 / SM3 / SM4 Online Tool</a>. Debug SM2/SM3/SM4 in your
-            browser. Built-in self-test 11/11: SM3/SM4 against the GB/T vectors, SM2 by round trip. Everything runs locally and nothing is uploaded. The tool is
+            <a href="/gm-crypto-web/?lang=en">SM2 / SM3 / SM4 Online Tool</a>.
+            This WebAssembly tool <a href="https://github.com/frankxue831/gm-crypto-web/blob/75609f4d171c8813ded67f466fdf5f6e89feeb4b/Cargo.toml" rel="noopener noreferrer">builds against gmcrypto-core v1.21.0</a>.
+            Its 11 self-checks cover GB/T vectors for SM3 and SM4 and round trips for SM2. Everything runs locally and nothing is uploaded. The tool is
             unaudited, so don't use production keys.
         </p>
 
@@ -102,19 +104,16 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             with GFNI on capable x86_64 CPUs. v1.17 fixes two dependency
             advisories and raises the MSRV to Rust 1.87, at the cost of slower
             SM2 field arithmetic.
-            The published
-            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">gm-crypto-rs-demo</a>
-            is a consumer and smoke-test tour of representative crate
-            capabilities, including hashing, signing and verification,
-            encryption and decryption, key exchange, and encoding flows. Its
-            dependency is pinned to <code>gmcrypto-core = "=1.18.0"</code>, the
-            current release; the source-line evidence below stays pinned to
-            <code>v1.11.0</code>.
+            The separate CLI sample
+            <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>
+            pins its library dependency to <code>gmcrypto-core = "=1.21.0"</code>.
+            Its <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/docs/using-gmcrypto-core.md" rel="noopener noreferrer">usage guide</a>
+            pairs runnable examples with explanations of hashing, signatures, encryption and key exchange.
         </p>
 
         <figure class="fig">
             {% include figures/gm-crypto-crates.svg %}
-            <figcaption class="fig__cap">fig. 3.1 — crate &amp; C ABI surface (85 entry points at v1.4.0, unchanged through v1.8; 104 as of v1.9.0, 112 as of v1.13.0, still 112 at v1.17.0)</figcaption>
+            <figcaption class="fig__cap">fig. 3.1 — crate &amp; C ABI surface. Exported C entry points grew from 85 at v1.4.0 to 104 at v1.9.0, 112 at v1.13.0, 131 at v1.19.0 and 158 at v1.21.0.</figcaption>
         </figure>
 
         <h2 id="problem">The problem</h2>
@@ -234,7 +233,8 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             <code>[lints]</code> table. The v0.14 cycle added a
             <code>cargo-fuzz</code> (libFuzzer) harness over the
             untrusted-input decode / decrypt surface — sixteen targets then,
-            thirty as of v1.8, thirty-five as of v1.12 — run as a nightly sweep. All of it is inspectable: the source, the CI workflow, and
+            thirty at v1.8 and thirty-five at v1.12. The PKCS#10 request parser brought
+            the nightly sweep to thirty-six targets in v1.20. All of it is inspectable: the source, the CI workflow, and
             the {% include glossary-term.html term="dudect" %} harness are public, alongside the published
             <code>gmcrypto-core</code> crate, its <code>docs.rs</code>
             reference, and the runnable demo.
@@ -285,7 +285,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
         </p>
         <dl class="version-grid">
             <dt>Current</dt>
-            <dd><strong>v1.18.0</strong>, published 2026-11-22 (UTC). Adds HKDF-SM3, SM2 key generation, and streaming SM2 hashing with pre-hashed signing and verification. Improves internal SM4 batching and wipes temporary buffers. The C ABI still has 112 entry points, and the minimum Rust version remains 1.87. See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.18.0/CHANGELOG.md" rel="noopener noreferrer">v1.18.0 changelog</a>.</dd>
+            <dd><strong>v1.21.0</strong>, published 2026-11-30 (UTC). C callers can import and export compressed SM2 public keys, and build, parse and verify PKCS#10 certificate signing requests. The core crate also tightens DER validation of key-usage bits. See the <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.21.0/CHANGELOG.md" rel="noopener noreferrer">v1.21.0 changelog</a>.</dd>
 
             <dt>Unpublished</dt>
             <dd>Five gaps in the published version line — v0.14, 0.17–0.23, v1.5, v1.10, v1.14–v1.15 — none of them changed an output byte.</dd>
@@ -324,7 +324,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             <a href="https://docs.rs/gmcrypto-core" rel="noopener noreferrer">docs.rs ↗</a>
             <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/LICENSE-APACHE" rel="noopener noreferrer">Apache-2.0 ↗</a>
             <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/LICENSE-MIT" rel="noopener noreferrer">MIT ↗</a>
-            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">Demo ↗</a>
+            <a href="https://github.com/frankxue831/gm-crypto-rs-demo" rel="noopener noreferrer">CLI sample ↗</a>
             <a href="{{ '/projects/' | relative_url }}">← All work</a>
         </div>
     </article>
