@@ -23,5 +23,5 @@
     en: "Built-in self-test 11/11: SM3/SM4 against the GB/T vectors, SM2 by round trip"
     zh: "内置自检 11/11（SM3、SM4 对国标向量，SM2 做往返校验）"
   note:
-    en: "Check SM2 / SM3 / SM4 inputs and outputs in the browser, without installing anything. Built on gm-crypto-rs compiled to WebAssembly; nothing leaves your browser."
-    zh: "不用装任何东西，在浏览器里就能调试 SM2 / SM3 / SM4 的输入输出。底层是编译成 WebAssembly 的 gm-crypto-rs，数据不离开浏览器。"
+    en: "Check SM2 / SM3 / SM4 inputs and outputs in your browser. Web build 75609f4 runs gmcrypto-core 1.21.0 compiled to WebAssembly. Keys and messages stay in your browser."
+    zh: "在浏览器里就能调试 SM2 / SM3 / SM4 的输入输出。网页构建 75609f4 使用编译为 WebAssembly 的 gmcrypto-core 1.21.0。密钥和消息都留在浏览器里。"

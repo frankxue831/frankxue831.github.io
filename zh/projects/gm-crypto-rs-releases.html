@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "gm-crypto-rs——版本线"
-description: gm-crypto-rs 从 v0.6.0 到 v1.18.0 的完整版本线，包含那几轮没有发版、直接合进主干的周期。
+description: gm-crypto-rs 从 v0.6.0 到 v1.21.0 的完整版本线，包含那几轮没有发版、直接合进主干的周期。
 permalink: /zh/projects/gm-crypto-rs/releases/
 lang: zh
 alternate: /projects/gm-crypto-rs/releases/
@@ -13,13 +13,22 @@ alternate: /projects/gm-crypto-rs/releases/
         gm-crypto-rs <em>版本线</em>
     </h1>
     <p class="page-header__lede">
-        从 v0.6.0 到 v1.18.0 的每一轮，新的在上面——也包括那几轮因为没改动任何输出字节、所以没发版就合进主干的周期。案例页在<a href="{{ '/zh/projects/gm-crypto-rs/' | relative_url }}">这里</a>。日期是 crates.io 的发布日期（UTC）；标着<em>未单独发版</em>的轮次没有发布日期。
+        从 v0.6.0 到 v1.21.0 的每一轮，新的在上面——也包括那几轮因为没改动任何输出字节、所以没发版就合进主干的周期。案例页在<a href="{{ '/zh/projects/gm-crypto-rs/' | relative_url }}">这里</a>。日期是 crates.io 的发布日期（UTC）；标着<em>未单独发版</em>的轮次没有发布日期。
     </p>
 </section>
 
 <section class="section wrap reveal">
     <article class="project-detail prose">
         <dl class="version-grid">
+            <dt>v1.21.0</dt>
+            <dd>2026-11-30 — C ABI 支持导入、导出 SEC1 压缩公钥，也支持生成、解析 SM2 PKCS#10 证书签名请求并验证其签名。C 接口从 131 个增至 158 个。核心库还收紧了对密钥用途位的 DER 编码校验。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.21.0/CHANGELOG.md" rel="noopener noreferrer">v1.21.0 变更日志</a>。</dd>
+
+            <dt>v1.20.0</dt>
+            <dd>2026-11-29 — Rust 的 <code>x509</code> 特性新增 SM2 PKCS#10 证书签名请求。调用方可以生成请求、解析 DER 或 PEM 格式，并验证请求自身的签名。C 接口共 131 个。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.20.0/CHANGELOG.md" rel="noopener noreferrer">v1.20.0 变更日志</a>。</dd>
+
+            <dt>v1.19.0</dt>
+            <dd>2026-11-24 — Rust 新增 SEC1 压缩格式的 SM2 公钥导入、导出。C 调用方可以使用 HKDF-SM3、SM2 密钥生成和流式哈希、基于预计算摘要的签名与验签，以及单次和流式 SM4-CTR。C 接口从 112 个增至 131 个。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.19.0/CHANGELOG.md" rel="noopener noreferrer">v1.19.0 变更日志</a>。</dd>
+
             <dt>v1.18.0</dt>
             <dd>2026-11-22 — 新增 HKDF-SM3、SM2 密钥生成，以及 SM2 流式哈希和基于预计算摘要的签名与验签。改进 SM4 内部批处理，并清零临时缓冲区。C ABI 仍有 112 个入口，最低 Rust 版本仍为 1.87。Rust API 只增不改，运行时依赖不变。详见 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.18.0/CHANGELOG.md" rel="noopener noreferrer">v1.18.0 变更日志</a>。</dd>
 

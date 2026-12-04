@@ -10,7 +10,7 @@
   status_label:
     en: "Released"
     zh: "已发布"
-  release: "v1.18.0"
+  release: "v1.21.0"
   release_source: public_tag
   repo_url: "https://github.com/frankxue831/gm-crypto-rs"
   crate_url: "https://crates.io/crates/gmcrypto-core"
@@ -27,21 +27,21 @@
   tags:
     en: ["Rust", "MCP", "Agent tooling"]
     zh: ["Rust", "MCP", "Agent 工具"]
-  status: private-pre-release
+  status: public-pre-release
   status_label:
-    en: "Private pre-release"
-    zh: "私有预发布"
-  release: "origin/main (private)"
-  release_source: private_main
+    en: "Public source, pre-release"
+    zh: "源码公开、预发布"
+  release: "main @ 4ed7f21"
+  release_source: public_main
   snapshot_label:
-    en: "private origin/main"
-    zh: "私有 origin/main"
-  repo_url:
+    en: "main @ 4ed7f21"
+    zh: "main @ 4ed7f21"
+  repo_url: "https://github.com/frankxue831/repolens-kit"
   crate_url:
   docs_url:
   detail_url: "/projects/repolens-rs/"
   zh_detail_url: "/zh/projects/repolens-rs/"
-  public_source: false
+  public_source: true
 
 - slug: ghrunners
   title: ghrunners

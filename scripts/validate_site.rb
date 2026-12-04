@@ -467,9 +467,16 @@ end
 internal_targets = Set.new
 Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   html = path.read
-  html.scan(%r{<(?:a|link)\b[^>]+\bhref=(['"])(.*?)\1}i).each do |match|
-    href = CGI.unescapeHTML(match[1])
-    source = path.relative_path_from(SITE).to_s
+  source = path.relative_path_from(SITE).to_s
+  html.scan(%r{<(a|link)\b[^>]+\bhref=(['"])(.*?)\2}i).each do |tag, _, value|
+    href = CGI.unescapeHTML(value)
+    # The demo reads the first lang query parameter before any saved preference.
+    link_path, _, query = href.delete_prefix(BASE_URL).partition("#").first.partition("?")
+    if tag.downcase == "a" && link_path == EXTERNAL_SUBSITE_PREFIX
+      lang = source.start_with?("zh/") ? "zh" : "en"
+      selected_lang = URI.decode_www_form(query).assoc("lang")
+      record(failures, "#{source}: demo link must select #{lang}: #{href}") unless selected_lang == ["lang", lang]
+    end
     target = generated_target_for(href)
     if target == :outside_site
       record(failures, "#{source}: internal link escapes _site: #{href}")
@@ -829,9 +836,8 @@ end
 # discipline: section shape + order, a per-decision cost cue (every decision
 # names a tradeoff), and no overclaims. gm-crypto-rs (public) additionally checks
 # the dudect caveat, the version history living under Evidence, and its public
-# source link. The private siblings instead carry load-bearing honest-status
-# phrases as regression guards, and must NOT show a public source link (already
-# enforced by private_source_pattern above). Headings match built HTML
+# source link. RepoLens links its public main-branch snapshot. The private
+# ghrunners source stays covered by private_source_pattern above. Headings match built HTML
 # (note the `&amp;` entity).
 case_study = {
   "projects/gm-crypto-rs/index.html" => {
@@ -901,14 +907,18 @@ case_study = {
                ["decisions", "Constraints &amp; key decisions"], ["evidence", "Evidence"],
                ["next", "Next"], ["limits", "What it isn't"]],
     cost: "Cost:", overclaims: %w[production-ready guaranteed secure],
-    must_include: ["warnings-only", "not the typed graph", "scaffolding"]
+    must_include: ["warnings-only", "not the typed graph", "scaffolding", "<dt>Snapshot</dt>", "Unreleased"],
+    forbid: ["private pre-release", "private origin/main"],
+    source_link: %(href="https://github.com/frankxue831/repolens-kit")
   },
   "zh/projects/repolens-rs/index.html" => {
     headings: [["what-it-is", "是什么"], ["problem", "要解决的问题"],
                ["decisions", "约束与关键决策"], ["evidence", "证据"],
                ["next", "下一步"], ["limits", "它不是什么"]],
     cost: "代价：", overclaims: ["生产就绪", "保证安全"],
-    must_include: ["只给 warning", "不是那张类型化记忆图", "脚手架"]
+    must_include: ["只给 warning", "不是那张类型化记忆图", "脚手架", "<dt>快照</dt>", "Unreleased"],
+    forbid: ["私有预发布", "私有 origin/main"],
+    source_link: %(href="https://github.com/frankxue831/repolens-kit")
   },
   # ghrunners: private/local — observability + guarded control, not read-only.
   # Guard the current local tag + the "guarded" framing, and forbid the stale
@@ -1016,7 +1026,7 @@ case_study.each do |relative, spec|
     record(failures, "#{relative}: release #{version} missing from Evidence (before Next)") unless next_i && (html.index(version) || 1 << 60) < next_i
   end
 
-  # gm-crypto-only: the now-public source link must be present.
+  # Check the public repository link where the case study names one.
   if spec[:source_link]
     record(failures, "#{relative}: missing public source link") unless html.include?(spec[:source_link])
   end
@@ -1702,19 +1712,19 @@ source_contracts = {
   # status is stated per project and that some work is private or pre-release,
   # and the featured case study's audit disclosure.
   "index.html" => ["View selected work", "Browse all notes",
-                   "Only public-tagged work is independently verifiable here.",
+                   "The case studies link to public source",
                    "I enjoy building software with AI coding assistants.",
-                   "the tools for AI coding agents and CI runners are private projects",
-                   "the explainer-video pipeline is written in Python, with public source and pre-release status.",
+                   "its source is public. My CI runner tool is a private prototype.",
+                   "The Python explainer-video pipeline is also public and still in pre-release.",
                    "including that it has not been independently audited"],
   "zh/index.html" => ["查看精选项目", "浏览全部笔记",
-                      "别人能自己核对的，只有已打公开标签（tag）的作品。",
+                      "案例页附有可公开查阅的源码链接",
                       "我喜欢借助 AI 编程助手做软件，也很享受这个过程。",
-                      "面向 AI 编程 Agent 和 CI runner 的工具目前是私有项目",
-                      "讲解视频生成流程则用 Python 编写，源码已公开，处于预发布阶段。",
+                      "源码已经公开。我的 CI runner 工具是私有原型。",
+                      "用 Python 写的讲解视频工具也公开了源码，目前处于预发布阶段。",
                       "这个库没有经过独立审计"],
-  "projects.html" => ["Private project — no public source link.", "Local prototype — no public source link."],
-  "zh/projects.html" => ["私有项目——暂无公开源码链接。", "本地原型——暂无公开源码链接。"],
+  "projects.html" => ["Browse repolens-kit on GitHub", "Local prototype — no public source link."],
+  "zh/projects.html" => ["在 GitHub 查看 repolens-kit 源码", "本地原型——暂无公开源码链接。"],
   "notes.html" => [
     'description: "Working notes on software engineering: evidence, interfaces, reliability, cryptography, CI, and the choices behind shipped systems."',
     "These are working notes on how software claims become inspectable"
@@ -1733,8 +1743,6 @@ source_contracts = {
     "/zh/notes/constant-time-warrant/",
     "/zh/notes/extraction-trigger/"
   ],
-  "projects/repolens-rs.html" => ["Planned work remains uncommitted until it is tied to a public milestone."],
-  "zh/projects/repolens-rs.html" => ["后续工作在绑定公开里程碑之前，不写成已承诺计划。"],
   # 2026-10-12: the GmSSL interop skip condition must stay visible wherever the
   # comparison is summarised outside the case study (which pins it in case_study).
   "_notes/byte-identity.md" => ["skipped with a warning"],

@@ -25,7 +25,7 @@ alternate: /
             </p>
 
             <p class="hero__lede">
-                这里收录了我的一些项目，大多用 Rust 编写：gm-crypto-rs 是实现国密 SM2、SM3、SM4 算法的密码学库，已在 crates.io 发布；面向 AI 编程 Agent 和 CI runner 的工具目前是私有项目；讲解视频生成流程则用 Python 编写，源码已公开，处于预发布阶段。
+                这里的项目大多用 Rust 编写。gm-crypto-rs 实现了国密 SM2、SM3、SM4 算法，核心库以 gmcrypto-core 的名称在 crates.io 发布。RepoLens 为 AI 编程 Agent 提供仓库上下文和记忆，源码已经公开。我的 CI runner 工具是私有原型。用 Python 写的讲解视频工具也公开了源码，目前处于预发布阶段。
             </p>
 
             <a href="{{ '/zh/projects/' | relative_url }}" class="hero__cta">
@@ -67,7 +67,7 @@ alternate: /
             </ul>
 
             <p class="hero-proof__note">
-                别人能自己核对的，只有已打公开标签（tag）的作品。私有项目只写概览——不挂源码链接，也不把本地状态写成正式发布。
+                案例页附有可公开查阅的源码链接，也会注明哪些项目已经发版。
             </p>
         </aside>
     </div>
@@ -109,9 +109,8 @@ alternate: /
         <p class="preview__label">案例</p>
         <div class="preview__body">
             <p>
-                <strong>gm-crypto-rs</strong> 是一个纯 Rust 的国密 SM2 / SM3 / SM4 密码学库，已在
-                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">crates.io</a>
-                发布。在使用国密工具的过程中，我发现 Rust 生态中的相关工具还比较少，于是开始了这个项目。案例页介绍了要解决的问题、工作的分工、验证依据，以及这些依据不能支持哪些结论。这个库没有经过独立审计。
+                <strong>gm-crypto-rs</strong> 是一个纯 Rust 的国密 SM2 / SM3 / SM4 密码学库，核心 crate 是
+                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>。在使用国密工具的过程中，我发现 Rust 生态中的相关工具还比较少，于是开始了这个项目。案例页介绍了要解决的问题、工作的分工、验证依据，以及这些依据不能支持哪些结论。这个库没有经过独立审计。
             </p>
             <a href="{{ featured.zh_detail_url | relative_url }}" class="preview__link">
                 阅读案例 <span aria-hidden="true">→</span>
