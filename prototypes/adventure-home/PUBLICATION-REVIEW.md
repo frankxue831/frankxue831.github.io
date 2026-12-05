@@ -1,8 +1,8 @@
 # Public-source review — 2026-12-05
 
-## Scope and conclusion
+## Original import at `580aaf8`
 
-The reviewed export comes from prototype source commit `90a226e7b684918c64c2887f72aa92e56d49cc4a`. It includes five runtime code files, two current scene images, the current art-direction document, and the accompanying source and migration notes.
+The following source, artwork and byte comparisons cover website import commit `580aaf8`. The reviewed export came from prototype source commit `90a226e7b684918c64c2887f72aa92e56d49cc4a`. It includes five runtime code files, two current scene images, the current art-direction document, and the accompanying source and migration notes.
 
 Source and content reviews found no blocking issue for publishing this bounded prototype in the existing public website repository. Publication preparation removes deployment-specific documentation and the unused earlier artwork, and explicitly excludes `prototypes/` from the Jekyll output. The runtime code and active images are preserved without changes.
 
@@ -40,10 +40,33 @@ Both WebP files contain only the VP8 image chunk: no EXIF, XMP or ICC metadata b
 - Independently recomputed both SM3 examples with Python `hashlib`. They match the two fixed, newline-free UTF-8 samples in the source. The UI does not claim arbitrary-input computation or a live cryptographic backend.
 - JavaScript syntax checks passed for `dist/app.js` and `dist/crypto-note.js`.
 - Byte comparison confirmed all five runtime code files and both active images match the source revision. Local HTML/CSS asset references resolve. Parsing the before/after Jekyll configuration confirmed that adding `prototypes/` to `exclude` is its only data change.
-- The historical browser results in README apply to the unchanged prototype runtime. No new UI behavior is introduced by this import.
+- The historical browser results in the README cover the original runtime imported at `580aaf8`. Commit `005653f` subsequently changed `dist/app.js`, `dist/index.html`, `dist/style.css` and `dist/crypto-note.css`, and added local fonts.
 
-The current workspace has no Ruby/Bundler runtime, so a full Jekyll build is not claimed locally. The draft pull request's existing **Site** workflow is the place to record Jekyll doctor, build, generated-site validation and image-budget results for the actual public commit.
+GitHub Actions ran the original import's Jekyll checks. [Site build for `580aaf8`](https://github.com/frankxue831/frankxue831.github.io/actions/runs/47497454416)
 
-## Remaining integration work
+## Production homepage verification
 
-The standalone prototype still has global full-screen CSS, an in-memory reader, its own language/theme state and a simple link to the existing site when JavaScript is unavailable. These are documented integration tasks in [MIGRATION.md](MIGRATION.md), not evidence that the prototype already meets the production site's routing, progressive-enhancement or Content-Security-Policy requirements.
+PR #139 integrates the mountain study into the English and Chinese production homepages. Merging the PR to `main` deploys both routes. The cabinet links to the three public case studies in the current locale. The standalone preview stays under `prototypes/`, outside the generated site.
+
+### Browser checks on 2026-12-05
+
+Served the generated `_site/` over local HTTP and opened each route in a fresh Chrome 158 context for each row below. Both `/` and `/zh/` passed all eight configurations. Request counts were taken from browser network events.
+
+| Browser condition | Viewport | OS preference / saved preference | Observed result on each route |
+| --- | --- | --- | --- |
+| JavaScript disabled | 320 × 568 | Dark / auto | Night image only. The static project list was 241px wide. |
+| JavaScript disabled | 390 × 844 | Light / auto | Day image only. The static list was 301px wide. |
+| Only `study.js` blocked | 320 × 568 | Light / auto | Day image only. The static list was 241px wide. |
+| Only `study.js` blocked | 390 × 844 | Dark / auto | Night image only. The static list was 301px wide. |
+| Only `study.js` blocked | 1280 × 800 | Light / dark | Night image only. The static list was 326px wide. |
+| Full JavaScript, reduced motion | 390 × 844 | Dark / auto | Night image only. Keyboard open, Escape, project navigation and browser Back passed. |
+| Full JavaScript | 1280 × 800 | Dark / light | Only the day image loaded initially. Selecting dark loaded the night image and kept the cabinet open. |
+| Full JavaScript | 1280 × 800 | Light / dark | Only the night image loaded initially. Selecting light loaded the day image and kept the cabinet open. |
+
+For each static fallback, all three project titles fit on one line. The list fit its contents without horizontal or vertical scrolling. The shutter and plaque were hidden. Tab reached successive project links and Enter opened the locale-specific Explainer Engine case study. The all-work link pointed to the matching projects index.
+
+In each enhanced configuration, Enter on the cabinet entry focused the first project. Escape closed the cabinet and returned focus to the shutter. Reopening, following the first case study and using browser Back returned to the same locale's homepage. The selected scene exposed its own localized image description.
+
+### Repository checks
+
+The integrated build passed `bundle exec jekyll doctor`, `bundle exec jekyll build`, `ruby scripts/validate_site.rb`, `ruby scripts/check_images.rb` and `node --check assets/js/study.js`. The generated directory contained both homepages and excluded `prototypes/`.

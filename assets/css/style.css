@@ -2796,7 +2796,7 @@ details.drawer .version-grid {
 /* Fixed header on JS-enhanced home page: transparent stone-arch wash over
    the study, transitioning cleanly to frosted Codex chrome once scrolled
    past the fold (zero layout jump). */
-html:not(.no-js) body.page--home .site-header {
+body.page--home.has-study .site-header {
     position: fixed;
     top: 0;
     left: 0;
@@ -2805,7 +2805,7 @@ html:not(.no-js) body.page--home .site-header {
                 border-color var(--dur) var(--ease),
                 backdrop-filter var(--dur) var(--ease);
 }
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .site-header {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-header {
     background: linear-gradient(rgba(30, 21, 14, 0.56), rgba(30, 21, 14, 0.22) 68%, transparent);
     background-clip: padding-box;
     background-repeat: no-repeat;
@@ -2813,51 +2813,51 @@ html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .site-he
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-html[data-theme="dark"]:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .site-header {
+[data-theme="dark"] body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-header {
     background: linear-gradient(rgba(8, 15, 24, 0.68), rgba(8, 15, 24, 0.28) 68%, transparent);
     background-clip: padding-box;
     background-repeat: no-repeat;
 }
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .site-mark__name {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__name {
     color: var(--study-ivory);
     text-shadow: 0 1px 10px rgba(10, 8, 5, 0.55);
 }
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .site-mark__glyph {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__glyph {
     color: var(--study-brass);
 }
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .nav-toggle__bar {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .nav-toggle__bar {
     background: var(--study-ivory);
 }
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch,
-html:not(.no-js) body.page--home:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch .primary-nav__num {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch,
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch .primary-nav__num {
     color: var(--study-ivory);
     text-shadow: 0 1px 8px rgba(10, 8, 5, 0.55);
 }
 @media (min-width: 760px) {
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link {
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link {
         color: rgba(246, 239, 226, 0.86);
         text-shadow: 0 1px 8px rgba(10, 8, 5, 0.52);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__num {
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__num {
         color: rgba(212, 174, 114, 0.82);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link:hover,
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link:focus-visible,
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link[aria-current="page"] {
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link:hover,
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link:focus-visible,
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link[aria-current="page"] {
         color: var(--study-ivory);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link::after,
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__link[aria-current="page"]::after {
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link::after,
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__link[aria-current="page"]::after {
         background: var(--study-brass);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .primary-nav__item--switch {
+    body.page--home.has-study:not(.study-scrolled) .primary-nav__item--switch {
         border-left-color: rgba(246, 239, 226, 0.28);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .theme-toggle {
+    body.page--home.has-study:not(.study-scrolled) .theme-toggle {
         color: var(--study-ivory);
     }
-    html:not(.no-js) body.page--home:not(.study-scrolled) .theme-toggle:hover,
-    html:not(.no-js) body.page--home:not(.study-scrolled) .theme-toggle:focus-visible {
+    body.page--home.has-study:not(.study-scrolled) .theme-toggle:hover,
+    body.page--home.has-study:not(.study-scrolled) .theme-toggle:focus-visible {
         color: var(--study-brass-bright);
         background: rgba(246, 239, 226, 0.12);
     }
@@ -2886,18 +2886,19 @@ body.page--home .hero {
 .study__img {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    user-select: none;
     pointer-events: none;
-    transition: opacity var(--study-theme-dur) ease-in-out;
+    background-position: center;
+    background-size: cover;
 }
-.study__img--day { opacity: 1; }
-.study__img--night { opacity: 0; }
-[data-theme="dark"] .study__img--night { opacity: 1; }
+/* Only the visible scene paints and requests its background image. The
+   same display switch exposes the matching localized image description. */
+.study__img--day { background-image: url("../img/study-day.webp"); }
+.study__img--night { display: none; background-image: url("../img/study-night.webp"); }
+[data-theme="dark"] .study__img--day { display: none; }
+[data-theme="dark"] .study__img--night { display: block; }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) .study__img--night { opacity: 1; }
+    :root:not([data-theme]) .study__img--day { display: none; }
+    :root:not([data-theme]) .study__img--night { display: block; }
 }
 
 /* Archway light drift + pixel-locked brass desk lamp glow (17.34%, 57.70%) */
@@ -3450,12 +3451,32 @@ body.page--home .hero {
     transform: translateY(3px);
 }
 
-/* No-JS baseline: cabinet is open and directly clickable, painting fills stage */
-html.no-js .study-shutter,
-html.no-js .study-plaque { display: none; }
-html.no-js .study-archive__item { opacity: 1; transform: none; }
-html.no-js .study__world { inset: 0; width: 100%; height: 100%; }
-html.no-js .study__img { object-fit: cover; }
+/* Until the cabinet is ready, keep its real links in normal flow. The
+   same layout serves disabled JS and a delayed or missing study script. */
+body:not(.has-study) .study {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-6);
+    height: auto;
+    min-height: 100svh;
+    padding: var(--space-8) var(--gutter);
+}
+body:not(.has-study) .study__world { position: static; height: auto; }
+body:not(.has-study) .study-cabinet,
+body:not(.has-study) .study__hud {
+    position: relative;
+    inset: auto;
+    width: min(100%, 24rem);
+    height: auto;
+    margin-inline: auto;
+}
+body:not(.has-study) .study-cabinet { z-index: 1; }
+body:not(.has-study) .study-cabinet__opening,
+body:not(.has-study) .study-archive { position: relative; }
+body:not(.has-study) .study-shutter,
+body:not(.has-study) .study-plaque { display: none; }
+body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .study__daylight,
@@ -3466,7 +3487,7 @@ html.no-js .study__img { object-fit: cover; }
 }
 
 @media print {
-    .study { display: none; }
+    .study, body:not(.has-study) .study { display: none; }
 }
 
 @media (min-width: 1600px) {

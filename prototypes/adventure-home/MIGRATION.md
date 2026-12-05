@@ -4,7 +4,7 @@
 
 The canonical website repository remains `frankxue831/frankxue831.github.io`. The production site uses Jekyll and GitHub Pages, with English at `/` and Chinese at `/zh/`. The current `CNAME` is `www.frankxue.dev`.
 
-This directory preserves a runnable design prototype while integration is developed on `feat/adventure-home`. It is excluded from the production build. Keep the existing domain and publication pipeline; the interaction demonstrated here does not require a new framework, application server or hosting provider.
+PR #139 puts the mountain study on both production homepages through `_includes/study-stage.html`. The three cabinet entries link to locale-specific project pages. Jekyll excludes the standalone preview under `prototypes/`. Merging to `main` deploys the integrated pages through GitHub Pages. [Production verification](PUBLICATION-REVIEW.md#production-homepage-verification)
 
 ## Design to retain
 
@@ -34,7 +34,7 @@ The first production integration should cover the homepage and one real project 
 
 The prototype's `frankxue-theme-preference` value is stored on the preview origin. Browser storage does not move automatically between that origin and the production domain.
 
-## Sequence
+## Original migration sequence
 
 1. Preserve this reviewed snapshot and its design notes.
 2. Implement the scene inside the existing site's homepage structure. Establish one complete path from cabinet to a real project page and back.
@@ -47,4 +47,4 @@ Once the integrated version covers the prototype, remove the duplicate runtime f
 
 ## Scope of the initial import
 
-The initial import adds this prototype and the `prototypes/` exclusion in `_config.yml`. It does not replace the production homepage, change existing project routes, alter `CNAME`, or perform the integration steps above.
+Commit `580aaf8` added the original preview and the `prototypes/` exclusion. Commit `d63caca` introduced the production Jekyll integration on the same PR.

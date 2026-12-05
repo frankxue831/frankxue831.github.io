@@ -26,11 +26,11 @@ Open <http://127.0.0.1:8000/>. No package installation, Jekyll build, API key, o
 
 ## Source and integration status
 
-This public snapshot was imported on 2026-12-05 from the reviewed Sites source commit `90a226e7b684918c64c2887f72aa92e56d49cc4a`. The five runtime code files and two active scene images are byte-identical to that revision. Publication preparation changes the accompanying documentation and adds the repository's `prototypes/` build exclusion.
+Import commit `580aaf8` copied five runtime files and two scene images byte for byte from Sites source `90a226e7b684918c64c2887f72aa92e56d49cc4a`. Commit `005653f` then revised four runtime files and added the self-hosted prototype fonts.
 
-The prototype lives in `prototypes/adventure-home/` on the `feat/adventure-home` development branch. It is a standalone design preview, not yet the Jekyll homepage. The repository's `_config.yml` excludes `prototypes/` from the generated production site.
+PR #139 integrates the mountain study into both production Jekyll homepages, `/` and `/zh/`. The shared include renders links to real case studies. This directory serves the standalone preview and is excluded from the Jekyll build. For the production experience, run `bundle exec jekyll serve` from the repository root and open either homepage.
 
-See [MIGRATION.md](MIGRATION.md) for the route into the existing bilingual site and [PUBLICATION-REVIEW.md](PUBLICATION-REVIEW.md) for this snapshot's public-source review. The original preview's deployment identity and access configuration are not part of this export.
+The migration map describes how the two implementations relate. The review record covers the initial import and the integrated homepage checks. [Migration map](MIGRATION.md) · [Verification record](PUBLICATION-REVIEW.md)
 
 ## Implemented experience
 
@@ -51,7 +51,7 @@ See [MIGRATION.md](MIGRATION.md) for the route into the existing bilingual site 
 
 This is one design preview, not a final selection of art direction. It uses two generated lighting variants and simple HTML/CSS/JavaScript. There is no character animation, free camera, physical simulation, application login, backend, or data collection. The original hosted preview used platform access control; this standalone export has no built-in access gate. Cabinet, discovery, reading and example state are kept in memory and reset on reload; the lighting preference is stored locally when available. The room is an invented artistic setting.
 
-This directory contains an independent prototype. Its scene, navigation and in-memory reading panels have not yet been connected to the production Jekyll layouts, routes or data files.
+The standalone preview keeps its in-memory reading panels. The Jekyll cabinet uses the site's bilingual project routes and draws its project list from `_data/projects.yml`.
 
 Portrait framing prioritizes an accessible cabinet and usable reading controls. The full mountain vista is best appreciated in a wide or landscape viewport.
 
@@ -101,7 +101,7 @@ The page identifies these as two fixed examples. The button switches between the
 
 ## Verification
 
-The following browser observations were recorded for the original runtime revision, which is unchanged in this export. They are retained as historical evidence; this documentation-only publication preparation does not claim a new browser run. Current export checks are recorded in [PUBLICATION-REVIEW.md](PUBLICATION-REVIEW.md).
+The observations below apply to the original standalone prototype at import commit `580aaf8`. The production homepage has its own bilingual browser checks. [Integrated homepage verification](PUBLICATION-REVIEW.md#production-homepage-verification)
 
 ### First-action revision — 2026-12-05
 

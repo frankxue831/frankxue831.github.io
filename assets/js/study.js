@@ -1,12 +1,11 @@
 /* Home page Mountain Study stage — progressive enhancement.
    Keeps the walnut cabinet coordinate-locked to the 1672x941 scene,
-   wires cabinet open/close + keyboard/ARIA state, syncs day/night alt
-   text with data-theme (owned by head.html + theme.js), and transitions
+   wires cabinet open/close + keyboard/ARIA state, and transitions
    the header overlay once the visitor scrolls into the Codex sections. */
 (() => {
   'use strict';
   const stage = document.getElementById('studyStage');
-  if (!stage) return;
+  if (!stage || !('inert' in HTMLElement.prototype)) return;
 
   const world = document.getElementById('studyWorld');
   const cabinet = document.getElementById('studyCabinet');
@@ -18,7 +17,6 @@
   const entry = document.getElementById('studyEntry');
   const entryText = document.getElementById('studyEntryText');
   const statusEl = document.getElementById('studyStatus');
-  const sceneImg = document.getElementById('studyImage');
 
   let isOpen = false;
   let discovered = false;
@@ -66,12 +64,6 @@
     }
   };
 
-  const syncAlt = () => {
-    if (!sceneImg) return;
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    sceneImg.alt = isDark ? sceneImg.dataset.altNight : sceneImg.dataset.altDay;
-  };
-
   shutter.addEventListener('click', () => setOpen(true, true, false));
   plaque.addEventListener('click', () => setOpen(!isOpen, true, false));
   entry.addEventListener('click', (event) => {
@@ -95,13 +87,6 @@
     }
   });
 
-  if ('MutationObserver' in window) {
-    new MutationObserver(syncAlt).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-  }
-
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       document.body.classList.toggle('study-scrolled', !entries[0].isIntersecting);
@@ -115,7 +100,7 @@
   }
 
   window.addEventListener('resize', fitScene);
-  fitScene();
-  syncAlt();
   setOpen(false, false, true);
+  document.body.classList.add('has-study');
+  fitScene();
 })();
