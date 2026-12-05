@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111a1c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23182026'/%3E%3Crect x='2' y='2' width='28' height='28' rx='3.5' fill='none' stroke='%23d3ad70' stroke-opacity='0.45' stroke-width='1'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='21' fill='%23efe6d5'%3Ef%3C/text%3E%3C/svg%3E">
   <script>
     (() => {
       let preference = 'auto';
@@ -21,6 +22,8 @@
   </script>
   <meta name="description" content="Frank Xue 的个人网站互动预览。探索工具、实验和记录。">
   <title>Frank Xue · 一间工作室</title>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/eb-garamond-latin.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/ibm-plex-mono-400-latin.woff2">
   <link rel="preload" href="assets/study-day.webp" as="image">
   <link rel="preload" href="assets/study-night.webp" as="image">
   <link rel="stylesheet" href="style.css">
@@ -49,6 +52,7 @@
       <img class="scene-image scene-image-day" src="assets/study-day.webp" width="1672" height="941" alt="石拱窗外是晨光里的山峦，窗边放着书桌，右侧墙上嵌着一只作品柜。" id="sceneImage" fetchpriority="high" loading="eager" decoding="async">
       <img class="scene-image scene-image-night" src="assets/study-night.webp" width="1672" height="941" alt="" aria-hidden="true" fetchpriority="high" loading="eager" decoding="async">
       <div class="daylight" aria-hidden="true"></div>
+      <div class="lamp-glow" aria-hidden="true"></div>
       <div class="cabinet" id="cabinet">
         <div class="cabinet-opening">
           <section class="archive" id="archive" aria-label="作品柜" inert>
@@ -56,25 +60,30 @@
             <div class="archive-projects" id="archiveProjects"></div>
             <div class="archive-foot" data-i18n="archiveFoot">做过的东西，留在这里。</div>
           </section>
-          <button class="shutter" id="shutter" aria-expanded="false" aria-controls="archive" aria-label="打开作品柜" aria-describedby="cabinetPreview">
+          <button class="shutter" id="shutter" aria-expanded="false" aria-controls="archive" aria-label="开启作品柜" aria-describedby="cabinetPreview">
             <span class="shutter-border" aria-hidden="true"></span>
+            <span class="shutter-glint" aria-hidden="true"></span>
+            <span class="shutter-kicker" id="cabinetPreview" data-i18n="cabinetPreview">03 · 工具与实验</span>
             <span class="shutter-title" data-i18n="work">作品</span>
-            <span class="shutter-subtitle" id="cabinetPreview" data-i18n="cabinetPreview">3 个工具与实验</span>
             <span class="shutter-handle" aria-hidden="true"><i></i></span>
-            <span class="shutter-invitation" data-i18n="openInvitation">点击打开</span>
+            <span class="shutter-invitation" data-i18n="openInvitation">点击开启</span>
           </button>
         </div>
-        <button class="cabinet-caption" id="cabinetCaption" aria-controls="archive" aria-expanded="false"><span class="caption-line" aria-hidden="true"></span><span id="cabinetCaptionText">打开作品柜</span></button>
+        <button class="cabinet-caption" id="cabinetCaption" aria-controls="archive" aria-expanded="false">
+          <span class="caption-tick" aria-hidden="true"></span>
+          <span id="cabinetCaptionText">开启作品柜</span>
+          <span class="caption-tick" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
     <div class="scene-vignette" aria-hidden="true"></div>
     <section class="welcome" id="welcome">
-      <p class="eyebrow" id="welcomeEyebrow">从这里开始</p>
-      <h1 id="welcomeTitle">有些作品，想给你看看。</h1>
-      <p class="welcome-text" id="welcomeText">打开作品柜，挑一个工具或实验。</p>
-      <button class="entry-button" id="welcomeWork" aria-controls="archive" aria-expanded="false" aria-describedby="welcomeText">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 6h8v12H8zM12 11v3"/></svg>
-        <span id="welcomeWorkText">打开作品柜</span>
+      <h1 id="welcomeTitle">一间山间书房，收着几件工具与实验。</h1>
+      <p class="sr-only" id="welcomeText">打开右侧作品柜，挑一个工具或实验。</p>
+      <button class="entry-link" id="welcomeWork" aria-controls="archive" aria-expanded="false" aria-describedby="welcomeText">
+        <span class="entry-rule" aria-hidden="true"></span>
+        <span id="welcomeWorkText">打开右侧作品柜</span>
+        <span class="entry-arrow" aria-hidden="true">→</span>
       </button>
     </section>
     <button class="reader-scrim" id="readerScrim" tabindex="-1" aria-label="返回场景" hidden></button>

@@ -14,8 +14,13 @@
   const copy = {
     zh: {
       role: '软件工程师', work: '作品', about: '关于', contact: '联系', selectedWork: '选一些作品', archiveFoot: '做过的东西，留在这里。',
-      openInvitation: '点击打开', cabinetPreview: '3 个工具与实验', openCabinet: '打开作品柜', closeCabinet: '合上作品柜', welcomeEyebrow: '从这里开始', welcomeTitle: '有些作品，想给你看看。',
-      welcomeText: '打开作品柜，挑一个工具或实验。', welcomeOpenEyebrow: '作品柜已打开', welcomeOpenTitle: '挑一件，看看。', welcomeOpenText: '点柜里的项目，看看它怎样工作。', browseAll: '浏览全部作品', browseWork: '直接浏览作品', footerPlace: '一间工作室，一些正在做的事。',
+      openInvitation: '点击开启', cabinetPreview: '03 · 工具与实验', openCabinet: '开启作品柜', closeCabinet: '合上柜门',
+      openCabinetAction: '打开右侧作品柜',
+      welcomeTitle: '一间山间书房，收着几件工具与实验。',
+      welcomeText: '打开右侧作品柜，挑一个工具或实验。',
+      welcomeOpenTitle: '柜已开，任选一件细看。',
+      welcomeOpenText: '点柜里的项目，看看它怎样工作。',
+      browseAll: '查看全部作品', browseWork: '直接浏览作品', footerPlace: '一间工作室，一些正在做的事。',
       preview: '设计预览', returnToRoom: '返回场景', backToWork: '全部作品', motionOn: '动效开启', motionOff: '动效关闭', motionSystem: '系统已减少动效',
       themeLabel: '场景光线', themeAuto: '跟随系统', themeAutoNote: '自动', themeDay: '日间', themeNight: '夜间', themeManual: '手动选择',
       worksEyebrow: 'FRANK XUE / 作品', worksTitle: '做过的一些东西。', worksIntro: '从密码学工具，到给编码 Agent 用的上下文，再到技术讲解实验。选一件看看。',
@@ -25,6 +30,7 @@
       notes: '读一些记录', github: '在 GitHub 找我', contactEyebrow: 'CONTACT / 联系', contactTitle: '聊聊，或者一起做点什么。',
       contactP1: '欢迎试用，也欢迎指出不顺手的地方。项目问题和想法，可以直接在对应仓库的 Issues 或 Discussions 里留下。',
       contactP2: '如果只是想认识一下，也可以通过 LinkedIn 联系我。', githubRepos: '查看我的仓库', source: '查看源码', readCase: '阅读案例',
+      prevProject: '上一件', nextProject: '下一件', projectPagerLabel: '切换其他作品',
       opened: '作品柜已打开，可以查看三个作品。', closed: '作品柜已合上。', room: '已返回工作室，作品柜保持原来的状态。',
       sceneAltDay: '石拱窗外是日光里的山峦，窗边放着书桌，右侧墙上嵌着一只作品柜。',
       sceneAltNight: '夜色中的山间工作室，石拱窗外是暗蓝色的山峦，室内灯光照着书桌与右侧的作品柜。',
@@ -32,8 +38,13 @@
     },
     en: {
       role: 'Software engineer', work: 'Work', about: 'About', contact: 'Contact', selectedWork: 'Selected work', archiveFoot: 'A few things I have made.',
-      openInvitation: 'Click to open', cabinetPreview: '3 tools & experiments', openCabinet: 'Open the cabinet', closeCabinet: 'Close the cabinet', welcomeEyebrow: 'START HERE', welcomeTitle: 'A few things I’ve made.',
-      welcomeText: 'Open the cabinet. Pick a tool or experiment.', welcomeOpenEyebrow: 'THE CABINET IS OPEN', welcomeOpenTitle: 'Pick something to explore.', welcomeOpenText: 'Choose a project in the cabinet to see how it works.', browseAll: 'Browse all work', browseWork: 'Browse the work', footerPlace: 'A quiet room. A few things in progress.',
+      openInvitation: 'Click to open', cabinetPreview: '03 · TOOLS & EXPERIMENTS', openCabinet: 'Open cabinet', closeCabinet: 'Close cabinet',
+      openCabinetAction: 'Open the cabinet',
+      welcomeTitle: 'A mountain study, and a few things I’ve made.',
+      welcomeText: 'Open the cabinet on the right and pick a tool or experiment.',
+      welcomeOpenTitle: 'The cabinet is open — pick something to read.',
+      welcomeOpenText: 'Choose a project in the cabinet to see how it works.',
+      browseAll: 'Browse all work', browseWork: 'Browse the work', footerPlace: 'A quiet room. A few things in progress.',
       preview: 'Design preview', returnToRoom: 'Back to the room', backToWork: 'All work', motionOn: 'Motion on', motionOff: 'Motion off', motionSystem: 'Reduced by system',
       themeLabel: 'Scene lighting', themeAuto: 'Follow system', themeAutoNote: 'Auto', themeDay: 'Day', themeNight: 'Night', themeManual: 'Manual selection',
       worksEyebrow: 'FRANK XUE / WORK', worksTitle: 'A few things I have made.', worksIntro: 'Cryptographic tools, context for coding agents, and experiments in explaining technical ideas. Pick something to explore.',
@@ -43,6 +54,7 @@
       notes: 'Read some notes', github: 'Find me on GitHub', contactEyebrow: 'CONTACT', contactTitle: 'Say hello. Or make something together.',
       contactP1: 'Try something, and tell me what could work better. Project questions and ideas are welcome in the repository’s Issues or Discussions.',
       contactP2: 'For other conversations, you can also find me on LinkedIn.', githubRepos: 'Browse my repositories', source: 'View source', readCase: 'Read the case study',
+      prevProject: 'Previous', nextProject: 'Next', projectPagerLabel: 'Switch between projects',
       opened: 'The cabinet is open. Three projects are available.', closed: 'The cabinet is closed.', room: 'Back in the room. The cabinet keeps its previous state.',
       sceneAltDay: 'A mountain study in daylight, with a desk beside an arched stone window and an archive cabinet set into the right wall.',
       sceneAltNight: 'A mountain study at night, with dark blue mountains outside the arched stone window and warm indoor light on the desk and archive cabinet.',
@@ -88,10 +100,9 @@
     const open = state.cabinetOpen;
     document.body.classList.toggle('cabinet-open', open);
     $('cabinet').classList.toggle('awaiting-discovery', !state.cabinetDiscovered && !open);
-    $('welcomeEyebrow').textContent = t(open ? 'welcomeOpenEyebrow' : 'welcomeEyebrow');
     $('welcomeTitle').textContent = t(open ? 'welcomeOpenTitle' : 'welcomeTitle');
     $('welcomeText').textContent = t(open ? 'welcomeOpenText' : 'welcomeText');
-    $('welcomeWorkText').textContent = t(open ? 'browseAll' : 'openCabinet');
+    $('welcomeWorkText').textContent = t(open ? 'browseAll' : 'openCabinetAction');
     $('welcomeWork').setAttribute('aria-controls', open ? 'reader' : 'archive');
     if (open) $('welcomeWork').removeAttribute('aria-expanded');
     else $('welcomeWork').setAttribute('aria-expanded', 'false');
@@ -112,23 +123,49 @@
     if (focus) (open ? $('archiveProjects').querySelector('button') : $('shutter')).focus({ preventScroll: true });
   }
   function projectRows(className) {
-    return Object.entries(projects).map(([key, project]) => '<button class="' + className + '" data-project="' + key + '"><strong>' + esc(project.name) + '</strong><span>' + esc(project[state.lang].short) + '</span></button>').join('');
+    return Object.entries(projects).map(([key, project], index) => {
+      const num = String(index + 1).padStart(2, '0');
+      return '<button class="' + className + '" data-project="' + key + '">' +
+        '<span class="item-head"><span class="item-index" aria-hidden="true">' + num + '</span>' +
+        '<strong>' + esc(project.name) + '</strong>' +
+        '<span class="item-arrow" aria-hidden="true">→</span></span>' +
+        '<span class="item-short">' + esc(project[state.lang].short) + '</span></button>';
+    }).join('');
+  }
+  function projectPager(page) {
+    const keys = Object.keys(projects);
+    const idx = keys.indexOf(page);
+    if (idx === -1) return '';
+    const prevKey = idx > 0 ? keys[idx - 1] : null;
+    const nextKey = idx < keys.length - 1 ? keys[idx + 1] : null;
+    const prevBtn = prevKey
+      ? '<button class="pager-button pager-prev" data-project="' + prevKey + '">' +
+        '<span class="pager-meta"><span aria-hidden="true">←</span> ' + esc(t('prevProject')) + ' · ' + String(idx).padStart(2, '0') + '</span>' +
+        '<strong>' + esc(projects[prevKey].name) + '</strong></button>'
+      : '<span class="pager-spacer" aria-hidden="true"></span>';
+    const nextBtn = nextKey
+      ? '<button class="pager-button pager-next" data-project="' + nextKey + '">' +
+        '<span class="pager-meta">' + String(idx + 2).padStart(2, '0') + ' · ' + esc(t('nextProject')) + ' <span aria-hidden="true">→</span></span>' +
+        '<strong>' + esc(projects[nextKey].name) + '</strong></button>'
+      : '<span class="pager-spacer" aria-hidden="true"></span>';
+    return '<nav class="reader-pager" aria-label="' + esc(t('projectPagerLabel')) + '">' + prevBtn + nextBtn + '</nav>';
   }
   function renderReader() {
     const page = state.page;
     $('readerBack').hidden = !projects[page];
     let html = '';
     if (page === 'works') {
-      html = '<p class="eyebrow">' + t('worksEyebrow') + '</p><h2 tabindex="-1">' + t('worksTitle') + '</h2><p>' + t('worksIntro') + '</p><div class="project-list">' + projectRows('project-row') + '</div>';
+      html = '<p class="eyebrow">' + esc(t('worksEyebrow')) + '</p><h2 tabindex="-1">' + esc(t('worksTitle')) + '</h2><p>' + esc(t('worksIntro')) + '</p><div class="project-list">' + projectRows('project-row') + '</div>';
     } else if (page === 'about') {
-      html = '<p class="eyebrow">' + t('aboutEyebrow') + '</p><h2 tabindex="-1">' + t('aboutTitle') + '</h2><p>' + t('aboutP1') + '</p><p>' + t('aboutP2') + '</p><div class="actions">' + link('https://github.com/frankxue831',t('github'),true) + link('https://www.frankxue.dev/notes/',t('notes')) + '</div>';
+      html = '<p class="eyebrow">' + esc(t('aboutEyebrow')) + '</p><h2 tabindex="-1">' + esc(t('aboutTitle')) + '</h2><p>' + esc(t('aboutP1')) + '</p><p>' + esc(t('aboutP2')) + '</p><div class="actions">' + link('https://github.com/frankxue831',t('github'),true) + link('https://www.frankxue.dev/notes/',t('notes')) + '</div>';
     } else if (page === 'contact') {
-      html = '<p class="eyebrow">' + t('contactEyebrow') + '</p><h2 tabindex="-1">' + t('contactTitle') + '</h2><p>' + t('contactP1') + '</p><p>' + t('contactP2') + '</p><div class="actions">' + link('https://github.com/frankxue831?tab=repositories',t('githubRepos'),true) + link('https://www.linkedin.com/in/fengxiang-xue-561879141','LinkedIn') + '</div>';
+      html = '<p class="eyebrow">' + esc(t('contactEyebrow')) + '</p><h2 tabindex="-1">' + esc(t('contactTitle')) + '</h2><p>' + esc(t('contactP1')) + '</p><p>' + esc(t('contactP2')) + '</p><div class="actions">' + link('https://github.com/frankxue831?tab=repositories',t('githubRepos'),true) + link('https://www.linkedin.com/in/fengxiang-xue-561879141','LinkedIn') + '</div>';
     } else if (projects[page]) {
       const project = projects[page], content = project[state.lang];
       const preview = page === 'crypto' && window.FrankCryptoNote ? window.FrankCryptoNote.render(state.lang) : '<div class="project-motif" aria-hidden="true">' + project.motif + '</div>';
       html = '<p class="eyebrow">' + esc(project.kind) + '</p><h2 tabindex="-1"' + (project.name.length > 16 ? ' class="long-title"' : '') + '>' + esc(project.name) + '</h2><p>' + esc(content.intro) + '</p>' + preview + '<p>' + esc(content.detail) + '</p><p class="project-status">' + esc(content.status) + '</p><div class="actions">' + link(content.demo,content.cta,true) + link(project.source,t('source')) + '</div><p class="project-note">' + esc(content.note) + '</p>';
-      if(project.case && project.case !== content.demo) html += '<a class="subtle-link" href="' + esc(project.case) + '" target="_blank" rel="noopener noreferrer">' + t('readCase') + '</a>';
+      if (project.case && project.case !== content.demo) html += '<a class="subtle-link" href="' + esc(project.case) + '" target="_blank" rel="noopener noreferrer">' + esc(t('readCase')) + '</a>';
+      html += projectPager(page);
     }
     $('readerContent').innerHTML = html;
     document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === (projects[page] ? 'works' : page)));
@@ -217,8 +254,8 @@
   document.addEventListener('click', event => {
     const project = event.target.closest('[data-project]');
     const page = event.target.closest('[data-page]');
-    if(project) openReader(project.dataset.project);
-    else if(page) openReader(page.dataset.page);
+    if (project) openReader(project.dataset.project);
+    else if (page) openReader(page.dataset.page);
   });
   $('shutter').addEventListener('click', () => setCabinet(true,true));
   $('cabinetCaption').addEventListener('click', () => setCabinet(!state.cabinetOpen,true));
