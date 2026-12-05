@@ -90,6 +90,7 @@ defaults:
       layout: note
 
 exclude:
+  - prototypes/           # standalone design work; not part of the published Jekyll site
   - .sass-cache/
   - .jekyll-cache/
   - docs/superpowers/
