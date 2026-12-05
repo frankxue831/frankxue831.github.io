@@ -1,0 +1,109 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign s = site.data.i18n[lang].study -%}
+{%- assign base = '' -%}{% if lang == 'zh' %}{% assign base = '/zh' %}{% endif %}
+{%- assign cabinet_projects = site.data.projects | where: "public_source", true -%}
+<section class="study" id="studyStage" aria-label="{{ s.region_aria | escape }}">
+    <div class="study__world" id="studyWorld">
+        <div class="study__img study__img--day"
+             id="studyDay"
+             role="img"
+             aria-label="{{ s.alt_day | escape }}"
+             data-src="{{ '/assets/img/study-day.webp' | relative_url }}"></div>
+        <div class="study__img study__img--night"
+             id="studyNight"
+             role="img"
+             aria-label="{{ s.alt_night | escape }}"
+             data-src="{{ '/assets/img/study-night.webp' | relative_url }}"></div>
+        <div class="study__daylight" aria-hidden="true"></div>
+        <div class="study__lamp-glow" aria-hidden="true"></div>
+
+        <div class="study-cabinet" id="studyCabinet">
+            <div class="study-cabinet__opening">
+                <div class="study-archive" id="studyArchive" role="region" aria-label="{{ s.cabinet_aria | escape }}">
+                    <div class="study-archive__heading">
+                        <span>{{ s.cabinet_heading | escape }}</span>
+                        <span class="study-archive__mark" aria-hidden="true">F.</span>
+                    </div>
+                    <ul class="study-archive__list">
+                        {%- for project in cabinet_projects -%}
+                        {%- if lang == 'zh' -%}
+                            {%- assign detail_href = project.zh_detail_url -%}
+                        {%- else -%}
+                            {%- assign detail_href = project.detail_url -%}
+                        {%- endif -%}
+                        {%- assign blurb = s.blurbs[project.slug] -%}
+                        <li class="study-archive__entry">
+                            <a class="study-archive__item" href="{{ detail_href | relative_url }}">
+                                <span class="study-archive__head">
+                                    <span class="study-archive__index" aria-hidden="true">{{ forloop.index | prepend: '00' | slice: -2, 2 }}</span>
+                                    <strong>{{ project.title | escape }}</strong>
+                                    <span class="study-archive__arrow" aria-hidden="true">→</span>
+                                </span>
+                                {% if blurb %}<span class="study-archive__short">{{ blurb | escape }}</span>{% endif %}
+                            </a>
+                        </li>
+                        {%- endfor -%}
+                    </ul>
+                </div>
+
+                <button type="button"
+                        class="study-shutter"
+                        id="studyShutter"
+                        aria-expanded="false"
+                        aria-controls="studyArchive"
+                        aria-label="{{ s.open_cabinet | escape }}">
+                    <span class="study-shutter__border" aria-hidden="true"></span>
+                    <span class="study-shutter__glint" aria-hidden="true"></span>
+                    <span class="study-shutter__kicker">{{ s.shutter_kicker | escape }}</span>
+                    <span class="study-shutter__title">{{ s.shutter_title | escape }}</span>
+                    <span class="study-shutter__handle" aria-hidden="true"></span>
+                    <span class="study-shutter__invitation">{{ s.shutter_invitation | escape }}</span>
+                </button>
+            </div>
+
+            <button type="button"
+                    class="study-plaque"
+                    id="studyPlaque"
+                    aria-controls="studyArchive"
+                    aria-expanded="false"
+                    data-open-label="{{ s.open_cabinet | escape }}"
+                    data-close-label="{{ s.close_cabinet | escape }}">
+                <span class="study-plaque__tick" aria-hidden="true"></span>
+                <span id="studyPlaqueText">{{ s.open_cabinet | escape }}</span>
+                <span class="study-plaque__tick" aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="study__vignette" aria-hidden="true"></div>
+
+    <div class="study__hud">
+        <div class="study__welcome">
+            <p class="study__epigraph"
+               id="studyEpigraph"
+               data-closed-text="{{ s.epigraph_closed | escape }}"
+               data-open-text="{{ s.epigraph_open | escape }}">{{ s.epigraph_closed | escape }}</p>
+            <a class="study__entry"
+               id="studyEntry"
+               href="{{ base | append: '/projects/' | relative_url }}"
+               data-closed-text="{{ s.open_action | escape }}"
+               data-open-text="{{ s.all_work_action | escape }}">
+                <span class="study__entry-rule" aria-hidden="true"></span>
+                <span id="studyEntryText">{{ s.all_work_action | escape }}</span>
+                <span class="study__entry-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <a class="study__scroll-cue" href="#overview">
+            <span>{{ s.scroll_hint | escape }}</span>
+            <span class="study__scroll-arrow" aria-hidden="true">↓</span>
+        </a>
+    </div>
+
+    <div class="sr-only"
+         role="status"
+         aria-live="polite"
+         id="studyStatus"
+         data-opened="{{ s.opened_announce | escape }}"
+         data-closed="{{ s.closed_announce | escape }}"></div>
+</section>

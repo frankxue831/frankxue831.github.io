@@ -28,23 +28,23 @@ summary_outcome: "已有三段实际视频；引用校验不代表讲解语义�
         <div class="explainer-example" id="gate-video">
             <h3>verified 徽标究竟担保什么？ · 76 秒</h3>
             <p>用引用校验门自己的代码，说明拿到 <code>verified</code> 徽标要满足什么：普通 token 要按整词匹配，证据要落在引用范围的首行和末行；脚本固定了 commit 时，<code>HEAD</code> 还必须与之一致，工作区也必须干净（除非显式允许）。也说明这个徽标不担保什么。<a href="https://github.com/frankxue831/ManimSimpleRender/blob/9a59b3f0f92f7742709f15edd2c0a0a40ff03933/examples/citation-gate.story.yaml" rel="noopener noreferrer">阅读脚本</a>。</p>
-            {% include explainer-video.html name='citation-gate' id='gate-video' caption='公开 9a59b3f 样例；脚本与引用源码可查。脚本未固定提交，verified 徽章不带提交号。旁白为英文，提供中英字幕。' %}
+            {% include explainer-video.html name='citation-gate' id='gate-video' caption='公开 9a59b3f 样例；脚本与引用源码可查。脚本未固定 commit，verified 徽标不带 commit。旁白为英文，提供中英字幕。' %}
             <figure class="explainer-still">
                 <a href="{{ '/assets/img/explainer-engine/citation-gate-52s.webp' | relative_url }}">
-                    <img src="{{ '/assets/img/explainer-engine/citation-gate-52s.webp' | relative_url }}" width="1920" height="1080" loading="lazy" decoding="async" alt="视频第52秒：verifier.py 第328–342行。若实际提交与声明的提交不符，门禁记录“commit_mismatch”；若不允许未提交改动而工作区有改动，则记录“dirty_tree”。下方标注 simplified 与 verified。">
+                    <img src="{{ '/assets/img/explainer-engine/citation-gate-52s.webp' | relative_url }}" width="1920" height="1080" loading="lazy" decoding="async" alt="视频第 52 秒：verifier.py 第 328–342 行。若实际提交与声明的 commit 不符，校验门记录“commit_mismatch”；若不允许未提交改动而工作区有改动，则记录“dirty_tree”。下方标注 simplified 与 verified。">
                 </a>
-                <figcaption>第52秒画面 · 点开看原图</figcaption>
+                <figcaption>第 52 秒画面 · 点开看原图</figcaption>
             </figure>
         </div>
         <div class="explainer-example" id="budget-video">
             <h3>引用需要多少证据？ · 62 秒</h3>
             <p>用曲线和代码说明规划器允许一条引用带多少证据 token，以及它为什么丢弃证据过弱的引用。</p>
-            {% include explainer-video.html name='evidence-budget' id='budget-video' caption='公开 c345e66 样例；脚本与引用源码可查。脚本未固定提交，verified 徽章不带提交号。旁白为英文，提供中英字幕。' %}
+            {% include explainer-video.html name='evidence-budget' id='budget-video' caption='公开 c345e66 样例；脚本与引用源码可查。脚本未固定 commit，verified 徽标不带 commit。旁白为英文，提供中英字幕。' %}
             <figure class="explainer-still">
                 <a href="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}">
-                    <img src="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}" width="1920" height="1080" loading="lazy" decoding="async" alt="视频第12秒：每行两个证据token的直线，下方标注TOKENS_PER_LINE = 2及evidence.py:56引用。">
+                    <img src="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}" width="1920" height="1080" loading="lazy" decoding="async" alt="视频第 12 秒：每行两个证据 token 的直线，下方标注 TOKENS_PER_LINE = 2 及 evidence.py:56 引用。">
                 </a>
-                <figcaption>第12秒画面 · 点开看原图</figcaption>
+                <figcaption>第 12 秒画面 · 点开看原图</figcaption>
             </figure>
         </div>
         <div class="explainer-example" id="harness-video">
@@ -66,9 +66,9 @@ summary_outcome: "已有三段实际视频；引用校验不代表讲解语义�
             </figure>
             <figure>
                 <a href="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}">
-                    <img src="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}" width="1920" height="1080" loading="lazy" alt="视频第12秒：每行两个证据token的直线，下方标注TOKENS_PER_LINE = 2及evidence.py:56引用。">
+                    <img src="{{ '/assets/img/evidence-budget-12s.jpg' | relative_url }}" width="1920" height="1080" loading="lazy" alt="视频第 12 秒：每行两个证据 token 的直线，下方标注 TOKENS_PER_LINE = 2 及 evidence.py:56 引用。">
                 </a>
-                <figcaption>输出：第 12 秒原始画面 · 点击看大图</figcaption>
+                <figcaption>输出：第 12 秒原始画面 · 点开看原图</figcaption>
             </figure>
         </div>
         <p>这段脚本规定画面上的代码、引用的文件行和必须找到的证据；同一镜头的曲线写为 <code class="nowrap">2 * x</code>。画面代码是标注为 <code>simplified</code> 的简化视图，不冒充逐字源码。<a href="https://github.com/frankxue831/ManimSimpleRender/blob/c345e667dae448860b449e82415c81c80e59f7b1/examples/evidence-budget.story.yaml" rel="noopener noreferrer">查看完整脚本</a>。</p>
