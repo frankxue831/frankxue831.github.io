@@ -523,7 +523,7 @@ end
 
 # --- Route-aware progressive-enhancement scripts ---
 global_scripts = %w[main.js theme.js reveal.js].freeze
-home_only_scripts = %w[].freeze
+home_only_scripts = %w[study.js].freeze
 case_study_scripts = %w[contents.js].freeze
 gm_only_scripts = %w[copy.js].freeze
 explainer_only_scripts = %w[video-captions.js].freeze
@@ -1701,10 +1701,10 @@ source_contracts = {
     '<span><span class="nowrap">借助 AI 做软件</span>、<span class="nowrap">开发者工具</span>、<span class="nowrap">密码学</span>、<span class="nowrap">能按源码核对的讲解</span></span>'
   ],
   "contact.html" => [
-    'description: "Ways to contact Frank Xue, with response expectations and links to public work."'
+    'description: "Ways to contact Frank Xue via GitHub and LinkedIn, with links to public work."'
   ],
   "zh/contact.html" => [
-    'description: "联系 Frank Xue 的方式、回复预期，以及公开作品链接。"'
+    'description: "通过 GitHub 与 LinkedIn 联系 Frank Xue 的方式，以及公开作品链接。"'
   ],
   # 2026-10-12 (PR 2): section (03) no longer repeats the project list, so the
   # per-project "no public source link" notes live on the projects index (pinned
