@@ -154,10 +154,10 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       document.body.classList.toggle('study-scrolled', !entries[0].isIntersecting);
-    }, { threshold: 0.15 }).observe(stage);
+    }, { rootMargin: '-96px 0px 0px 0px', threshold: 0 }).observe(stage);
   } else {
     const onScroll = () => {
-      document.body.classList.toggle('study-scrolled', stage.getBoundingClientRect().bottom < 80);
+      document.body.classList.toggle('study-scrolled', stage.getBoundingClientRect().bottom < 96);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
