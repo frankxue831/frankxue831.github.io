@@ -2874,6 +2874,7 @@ body.page--home .hero {
     height: 100svh;
     min-height: 580px;
     overflow: hidden;
+    contain: layout paint;
     background: #14191b;
     color: var(--study-ivory);
     border-bottom: 1px solid var(--rule);
@@ -2900,6 +2901,16 @@ body.page--home .hero {
     :root:not([data-theme]) .study__img--day { display: none; }
     :root:not([data-theme]) .study__img--night { display: block; }
 }
+/* Once the user switches theme, study.js unlocks both layers after decoding
+   the target WebP so subsequent day/night lighting changes crossfade smoothly. */
+.study.has-both-scenes .study__img--day,
+.study.has-both-scenes .study__img--night { display: block; }
+.study.has-both-scenes .study__img--day { opacity: 1; }
+.study.has-both-scenes .study__img--night {
+    opacity: 0;
+    transition: opacity var(--study-theme-dur) ease-in-out;
+}
+.study.has-both-scenes.is-night .study__img--night { opacity: 1; }
 
 /* Archway light drift + pixel-locked brass desk lamp glow (17.34%, 57.70%) */
 .study__daylight {
@@ -2935,7 +2946,7 @@ body.page--home .hero {
     top: 57.70%;
     width: 28%;
     height: 36%;
-    transform: translate(-42%, -30%);
+    transform: translate3d(-42%, -30%, 0);
     pointer-events: none;
     mix-blend-mode: screen;
     background:
@@ -2946,8 +2957,8 @@ body.page--home .hero {
     transition: opacity var(--study-theme-dur) ease;
 }
 @keyframes study-lamp-breathe {
-    0% { opacity: var(--study-lamp-min); transform: translate(-42%, -30%) scale(0.97); }
-    100% { opacity: var(--study-lamp-max); transform: translate(-42%, -30%) scale(1.03); }
+    0% { opacity: var(--study-lamp-min); transform: translate3d(-42%, -30%, 0) scale(0.97); }
+    100% { opacity: var(--study-lamp-max); transform: translate3d(-42%, -30%, 0) scale(1.03); }
 }
 
 .study__vignette {
@@ -2977,6 +2988,7 @@ body.page--home .hero {
     position: absolute;
     inset: 0;
     overflow: hidden;
+    contain: layout paint;
     background: #14110c;
 }
 .study-cabinet__opening::after {
@@ -3472,11 +3484,51 @@ body:not(.has-study) .study__hud {
     margin-inline: auto;
 }
 body:not(.has-study) .study-cabinet { z-index: 1; }
+body:not(.has-study) .study__hud {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+body:not(.has-study) .study__lamp-glow { display: none; }
 body:not(.has-study) .study-cabinet__opening,
 body:not(.has-study) .study-archive { position: relative; }
 body:not(.has-study) .study-shutter,
 body:not(.has-study) .study-plaque { display: none; }
 body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
+
+/* Dark-OS fallback surfaces when JS is disabled (:root:not([data-theme])). */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .study__daylight {
+        background: radial-gradient(
+            ellipse 66% 58% at 18% 24%,
+            rgba(146, 192, 255, 0.14) 0%,
+            rgba(110, 160, 232, 0.045) 46%,
+            transparent 72%
+        );
+    }
+    :root:not([data-theme]) .study__vignette {
+        background:
+            linear-gradient(transparent 66%, rgba(6, 12, 20, 0.48) 88%, rgba(5, 10, 17, 0.84)),
+            radial-gradient(ellipse 46% 36% at 10% 94%, rgba(5, 11, 19, 0.68) 0%, rgba(5, 11, 19, 0.26) 55%, transparent 82%);
+    }
+    :root:not([data-theme]) .study-cabinet__opening::after {
+        box-shadow:
+            inset 0 20px 28px -6px rgba(3, 8, 16, 0.72),
+            inset 12px 0 22px -6px rgba(4, 10, 20, 0.55),
+            inset -8px -10px 20px -6px rgba(3, 8, 15, 0.48),
+            inset 0 0 0 1px rgba(2, 6, 12, 0.70);
+    }
+    :root:not([data-theme]) .study-archive {
+        background:
+            linear-gradient(155deg, rgba(148, 184, 228, 0.09) 0%, rgba(16, 26, 38, 0.04) 55%, rgba(4, 9, 16, 0.34) 100%),
+            var(--study-paper);
+    }
+    :root:not([data-theme]) .study-archive::before {
+        opacity: 0.045;
+        mix-blend-mode: soft-light;
+    }
+    :root:not([data-theme]) .study-shutter::after { opacity: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .study__daylight,

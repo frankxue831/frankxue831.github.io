@@ -4,8 +4,16 @@
 {%- assign cabinet_projects = site.data.projects | where: "public_source", true -%}
 <section class="study" id="studyStage" aria-label="{{ s.region_aria | escape }}">
     <div class="study__world" id="studyWorld">
-        <div class="study__img study__img--day" role="img" aria-label="{{ s.alt_day | escape }}"></div>
-        <div class="study__img study__img--night" role="img" aria-label="{{ s.alt_night | escape }}"></div>
+        <div class="study__img study__img--day"
+             id="studyDay"
+             role="img"
+             aria-label="{{ s.alt_day | escape }}"
+             data-src="{{ '/assets/img/study-day.webp' | relative_url }}"></div>
+        <div class="study__img study__img--night"
+             id="studyNight"
+             role="img"
+             aria-label="{{ s.alt_night | escape }}"
+             data-src="{{ '/assets/img/study-night.webp' | relative_url }}"></div>
         <div class="study__daylight" aria-hidden="true"></div>
         <div class="study__lamp-glow" aria-hidden="true"></div>
 

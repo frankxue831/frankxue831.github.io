@@ -1,6 +1,7 @@
 /* Home page Mountain Study stage — progressive enhancement.
    Keeps the walnut cabinet coordinate-locked to the 1672x941 scene,
-   wires cabinet open/close + keyboard/ARIA state, and transitions
+   wires cabinet open/close + keyboard/ARIA state, decodes the alternate
+   day/night scene on demand for a zero-flash crossfade, and transitions
    the header overlay once the visitor scrolls into the Codex sections. */
 (() => {
   'use strict';
@@ -17,9 +18,13 @@
   const entry = document.getElementById('studyEntry');
   const entryText = document.getElementById('studyEntryText');
   const statusEl = document.getElementById('studyStatus');
+  const dayImg = document.getElementById('studyDay');
+  const nightImg = document.getElementById('studyNight');
+  if (!world || !cabinet || !archive || !shutter || !plaque || !plaqueText || !epigraph || !entry || !entryText) return;
 
   let isOpen = false;
   let discovered = false;
+  let resizeFrame = 0;
 
   const fitScene = () => {
     const width = stage.clientWidth || window.innerWidth;
@@ -33,6 +38,14 @@
     world.style.height = worldH + 'px';
     world.style.left = left + 'px';
     world.style.top = (height - worldH) / 2 + 'px';
+  };
+
+  const scheduleFit = () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      fitScene();
+    });
   };
 
   const setOpen = (open, moveFocus, silent) => {
@@ -87,6 +100,57 @@
     }
   });
 
+  // Load only the initial scene on first paint; decode the alternate scene on
+  // the first theme flip so the room crossfades without a dark flash.
+  let currentDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  let switchToken = 0;
+  let altDecoded = false;
+  stage.classList.toggle('is-night', currentDark);
+
+  const syncSceneAria = (isDark) => {
+    if (dayImg) dayImg.setAttribute('aria-hidden', String(isDark));
+    if (nightImg) nightImg.setAttribute('aria-hidden', String(!isDark));
+  };
+
+  const decodeScene = (url, done) => {
+    if (!url) { done(); return; }
+    const img = new Image();
+    img.src = url;
+    if (typeof img.decode === 'function') {
+      img.decode().then(done, done);
+    } else {
+      img.onload = done;
+      img.onerror = done;
+    }
+  };
+
+  if ('MutationObserver' in window && dayImg && nightImg) {
+    new MutationObserver(() => {
+      const nextDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (nextDark === currentDark) return;
+      const prevDark = currentDark;
+      currentDark = nextDark;
+      const token = ++switchToken;
+      syncSceneAria(nextDark);
+
+      if (altDecoded) {
+        stage.classList.toggle('is-night', nextDark);
+        return;
+      }
+
+      stage.classList.toggle('is-night', prevDark);
+      stage.classList.add('has-both-scenes');
+      const targetUrl = (nextDark ? nightImg : dayImg).dataset.src;
+      decodeScene(targetUrl, () => {
+        altDecoded = true;
+        if (token !== switchToken) return;
+        requestAnimationFrame(() => {
+          if (token === switchToken) stage.classList.toggle('is-night', nextDark);
+        });
+      });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       document.body.classList.toggle('study-scrolled', !entries[0].isIntersecting);
@@ -99,7 +163,12 @@
     onScroll();
   }
 
-  window.addEventListener('resize', fitScene);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(scheduleFit).observe(stage);
+  } else {
+    window.addEventListener('resize', scheduleFit);
+  }
+
   setOpen(false, false, true);
   document.body.classList.add('has-study');
   fitScene();
