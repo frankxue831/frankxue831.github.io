@@ -29,13 +29,13 @@ gm-crypto-web 就是我给自己的答案。它是 [frankxue.dev/gm-crypto-web](
 
 > **2026-10-28 更新：**工具现在跑的是 `gmcrypto-core` v1.17.0，[固定到 v1.17.0 的 commit](https://github.com/frankxue831/gm-crypto-web/blob/1eb3248f41ee9d5bf6eee0481879f92ca1416687/Cargo.toml#L11)（[PR #12](https://github.com/frankxue831/gm-crypto-web/pull/12)）。上面 1.16.0 的链接是写这篇笔记时的状态。
 
-这也顺带回答了"在哪儿算"的问题：全部在你的浏览器里。工具没有后端和账号，不会上传或持久保存你输入的密钥和消息。不过，它会[把语言偏好保存在 localStorage 里](https://github.com/frankxue831/gm-crypto-web/blob/6b88d03c4330999bc771f9057759650554cb8eb4/www/i18n.js#L108)。这是对当前实现的描述，不是安全保证。
+这也顺带回答了“在哪儿算”的问题：全部在你的浏览器里。工具没有后端和账号，不会上传或持久保存你输入的密钥和消息。不过，它会[把语言偏好保存在 localStorage 里](https://github.com/frankxue831/gm-crypto-web/blob/6b88d03c4330999bc771f9057759650554cb8eb4/www/i18n.js#L108)。这是对当前实现的描述，不是安全保证。
 
 ## 真的会跑的自检
 
-页面顶部的徽章写着"自检 11/11"。我希望这个数字每次都是挣来的，而不是当初往 HTML 里敲一次就完事。所以页面一打开，就会悄悄把自检用例跑一遍 WebAssembly 模块，徽章显示的是这一次运行的结果。总数来自代码里的用例列表，不来自页面标记；要是列表和结果对不上，自检会直接报错，而不是显示通过。
+页面顶部的徽章写着“自检 11/11”。我希望这个数字每次都是挣来的，而不是当初往 HTML 里敲一次就完事。所以页面一打开，就会悄悄把自检用例跑一遍 WebAssembly 模块，徽章显示的是这一次运行的结果。总数来自代码里的用例列表，不来自页面标记；要是列表和结果对不上，自检会直接报错，而不是显示通过。
 
-SM3、SM4 对照国标（GB/T）测试向量；SM2 用往返校验：密钥推导，默认或自定义用户 ID 下签名并验签，篡改消息和错误用户 ID 必须失败，加密后再解密还原。一个永远只会说"对"的工具，什么也没证明。
+SM3、SM4 对照国标（GB/T）测试向量；SM2 用往返校验：密钥推导，默认或自定义用户 ID 下签名并验签，篡改消息和错误用户 ID 必须失败，加密后再解密还原。一个永远只会说“对”的工具，什么也没证明。
 
 {% include picture.html src_base='/assets/img/gm-crypto-web/sm4'
    alt_en="gm-crypto-web SM4 encryption in ECB mode with the GB/T 32907 test vector: key and plaintext 0123456789abcdeffedcba9876543210 give the output 681edf34d206965e86b3e94f536e4246, with a green check reading “Matches the official test vector (GB/T 32907)”."
@@ -61,4 +61,4 @@ SM3、SM4 对照国标（GB/T）测试向量；SM2 用往返校验：密钥推�
 
 这替代不了审计，我也不会把它说成审计。它给我的是一个页面：每次改动之后，它说的每句话我都能重新核一遍——这和我在 gm-crypto-rs 里想守的是同一条规矩。
 
-如果你也在和国密标准打交道，也常常为"是字节错了还是格式错了"耗掉一个小时，希望它能帮你省下这一小时。[去试试](/gm-crypto-web/?lang=zh)；要是它和你信得过的参考实现结论不一致，我很想知道。
+如果你也在和国密标准打交道，也常常为“是字节错了还是格式错了”耗掉一个小时，希望它能帮你省下这一小时。[去试试](/gm-crypto-web/?lang=zh)；要是它和你信得过的参考实现结论不一致，我很想知道。
