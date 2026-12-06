@@ -17,6 +17,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
     <p class="page-header__lede">
         A pure-Rust implementation of China's SM2, SM3 and SM4 cryptography
         standards. The library is published on crates.io as <code>gmcrypto-core</code>.
+        One test function deliberately runs slower for some inputs. If the timing check misses that difference, the check fails.
     </p>
 </section>
 

@@ -3086,6 +3086,7 @@ body.page--home .hero {
 
 .study-archive__item {
     display: block;
+    scroll-margin-top: var(--space-20);
     width: 100%;
     text-align: left;
     color: var(--study-ink);
@@ -3577,7 +3578,7 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 @media (max-height: 650px) {
     .study-archive__item { padding: 7px 0; min-height: 46px; }
     .study-archive__item strong { font-size: 18px; }
-    .study-archive__short { display: none; }
+    .study-archive__entry:not(:first-child) .study-archive__short { display: none; }
     .study-shutter__handle { margin-top: 18px; }
     .study-shutter__invitation { margin-top: 16px; }
 }

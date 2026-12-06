@@ -73,7 +73,10 @@
     }
     if (moveFocus) {
       const target = open ? archive.querySelector('a') : shutter;
-      if (target) target.focus({ preventScroll: true });
+      if (target) {
+        target.focus({ preventScroll: true });
+        if (open) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
     }
   };
 

@@ -242,7 +242,7 @@ en:
     closed_announce: "The cabinet is closed."
     scroll_hint: "Status & notes"
     blurbs:
-      gm-crypto-rs: "SM2, SM3 and SM4 in Rust"
+      gm-crypto-rs: "Why put a timing leak in a test?"
       repolens-rs: "Repository context for AI coding agents"
       explainer-engine: "Source-cited technical explainer videos"
 zh:
@@ -405,6 +405,6 @@ zh:
     closed_announce: "作品柜已合上。"
     scroll_hint: "状态与笔记"
     blurbs:
-      gm-crypto-rs: "SM2、SM3、SM4 的 Rust 实现"
+      gm-crypto-rs: "为什么在测试里故意制造时序泄漏？"
       repolens-rs: "给 AI 编程 Agent 的代码库上下文"
       explainer-engine: "带源码引用的技术讲解视频"

@@ -16,6 +16,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
     </h1>
     <p class="page-header__lede">
         用纯 Rust 实现国密 SM2、SM3 和 SM4，核心库以 <code>gmcrypto-core</code> 为名发布在 crates.io。
+        测试里有个函数，遇到某些输入就会故意慢下来。如果时序检查没测出这个差别，检查就会失败。
     </p>
 </section>
 
