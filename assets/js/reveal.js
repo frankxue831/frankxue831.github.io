@@ -10,35 +10,46 @@
 
   const targets = Array.from(document.querySelectorAll('.reveal'));
   const reveal = (el) => el.classList.add('is-revealed');
-
-  // Reveal anything already in/above the viewport now, so above-the-fold
-  // content is never left hidden waiting on the async observer callback.
-  const vh = window.innerHeight || root.clientHeight;
-  targets.forEach((el) => {
-    if (el.getBoundingClientRect().top < vh * 0.9) reveal(el);
-  });
-
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        reveal(entry.target);
-        obs.unobserve(entry.target);
-      }
+  let io = null;
+  const revealInstant = (el) => { el.classList.add('is-revealed', 'is-revealed-instant'); if (io) io.unobserve(el); };
+  const revealForHash = (hash) => {
+    if (!hash || hash.length < 2) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (_) { return; }
+    if (!target) return;
+    const host = target.closest('.reveal');
+    if (host) revealInstant(host);
+    const limit = target.getBoundingClientRect().top + window.scrollY;
+    targets.forEach((el) => {
+      if (!el.classList.contains('is-revealed') && el.getBoundingClientRect().top + window.scrollY <= limit) revealInstant(el);
     });
-    // threshold 0, not a fraction: a section taller than ~8x the viewport can
-    // never show 12% of itself at rest, so a fractional threshold strands it
-    // hidden. The -8% bottom margin is what enforces "meaningfully visible".
-  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+  };
+  const sweepVisible = () => {
+    const vh = window.innerHeight || root.clientHeight;
+    let pending = 0;
+    targets.forEach((el) => {
+      if (el.classList.contains('is-revealed')) return;
+      if (el.getBoundingClientRect().top < vh * 0.98) { reveal(el); if (io) io.unobserve(el); }
+      else pending++;
+    });
+    if (!pending) window.removeEventListener('scroll', sweepVisible);
+  };
 
-  targets.forEach((el) => {
-    if (!el.classList.contains('is-revealed')) io.observe(el);
-  });
+  const vh = window.innerHeight || root.clientHeight;
+  targets.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.95) revealInstant(el); });
+  revealForHash(location.hash);
 
-  // bfcache restore -> ensure everything visible (no animation needed).
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) targets.forEach(reveal);
-  });
+  io = new IntersectionObserver((entries, obs) => {
+    const viewH = window.innerHeight || root.clientHeight;
+    entries.forEach((e) => {
+      if (e.isIntersecting || e.boundingClientRect.top < viewH) { reveal(e.target); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -2% 0px' });
+  targets.forEach((el) => { if (!el.classList.contains('is-revealed')) io.observe(el); });
 
-  // Signal the head watchdog so it doesn't strip `motion`.
+  document.addEventListener('click', (e) => { const a = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null; if (a) revealForHash(a.getAttribute('href')); });
+  window.addEventListener('hashchange', () => revealForHash(location.hash));
+  window.addEventListener('scroll', sweepVisible, { passive: true });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { targets.forEach(revealInstant); window.removeEventListener('scroll', sweepVisible); } });
   root.setAttribute('data-reveal-ready', 'true');
 })();

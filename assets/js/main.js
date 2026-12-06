@@ -3,9 +3,10 @@
     const nav = document.getElementById('primary-nav');
     if (!toggle || !nav) return;
 
+    const skip = document.querySelector('.skip-link');
     const main = document.getElementById('main');
     const footers = Array.from(document.querySelectorAll('footer'));
-    const backgrounds = [main, ...footers].filter(Boolean);
+    const backgrounds = [skip, main, ...footers].filter(Boolean);
     const firstNavLink = nav.querySelector('.primary-nav__link');
 
     const setBackgroundInert = (inert) => {

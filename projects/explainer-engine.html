@@ -6,18 +6,58 @@ permalink: /projects/explainer-engine/
 lang: en
 alternate: /zh/projects/explainer-engine/
 project_slug: explainer-engine
+atelier_hero: true
 summary_outcome: "Three actual videos; citation checks do not establish semantic correctness or teaching effectiveness."
 ---
 
-<section class="page-header wrap explainer-header">
-    <p class="page-header__eyebrow">Explainer Engine</p>
-    <h1 class="page-header__title">Make code and technical concepts easier to see.</h1>
-    <p class="page-header__lede">I want to try using animation to make relationships in code and technical concepts easier to understand, and explore how AI can help. Explainer Engine is one attempt: it starts with an explanation script, produces video with narration and captions, and checks the script’s source citations before rendering.</p>
-    {%- assign explainer_project = site.data.projects | where: 'slug', page.project_slug | first %}
-    <div class="explainer-actions">
-        <a href="#examples">Watch the examples</a>
-        <a href="https://github.com/frankxue831/ManimSimpleRender" rel="noopener noreferrer">View source</a>
-        <span class="status-pill" data-status="{{ explainer_project.status }}">{{ explainer_project.status_label[page.lang] }}</span>
+{%- assign explainer_project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">Explainer Engine</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>Make code and concepts</span>
+                <span>easier to see.</span>
+            </h1>
+            <p class="page-header__lede">I want to try using animation to make relationships in code and technical concepts easier to understand, and explore how AI can help. Explainer Engine starts with an explanation script, produces video with narration and captions, and checks the script’s source citations before rendering.</p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="atelier-field">
+                <span class="atelier-field__label">{{ at.verify_command_label | escape }}</span>
+                <div class="atelier-field__box">
+                    <code class="atelier-field__code" tabindex="0">explainer verify examples/evidence-budget.story.yaml</code>
+                </div>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ explainer_project.status }}">{{ explainer_project.status_label[page.lang] }}</span>
+                <span class="atelier-status__meta">{{ explainer_project.release }} · 3 videos</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="#examples">
+                    <span>{{ at.watch_examples | escape }}</span>
+                    <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="{{ explainer_project.repo_url }}" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
+                    <a href="#evidence">{{ at.jump_evidence | escape }}</a>
+                    <a href="#limits">{{ at.jump_limits_explainer | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.tag_summary | escape }}</summary>
+                    <p>{{ at.tag_note | escape }}</p>
+                </details>
+            </div>
+        </div>
     </div>
 </section>
 

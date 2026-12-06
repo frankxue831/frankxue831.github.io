@@ -6,18 +6,61 @@ permalink: /zh/projects/ghrunners/
 lang: zh
 alternate: /projects/ghrunners/
 project_slug: ghrunners
+atelier_hero: true
 summary_outcome: "类型化 findings 与受控操作，都基于同一份权威的 launchd 状态。"
 ---
 
-<section class="page-header wrap">
-    <p class="page-header__eyebrow">(03)  作品 / 详情</p>
-    <h1 class="page-header__title">
-        <em>ghrunners</em>
-    </h1>
-    <p class="page-header__lede">
-        macOS 上 GitHub Actions self-hosted runner 的单次运行、无守护进程 CLI——
-        只读观测，外加<em>受控的</em> launchd 控制。
-    </p>
+{%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/zh/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">ghrunners</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>macOS 自托管 Runner</span>
+                <span>单次诊断与受控操作。</span>
+            </h1>
+            <p class="page-header__lede">
+                macOS 上 GitHub Actions self-hosted runner 的单次运行、无守护进程 CLI——
+                只读观测，外加<em>受控的</em> launchd 控制。
+            </p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="atelier-field">
+                <span class="atelier-field__label">{{ at.snapshot_label | escape }}</span>
+                <div class="atelier-field__box">
+                    <code class="atelier-field__code" tabindex="0">status · describe · doctor · logs · control --dry-run</code>
+                </div>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ project.status }}">{{ project.status_label.zh }}</span>
+                <span class="atelier-status__meta">{{ project.snapshot_label.zh }} · 13 种类型化 findings</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="#what-it-is">
+                    <span>{{ at.read_case_study | escape }}</span>
+                    <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="#evidence">{{ at.jump_evidence | escape }}</a>
+                    <a href="#limits">{{ at.jump_limits | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.local_summary | escape }}</summary>
+                    <p>{{ at.local_note | escape }}</p>
+                </details>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="section wrap reveal">

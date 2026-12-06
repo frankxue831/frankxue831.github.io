@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Codex, Claude Code, Devin, Curs
 
 ## Repository
 
-Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is eight focused vanilla JavaScript files in `assets/js/` (approximately 760 lines total: contents rail, install copy, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
+Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is eight focused vanilla JavaScript files in `assets/js/` (approximately 790 lines total: contents rail + glossary scroll-dismiss, install copy, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
 
 ## Commands
 
@@ -52,11 +52,11 @@ All four detail pages have six sections, enforced per page (both locales) by `sc
 
 ### Design system
 
-`assets/css/style.css` is a single hand-written stylesheet (~3.6k lines, no preprocessor). Jekyll plugins are declared in the `Gemfile` `:jekyll_plugins` group: `github-pages` (umbrella), `jekyll-feed` (atom), `jekyll-seo-tag` (meta / OG / hreflang), `jekyll-sitemap`. All design tokens live in `:root` custom properties at the top: `--bg` / `--fg` / `--accent` for the paper-and-ink palette, `--serif` / `--sans` / `--mono` for typography, `--space-*` for the spacing scale.
+`assets/css/style.css` is a single hand-written stylesheet (~4.5k lines, no preprocessor). Jekyll plugins are declared in the `Gemfile` `:jekyll_plugins` group: `github-pages` (umbrella), `jekyll-feed` (atom), `jekyll-seo-tag` (meta / OG / hreflang), `jekyll-sitemap`. All design tokens live in `:root` custom properties at the top: `--bg` / `--fg` / `--accent` for the Mountain Atelier palette, `--serif` / `--sans` / `--mono` for typography, `--space-*` for the spacing scale.
 
-**Type system (updated by #119 / PR #120, Oct 2026; supersedes the hybrid split in `2026-05-17-home-page-readability-design.md`):** serif for identity and reading text, sans for UI, mono for metadata. Serif (`--serif`: EB Garamond → Noto Serif SC local fallback → Songti SC/STSong → SimSun → serif) covers the site mark, hero title and lede, section headings, and reading text in both EN and ZH: home preview paragraphs, work-list notes, project-detail paragraphs and lists, prose, notes and the contact intro. Sans (`--sans`: system stack) is for interface text: nav, buttons, controls, tags and status. Mono (`--mono`: IBM Plex Mono) is for metadata and compact technical labels, including the uppercase home eyebrow. CJK glyphs fall through automatically via the font-family chain — do not split into separate stacks per locale. Open check (#124, from #119 item 11): ZH serif on real Windows may fall back to SimSun. If that reads badly, fix it with a better ZH serif fallback, or move all ZH text (titles and site mark included) to sans together. Never split ZH body and titles across serif and sans; #129 did that and was reverted in #133.
+**Type system (updated by #119 / PR #120, Oct 2026; supersedes the hybrid split in `2026-05-17-home-page-readability-design.md`):** serif for identity and reading text, sans for UI, mono for metadata. Serif (`--serif`: EB Garamond → Noto Serif SC local fallback → Songti SC/STSong → SimSun → serif) covers the site mark, navigation, hero title and lede, section headings, and reading text in both EN and ZH: home preview paragraphs, work-list notes, project-detail paragraphs and lists, prose, notes and the contact intro. Sans (`--sans`: system stack) is for interface text: buttons, controls, tags and status. Mono (`--mono`: IBM Plex Mono) is for metadata and compact technical labels, including the uppercase home eyebrow. CJK glyphs fall through automatically via the font-family chain — do not split into separate stacks per locale. Open check (#124, from #119 item 11): ZH serif on real Windows may fall back to SimSun. If that reads badly, fix it with a better ZH serif fallback, or move all ZH text (titles and site mark included) to sans together. Never split ZH body and titles across serif and sans; #129 did that and was reverted in #133.
 
-The aesthetic is "Codex — paper & ink" (light, monograph-feel). Keep new components consistent with the existing tokens; don't introduce new color values inline.
+The aesthetic is **Mountain Atelier** (approved Dec 2026, documented in `docs/superpowers/specs/2026-12-06-mountain-atelier-design.md`; supersedes the former "Codex — paper & ink" cobalt aesthetic): dark warm-stone lintel header & plinth footer (`#2a241b` / `#272219`, warm ivory `#f2e9d8`, brushed gold `f` `#d0b775`), sunlit warm ivory plaster reading surface (`#ece3d2` day / `#18191b` moonlit slate night), charcoal-umber ink (`#302917`), deep olive actions (`#484625`), and warm stone-bronze rules (`#b6a688` / `#8c7c5d`), paired with `study-day.webp` / `study-night.webp` on the homepage entrance and `atelier-room.webp` on project atelier stages and subtle section-index plates. Keep new components consistent with the existing tokens; don't introduce new color values inline.
 
 ### Interactivity & the CSP envelope
 
@@ -65,8 +65,8 @@ Interactivity is progressive enhancement: every page must work with JavaScript d
 When adding interactivity, reach for the lightest tool that fits, in this order:
 
 1. **CSS only** — hover/affordance states, transitions, reveals (all gated by `prefers-reduced-motion`).
-2. **Native HTML** — `<details>` (audit drawer), the Popover API (glossary), `@view-transition` (cross-document fade). Declarative, zero JS, no new CSP hash.
-3. **A small vanilla-JS IIFE** in `assets/js/` — only when 1–2 can't do it. The eight files are `contents.js` (contents rail), `copy.js` (install copy), `locale-404.js` (shared-404 locale handling), `main.js` (mobile nav), `reveal.js` (scroll reveal), `study.js` (home Mountain Study stage: cabinet, day/night crossfade, header overlay), `theme.js` (theme toggle), and `video-captions.js` (Explainer captions below the video). External `.js` is governed by `script-src 'self'` and needs no hash.
+2. **Native HTML** — `<details>` (audit drawer and `.atelier-note` project disclosures), the Popover API (glossary, with scroll auto-dismiss progressively enhanced in `contents.js`), `@view-transition` (cross-document fade). Declarative, works with zero JS, no new CSP hash.
+3. **A small vanilla-JS IIFE** in `assets/js/` — only when 1–2 can't do it. The eight files are `contents.js` (contents rail + glossary scroll-dismiss), `copy.js` (install copy), `locale-404.js` (shared-404 locale handling), `main.js` (mobile nav), `reveal.js` (scroll reveal + instant hash/above-fold reveal), `study.js` (home Mountain Study stage: cabinet, day/night crossfade, header overlay), `theme.js` (theme toggle), and `video-captions.js` (Explainer captions below the video). External `.js` is governed by `script-src 'self'` and needs no hash.
 4. **A new inline script** — last resort; add its sha256 to the CSP in `head.html` (the validator pins it).
 
 External CDNs, web fonts, and analytics are out — fonts are self-hosted and `connect-src` is `'self'`.
@@ -75,6 +75,7 @@ External CDNs, web fonts, and analytics are out — fonts are self-hosted and `c
 
 Specs in `docs/superpowers/specs/` encode current design direction — read the most recent before substantive content or design changes:
 
+- `2026-12-06-mountain-atelier-design.md` — approved Mountain Atelier (Option 1) full-site visual system, tokens, and three-family page architecture.
 - `2026-05-16-portfolio-project-depth-design.md` — project data model + the source-of-truth rule below.
 - `2026-05-17-home-page-readability-design.md` — hybrid type system (sans for body, serif for display, mono for labels). Type split superseded by #119 (serif for reading text); see Type system above.
 

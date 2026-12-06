@@ -10,7 +10,7 @@
 <footer class="site-footer"{% if include.locale_attr %} data-error-locale="{{ include.locale_attr }}" lang="{{ t.html_lang }}" aria-label="{{ t.footer.locale_label | escape }}"{% endif %}>
     <div class="site-footer__inner">
         <div class="site-footer__col site-footer__col--brand">
-            <p class="site-footer__name"><em>{{ site.title }}</em></p>
+            <p class="site-footer__name"><span class="site-footer__glyph" aria-hidden="true">f</span><em>{{ site.title }}</em></p>
             <p class="site-footer__tag">{{ t.tagline | default: site.description }}</p>
         </div>
 

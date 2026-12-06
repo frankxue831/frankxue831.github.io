@@ -6,18 +6,58 @@ permalink: /zh/projects/explainer-engine/
 lang: zh
 alternate: /projects/explainer-engine/
 project_slug: explainer-engine
+atelier_hero: true
 summary_outcome: "已有三段实际视频；引用校验不代表讲解语义正确或教学效果已验证。"
 ---
 
-<section class="page-header wrap explainer-header">
-    <p class="page-header__eyebrow">Explainer Engine</p>
-    <h1 class="page-header__title">把代码和技术<span class="nowrap">概念，</span><wbr><span class="nowrap">讲得更直观。</span></h1>
-    <p class="page-header__lede">我想尝试用动画把代码中的关系和技术概念讲清楚，也想探索 AI 能怎样帮助完成这个过程。Explainer Engine 是其中的一次尝试：从讲解脚本出发，生成带旁白和字幕的视频，并在渲染前检查脚本中的源码引用。</p>
-    {%- assign explainer_project = site.data.projects | where: 'slug', page.project_slug | first %}
-    <div class="explainer-actions">
-        <a href="#examples">先看视频</a>
-        <a href="https://github.com/frankxue831/ManimSimpleRender" rel="noopener noreferrer">查看源码</a>
-        <span class="status-pill" data-status="{{ explainer_project.status }}">{{ explainer_project.status_label[page.lang] }}</span>
+{%- assign explainer_project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/zh/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">Explainer Engine</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>把代码和技术概念，</span>
+                <span>讲得更直观。</span>
+            </h1>
+            <p class="page-header__lede">我想尝试用动画把代码中的关系和技术概念讲清楚，也想探索 AI 能怎样帮助完成这个过程。Explainer Engine 从讲解脚本出发，生成带旁白和字幕的视频，并在渲染前检查脚本中的源码引用。</p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="atelier-field">
+                <span class="atelier-field__label">{{ at.verify_command_label | escape }}</span>
+                <div class="atelier-field__box">
+                    <code class="atelier-field__code" tabindex="0">explainer verify examples/evidence-budget.story.yaml</code>
+                </div>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ explainer_project.status }}">{{ explainer_project.status_label[page.lang] }}</span>
+                <span class="atelier-status__meta">{{ explainer_project.release }} · 三段视频</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="#examples">
+                    <span>{{ at.watch_examples | escape }}</span>
+                    <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="{{ explainer_project.repo_url }}" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
+                    <a href="#evidence">{{ at.jump_evidence | escape }}</a>
+                    <a href="#limits">{{ at.jump_limits_explainer | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.tag_summary | escape }}</summary>
+                    <p>{{ at.tag_note | escape }}</p>
+                </details>
+            </div>
+        </div>
     </div>
 </section>
 

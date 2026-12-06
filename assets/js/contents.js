@@ -11,6 +11,21 @@
   const detail = document.querySelector('.project-detail');
   if (!detail) return; // not a detail page
 
+  // Auto-dismiss centered glossary popovers once the reader scrolls on.
+  const glosses = Array.from(detail.querySelectorAll('.gloss-def[popover]'));
+  if (glosses.length && 'popover' in HTMLElement.prototype) {
+    let activeGloss = null, openY = null;
+    glosses.forEach((el) => el.addEventListener('toggle', (e) => {
+      if (e.newState === 'open') { activeGloss = el; openY = window.scrollY; }
+      else if (activeGloss === el) { activeGloss = null; openY = null; }
+    }));
+    window.addEventListener('scroll', () => {
+      if (!activeGloss || openY === null || Math.abs(window.scrollY - openY) < 24) return;
+      if (activeGloss.matches(':popover-open') && activeGloss.hidePopover) activeGloss.hidePopover();
+      activeGloss = null; openY = null;
+    }, { passive: true });
+  }
+
   const headings = Array.from(detail.querySelectorAll('h2'));
   if (headings.length < 3) return; // not worth a rail
 
