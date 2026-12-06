@@ -6,18 +6,75 @@ permalink: /zh/projects/gm-crypto-rs/
 lang: zh
 alternate: /projects/gm-crypto-rs/
 project_slug: gm-crypto-rs
+atelier_hero: true
 summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
 ---
 
-<section class="page-header wrap">
-    <p class="page-header__eyebrow">(03)  作品 / 详情</p>
-    <h1 class="page-header__title">
-        <em>gm-crypto-rs</em>
-    </h1>
-    <p class="page-header__lede">
-        用纯 Rust 实现国密 SM2、SM3 和 SM4，核心库以 <code>gmcrypto-core</code> 为名发布在 crates.io。
-        测试里有个函数，遇到某些输入就会故意慢下来。如果时序检查没测出这个差别，检查就会失败。
-    </p>
+{%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+{%- assign inst = site.data.i18n[page.lang].install -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/zh/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">gm-crypto-rs</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>纯 Rust 国密算法。</span>
+                <span>用测试看住时序泄漏。</span>
+            </h1>
+            <p class="page-header__lede">
+                用纯 Rust 实现国密 SM2、SM3 和 SM4，核心库以 <code>gmcrypto-core</code> 为名发布在 crates.io。
+                测试里有个函数，遇到某些输入就会故意慢下来。如果时序检查没测出这个差别，检查就会失败。
+            </p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="install">
+                <span class="install__label">{{ inst.label | escape }}</span>
+                <div class="install__row">
+                    <code class="install__cmd" id="install-cmd">cargo add gmcrypto-core</code>
+                    <button type="button" class="install__copy"
+                            data-copy-target="install-cmd"
+                            data-label-copy="{{ inst.copy | escape }}"
+                            data-label-done="{{ inst.copied | escape }}"
+                            data-label-manual="{{ inst.manual | escape }}"
+                            data-aria-copy="{{ inst.aria | escape }}"
+                            data-aria-done="{{ inst.copied_aria | escape }}"
+                            data-aria-manual="{{ inst.manual_aria | escape }}"
+                            aria-label="{{ inst.aria | escape }}">
+                        <span class="install__copy-text" aria-hidden="true">{{ inst.copy | escape }}</span>
+                    </button>
+                </div>
+                <span class="install__status" role="status" aria-live="polite"></span>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ project.status }}">{{ project.status_label.zh }}</span>
+                <span class="atelier-status__meta">{{ project.release }} · crates.io</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="/gm-crypto-web/?lang=zh">
+                    <span>{{ at.open_tool | escape }}</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="{{ project.repo_url }}" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
+                    <a href="#what-it-is">{{ at.read_case_study | escape }}</a>
+                    <a href="{{ '/zh/projects/gm-crypto-rs/releases/' | relative_url }}">{{ at.release_history | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.unaudited_summary | escape }}</summary>
+                    <p>{{ at.unaudited_note | escape }}</p>
+                </details>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="section wrap reveal">
@@ -35,25 +92,6 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
             <strong>使用限制。</strong>这个库没有经过独立审计；1.0 之前的那轮评审由两个 AI 模型以对抗方式进行。时序测试通过，只能作为测试条件下的证据，不能证明常量时间行为。
         </p>
         {% include project-summary.html %}
-        {% assign inst = site.data.i18n[page.lang].install %}
-        <div class="install">
-            <span class="install__label">{{ inst.label | escape }}</span>
-            <div class="install__row">
-                <code class="install__cmd" id="install-cmd">cargo add gmcrypto-core</code>
-                <button type="button" class="install__copy"
-                        data-copy-target="install-cmd"
-                        data-label-copy="{{ inst.copy | escape }}"
-                        data-label-done="{{ inst.copied | escape }}"
-                        data-label-manual="{{ inst.manual | escape }}"
-                        data-aria-copy="{{ inst.aria | escape }}"
-                        data-aria-done="{{ inst.copied_aria | escape }}"
-                        data-aria-manual="{{ inst.manual_aria | escape }}"
-                        aria-label="{{ inst.aria | escape }}">
-                    <span class="install__copy-text" aria-hidden="true">{{ inst.copy | escape }}</span>
-                </button>
-            </div>
-            <span class="install__status" role="status" aria-live="polite"></span>
-        </div>
 
         <p class="try-online">
             <strong>在线试用：</strong><a href="/gm-crypto-web/?lang=zh">国密在线工具</a>。这个 WebAssembly 工具<a href="https://github.com/frankxue831/gm-crypto-web/blob/75609f4d171c8813ded67f466fdf5f6e89feeb4b/Cargo.toml" rel="noopener noreferrer">使用 gmcrypto-core v1.21.0 构建</a>。内置的 11 项自检用国标向量核对 SM3 和 SM4，对 SM2 做往返校验。全部计算都在浏览器内完成，不上传数据。这个工具未经审计，请不要用生产密钥。

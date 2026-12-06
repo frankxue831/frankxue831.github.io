@@ -51,7 +51,7 @@
         document.head.appendChild(m);
       }
     }
-    m.setAttribute('content', effective === 'dark' ? '#1a1814' : '#f5f1e8');
+    m.setAttribute('content', effective === 'dark' ? '#18191b' : '#ece3d2');
   };
 
   // Templates own their own punctuation — ZH uses "：" and "。", EN uses ": "

@@ -8,7 +8,7 @@
 {%- endcomment -%}
 {%- assign page_slug = page.url | remove_first: '/zh/' | remove: '.html' | split: '/' | last | default: 'home' -%}
 {% include head.html %}
-<body class="page page--{{ page_slug }} lang-{{ lang }}"{% if page.project_slug %} data-toc-label="{{ site.data.i18n[lang].toc.label | escape }}"{% endif %}>
+<body class="page page--{{ page_slug }} lang-{{ lang }}{% if page.atelier_hero %} has-atelier-hero{% endif %}"{% if page.project_slug %} data-toc-label="{{ site.data.i18n[lang].toc.label | escape }}"{% endif %}>
     <div class="grain" aria-hidden="true"></div>
 
     {% include nav.html %}

@@ -1,8 +1,10 @@
 /* =========================================================
    Frank Xue - frankxue.dev
-   Aesthetic: Codex - paper & ink. Light, monograph-feel.
-   Display + reading text: EB Garamond (CJK: system serif). UI: system sans.
-   Mono: IBM Plex Mono.
+   Aesthetic: Mountain Atelier (Option 1) — stone lintel,
+   sunlit plaster ivory, charcoal ink, deep olive actions,
+   and warm brass hairlines.
+   Display + reading text + nav: EB Garamond (CJK: system serif).
+   UI controls/tags/status: system sans. Mono: IBM Plex Mono.
    ========================================================= */
 
 /* =========================================================
@@ -96,26 +98,60 @@
 }
 
 :root {
-    /* Color — paper & ink */
-    --bg: #f5f1e8;
-    --bg-elevated: #ece6d7;
-    --bg-sunk: #faf7f0;
-    --fg: #1a1814;
-    --fg-muted: #6b6557;
-    --fg-subtle: #726a5a; /* WCAG AA: 4.75:1 on --bg (was #a39c8d, 2.42:1) */
-    --rule: #d4cdb8;
-    --rule-strong: #948a70; /* deeper rule for the glossary-term dotted underline — 3.04:1 on --bg (a clear affordance), distinct from the faint --rule and from body text */
-    --accent: #1e40af;
-    --accent-warm: #1e3a8a;
-    --accent-cool: #3730a3;
-    --danger: #b91c1c;
-    --ghost-ink: rgba(26, 24, 20, 0.07);
+    /* Color — Mountain Atelier (sunlit plaster, charcoal ink, olive, stone) */
+    --bg: #ece3d2;
+    --bg-elevated: #e2d6c0;
+    --bg-sunk: #f4ede0;
+    --fg: #302917;
+    --fg-muted: #585038;
+    --fg-subtle: #60573d; /* WCAG AA: 5.63:1 on --bg, 4.99:1 on --bg-elevated */
+    --rule: #b6a688;
+    --rule-strong: #8c7c5d; /* structural hairlines + glossary dotted underline */
+    --accent: #484625; /* deep atelier olive: 7.57:1 on --bg */
+    --accent-hover: #383a1c;
+    --accent-warm: #735421; /* aged brass hover accent: 5.46:1 on --bg */
+    --accent-cool: #564d27; /* warm olive-bronze italic display emphasis: 6.63:1 on --bg */
+    --danger: #8e3b24; /* terracotta rust: 5.88:1 on --bg */
+    --ghost-ink: rgba(48, 41, 23, 0.065);
+
+    /* Stone lintel header & plinth footer chrome */
+    --stone-bg: rgba(42, 36, 27, 0.94);
+    --stone-bg-solid: #2a241b;
+    --stone-ink: #f2e9d8;
+    --stone-muted: rgba(242, 233, 216, 0.84);
+    --stone-gold: #d0b775;
+    --stone-brass: #c2a565;
+    --stone-brass-bright: #efcf83;
+    --stone-rule: rgba(194, 165, 101, 0.28);
+    --stone-hover: rgba(242, 233, 216, 0.11);
+    --stone-focus: #ead49d;
+    --header-h: 74px;
+
+    /* Signature olive action button (ported from approved Mountain Atelier sample) */
+    --olive: #484625;
+    --olive-hover: #383a1c;
+    --olive-border: #6d653f;
+    --olive-highlight: #8f8559;
+    --olive-ink: #f4efdf;
+
+    /* Atelier project-stage plaster surface details */
+    --atelier-rule: #9c8c6c;
+    --atelier-input-bg: rgba(255, 251, 238, 0.22);
+    --atelier-input-focus: rgba(255, 251, 238, 0.44);
+    --atelier-input-border: #8b7d5d;
+
+    /* Footer plinth (bookends the stone lintel header) */
+    --footer-bg: #272219;
+    --footer-ink: #f2e9d8;
+    --footer-muted: #c9beaa;
+    --footer-subtle: #b6aa93;
+    --footer-rule: rgba(194, 165, 101, 0.24);
 
     /* Semantic status — the dot carries hue; the text label always
        accompanies it, so meaning never depends on color alone. */
-    --status-released: #147838; /* WCAG AA: 4.94:1 on --bg (was #15803d, 4.45:1) — also used as text in .install__copy.is-copied */
-    --status-pre: #b45309;
-    --status-private: #8a8276;
+    --status-released: #416324; /* WCAG AA: 5.43:1 on --bg, 4.82:1 on --bg-elevated */
+    --status-pre: #8c471c; /* warm ochre-terracotta: 5.31:1 on --bg */
+    --status-private: #766c56;
 
     /* Spacing — fluid scale */
     --space-1: 0.25rem;
@@ -189,62 +225,114 @@
 }
 
 /* =========================================================
-   Dark theme — "ink as paper"
+   Dark theme — "Moonlit Atelier" (night mountain stone + brass lamp)
    The pre-paint script (head.html) resolves auto/light/dark from
    localStorage + matchMedia and writes data-theme="light|dark" on
    <html> BEFORE first paint, so a single selector handles all the
    dark cases (explicit choice AND auto-resolved dark). No FOUC.
    ========================================================= */
 [data-theme="dark"] {
-    --bg: #1a1814;
-    --bg-elevated: #23201a;
-    --bg-sunk: #13110d;
-    --fg: #ede4cc;
-    --fg-muted: #a39880;
-    --fg-subtle: #8f8571; /* WCAG AA: 4.86:1 on --bg (was #6b6557, 3.06:1) */
-    --rule: #2f2c25;
-    --rule-strong: #6f6857; /* glossary-term dotted underline on dark — lighter than --bg so the affordance is visible, dimmer than --fg so it isn't a link/heavy underline */
-    --accent: #9bb4ff;
-    --accent-warm: #c2b8ff;
-    --accent-cool: #7e93e6;
-    --status-released: #4ade80;
-    --status-pre: #f59e0b;
-    --status-private: #8a8276;
-    --danger: #f87171;
-    --ghost-ink: rgba(237, 228, 204, 0.05);
+    --bg: #18191b;
+    --bg-elevated: #222428;
+    --bg-sunk: #121315;
+    --fg: #eee4d0;
+    --fg-muted: #b7ac96;
+    --fg-subtle: #9a907b; /* WCAG AA: 5.57:1 on --bg, 4.92:1 on --bg-elevated */
+    --rule: #34332f;
+    --rule-strong: #6d6554;
+    --accent: #d4b878; /* warm lamp-lit brass: 9.15:1 on --bg */
+    --accent-hover: #ebd399;
+    --accent-warm: #e3ae72;
+    --accent-cool: #c6b587;
+    --stone-bg: rgba(18, 21, 27, 0.94);
+    --stone-bg-solid: #12151b;
+    --stone-ink: #eee4d0;
+    --stone-muted: rgba(238, 228, 208, 0.82);
+    --stone-gold: #d9be7f;
+    --stone-brass: #c8ad6e;
+    --stone-brass-bright: #f2d99b;
+    --stone-rule: rgba(200, 173, 110, 0.24);
+    --stone-hover: rgba(238, 228, 208, 0.10);
+    --stone-focus: #f2d99b;
+    --olive: #4f502a;
+    --olive-hover: #5e6032;
+    --olive-border: #827a51;
+    --olive-highlight: #9c9364;
+    --olive-ink: #f4efdf;
+    --atelier-rule: rgba(200, 173, 110, 0.34);
+    --atelier-input-bg: rgba(18, 20, 24, 0.62);
+    --atelier-input-focus: rgba(26, 29, 35, 0.82);
+    --atelier-input-border: rgba(200, 173, 110, 0.42);
+    --footer-bg: #111317;
+    --footer-ink: #eee4d0;
+    --footer-muted: #b7ac96;
+    --footer-subtle: #9a907b;
+    --footer-rule: rgba(200, 173, 110, 0.20);
+    --status-released: #84c56a; /* WCAG AA: 8.52:1 on --bg */
+    --status-pre: #e8a55a;
+    --status-private: #9a907b;
+    --danger: #e58468;
+    --ghost-ink: rgba(238, 228, 208, 0.05);
 }
-/* Paper grain doesn't translate to dark — the multiply blend just
+/* Plaster grain doesn't translate to dark — the multiply blend just
    eats the noise and reads as banding. Suppress in dark. */
 [data-theme="dark"] .grain { display: none; }
 
 /* No-JS fail-open. The pre-paint script always sets data-theme to "light"
    or "dark", so when JS runs this @media never matches. When JS is
    disabled, blocked, or throws, data-theme is absent — and a dark-OS
-   reader would otherwise be stuck on the light paper palette. Mirror the
+   reader would otherwise be stuck on the light plaster palette. Mirror the
    dark tokens here so the fail-open path actually fails open visually. */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
-        --bg: #1a1814;
-        --bg-elevated: #23201a;
-        --bg-sunk: #13110d;
-        --fg: #ede4cc;
-        --fg-muted: #a39880;
-        --fg-subtle: #8f8571; /* WCAG AA — mirror of dark token */
-        --rule: #2f2c25;
-        --rule-strong: #6f6857; /* mirror of dark token */
-        --accent: #9bb4ff;
-        --accent-warm: #c2b8ff;
-        --accent-cool: #7e93e6;
-        --status-released: #4ade80;
-        --status-pre: #f59e0b;
-        --status-private: #8a8276;
-        --danger: #f87171;
-        --ghost-ink: rgba(237, 228, 204, 0.05);
+        --bg: #18191b;
+        --bg-elevated: #222428;
+        --bg-sunk: #121315;
+        --fg: #eee4d0;
+        --fg-muted: #b7ac96;
+        --fg-subtle: #9a907b; /* WCAG AA — mirror of dark token */
+        --rule: #34332f;
+        --rule-strong: #6d6554;
+        --accent: #d4b878;
+        --accent-hover: #ebd399;
+        --accent-warm: #e3ae72;
+        --accent-cool: #c6b587;
+        --stone-bg: rgba(18, 21, 27, 0.94);
+        --stone-bg-solid: #12151b;
+        --stone-ink: #eee4d0;
+        --stone-muted: rgba(238, 228, 208, 0.82);
+        --stone-gold: #d9be7f;
+        --stone-brass: #c8ad6e;
+        --stone-brass-bright: #f2d99b;
+        --stone-rule: rgba(200, 173, 110, 0.24);
+        --stone-hover: rgba(238, 228, 208, 0.10);
+        --stone-focus: #f2d99b;
+        --olive: #4f502a;
+        --olive-hover: #5e6032;
+        --olive-border: #827a51;
+        --olive-highlight: #9c9364;
+        --olive-ink: #f4efdf;
+        --atelier-rule: rgba(200, 173, 110, 0.34);
+        --atelier-input-bg: rgba(18, 20, 24, 0.62);
+        --atelier-input-focus: rgba(26, 29, 35, 0.82);
+        --atelier-input-border: rgba(200, 173, 110, 0.42);
+        --footer-bg: #111317;
+        --footer-ink: #eee4d0;
+        --footer-muted: #b7ac96;
+        --footer-subtle: #9a907b;
+        --footer-rule: rgba(200, 173, 110, 0.20);
+        --status-released: #84c56a;
+        --status-pre: #e8a55a;
+        --status-private: #9a907b;
+        --danger: #e58468;
+        --ghost-ink: rgba(238, 228, 208, 0.05);
     }
     :root:not([data-theme]) .grain { display: none; }
     :root:not([data-theme]) .dudect,
-    :root:not([data-theme]) .install {
+    :root:not([data-theme]) .install,
+    :root:not([data-theme]) .hero-proof {
         background: var(--bg-elevated);
+        box-shadow: none;
     }
     :root:not([data-theme]) .dudect__title,
     :root:not([data-theme]) .dudect__table caption,
@@ -268,6 +356,7 @@
    :root:not([data-theme]) fallback (which under prefers-color-scheme:dark
    would otherwise carry dark tokens into print). */
 @media print {
+    :root,
     [data-theme="dark"],
     :root:not([data-theme]) {
         --bg: #ffffff;
@@ -275,16 +364,41 @@
         --bg-sunk: #ffffff;
         --fg: #000000;
         --fg-muted: #333333;
-        --fg-subtle: #666666;
+        --fg-subtle: #555555;
         --rule: #cccccc;
-        --rule-strong: #999999; /* print: visible glossary underline on white */
-        --accent: #1e40af;
-        --accent-warm: #1e3a8a;
-        --accent-cool: #3730a3;
+        --rule-strong: #888888; /* print: visible glossary underline on white */
+        --accent: #302917;
+        --accent-hover: #000000;
+        --accent-warm: #302917;
+        --accent-cool: #333333;
+        --stone-bg: #ffffff;
+        --stone-bg-solid: #ffffff;
+        --stone-ink: #000000;
+        --stone-muted: #333333;
+        --stone-gold: #302917;
+        --stone-brass: #555555;
+        --stone-brass-bright: #333333;
+        --stone-rule: #cccccc;
+        --stone-hover: transparent;
+        --stone-focus: #000000;
+        --olive: #302917;
+        --olive-hover: #000000;
+        --olive-border: #302917;
+        --olive-highlight: transparent;
+        --olive-ink: #ffffff;
+        --atelier-rule: #aaaaaa;
+        --atelier-input-bg: #ffffff;
+        --atelier-input-focus: #ffffff;
+        --atelier-input-border: #888888;
+        --footer-bg: #ffffff;
+        --footer-ink: #000000;
+        --footer-muted: #333333;
+        --footer-subtle: #555555;
+        --footer-rule: #cccccc;
         --status-released: #15803d;
-        --status-pre: #b45309;
-        --status-private: #8a8276;
-        --danger: #b91c1c;
+        --status-pre: #8c471c;
+        --status-private: #666666;
+        --danger: #8e3b24;
         --ghost-ink: transparent; /* ghosts must not print */
     }
     .grain { display: none; }
@@ -384,22 +498,30 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* =========================================================
-   Header & Navigation
+   Header & Navigation — Mountain Atelier dark stone lintel
    ========================================================= */
 .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    border-bottom: var(--rule-w) solid var(--rule);
+    min-height: var(--header-h);
+    background:
+        linear-gradient(180deg, rgba(24, 20, 14, 0.28), rgba(24, 20, 14, 0) 100%),
+        var(--stone-bg);
+    color: var(--stone-ink);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    border-bottom: var(--rule-w) solid var(--stone-rule);
+}
+.site-header :focus-visible {
+    outline-color: var(--stone-focus);
 }
 
 .site-header__inner {
-    max-width: var(--content-max);
+    max-width: min(1440px, 100%);
     margin: 0 auto;
-    padding: var(--space-4) var(--gutter);
+    padding: var(--space-3) clamp(1.25rem, 3.65vw, 3.25rem);
+    min-height: var(--header-h);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -408,25 +530,28 @@ a { color: inherit; text-decoration: none; }
 
 .site-mark {
     display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-3);
+    align-items: center;
+    gap: 0.9rem;
     line-height: 1;
+    white-space: nowrap;
 }
 
 .site-mark__glyph {
     font-family: var(--serif);
     font-style: italic;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--accent);
-    line-height: 1;
+    font-size: 2.35rem;
+    font-weight: 400;
+    color: var(--stone-gold);
+    line-height: 0.9;
+    transform: translateY(0.03em);
 }
 
 .site-mark__name {
-    font-family: var(--mono);
-    font-size: var(--text-sm);
-    letter-spacing: 0.04em;
-    color: var(--fg);
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--stone-ink);
 }
 
 .primary-nav__list {
@@ -435,24 +560,23 @@ a { color: inherit; text-decoration: none; }
     margin: 0;
     display: flex;
     align-items: center;
-    gap: var(--space-6);
+    gap: clamp(1.15rem, 2.5vw, 2.4rem);
 }
 
 .primary-nav__link {
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.4em;
-    font-family: var(--mono);
-    font-size: var(--text-sm);
-    color: var(--fg-muted);
+    align-items: center;
+    gap: 0.35em;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    letter-spacing: 0.015em;
+    color: var(--stone-muted);
     transition: color var(--dur) var(--ease);
     position: relative;
     padding: var(--space-2) 0;
 }
-
-.primary-nav__num {
-    color: var(--fg-subtle);
-    font-size: 0.7rem;
+body.lang-zh .primary-nav__link {
+    font-size: 1.08rem;
 }
 
 .primary-nav__link::after {
@@ -460,9 +584,9 @@ a { color: inherit; text-decoration: none; }
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 4px;
-    height: 1px;
-    background: var(--accent);
+    bottom: 2px;
+    height: 2px;
+    background: var(--stone-brass);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform var(--dur) var(--ease);
@@ -470,7 +594,7 @@ a { color: inherit; text-decoration: none; }
 
 .primary-nav__link:hover,
 .primary-nav__link:focus-visible {
-    color: var(--fg);
+    color: var(--stone-ink);
 }
 .primary-nav__link:hover::after,
 .primary-nav__link:focus-visible::after {
@@ -478,25 +602,39 @@ a { color: inherit; text-decoration: none; }
 }
 
 .primary-nav__link[aria-current="page"] {
-    color: var(--fg);
+    color: var(--stone-ink);
 }
 .primary-nav__link[aria-current="page"]::after {
     transform: scaleX(1);
-    background: var(--fg);
+    background: var(--stone-brass);
 }
 
-/* Language switcher — sits at the end of the nav, visually separated */
+/* Language switcher — "EN / 中文" at the end of the stone lintel nav */
 .primary-nav__item--switch {
     padding-left: var(--space-4);
-    border-left: 1px solid var(--rule);
-    margin-left: var(--space-2);
+    border-left: 1px solid var(--stone-rule);
+    margin-left: var(--space-1);
 }
-.primary-nav__link--switch .primary-nav__num {
-    color: var(--accent);
-    font-size: 0.85em;
+.primary-nav__link--switch {
+    gap: 0.42em;
+    font-size: 1.08rem;
+    color: var(--stone-muted);
+    white-space: nowrap;
 }
-.primary-nav__link--switch:hover .primary-nav__num {
-    color: var(--accent);
+.primary-nav__link--switch .lang-opt.is-active {
+    color: var(--stone-ink);
+}
+.primary-nav__link--switch .lang-sep {
+    opacity: 0.65;
+    color: var(--stone-brass);
+}
+.primary-nav__link--switch:hover,
+.primary-nav__link--switch:focus-visible {
+    color: var(--stone-brass-bright);
+}
+.primary-nav__link--switch:hover .lang-opt,
+.primary-nav__link--switch:focus-visible .lang-opt {
+    color: var(--stone-brass-bright);
 }
 
 /* Theme toggle — sits at the very end of the nav, after the language
@@ -504,7 +642,7 @@ a { color: inherit; text-decoration: none; }
    Hidden when JS is off (the rendered theme is still correct via CSS
    @media — we just don't surface a non-functional control). */
 .primary-nav__item--theme {
-    margin-left: var(--space-2);
+    margin-left: 0;
 }
 .theme-toggle {
     display: inline-flex;
@@ -514,14 +652,14 @@ a { color: inherit; text-decoration: none; }
     height: 44px;
     padding: 0;
     border-radius: var(--radius);
-    color: var(--fg-muted);
+    color: var(--stone-muted);
     background: transparent;
     border: 0;
     cursor: pointer;
     transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.theme-toggle:hover { color: var(--accent); background: var(--bg-elevated); }
-.theme-toggle:focus-visible { color: var(--accent); }
+.theme-toggle:hover { color: var(--stone-brass-bright); background: var(--stone-hover); }
+.theme-toggle:focus-visible { color: var(--stone-brass-bright); }
 .theme-toggle svg {
     width: 18px;
     height: 18px;
@@ -611,12 +749,16 @@ body.lang-zh .note li {
     display: block;
     width: 100%;
     height: 1.5px;
-    background: var(--fg);
+    background: var(--stone-ink);
     margin: 4px 0;
     transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 @media (max-width: 759px) {
+    .site-mark { gap: 0.65rem; }
+    .site-mark__glyph { font-size: 2rem; }
+    .site-mark__name { font-size: 1.25rem; letter-spacing: 0.04em; }
+
     /* The collapse (and the toggle that undoes it) is a JS enhancement:
        both are scoped to html:not(.no-js), which only matches after the
        pre-paint theme gate strips `no-js`. With JS unavailable the nav
@@ -640,8 +782,9 @@ body.lang-zh .note li {
         top: 100%;
         left: 0;
         right: 0;
-        background: var(--bg);
-        border-bottom: var(--rule-w) solid var(--rule);
+        background: var(--stone-bg-solid);
+        border-bottom: var(--rule-w) solid var(--stone-rule);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
         max-height: 0;
         overflow: hidden;
         visibility: hidden;
@@ -649,7 +792,7 @@ body.lang-zh .note li {
                     visibility 0s linear var(--dur);
     }
     body.is-nav-open .primary-nav {
-        max-height: 60vh;
+        max-height: 68vh;
         overflow-x: hidden;
         overflow-y: auto;
         visibility: visible;
@@ -669,7 +812,7 @@ body.lang-zh .note li {
         position: fixed;
         inset: 0;
         z-index: 40; /* above page content; below .site-header (50) and .grain (90) */
-        background: var(--bg);
+        background: rgba(20, 17, 13, 0.72);
         pointer-events: auto;
     }
 
@@ -677,18 +820,21 @@ body.lang-zh .note li {
         flex-direction: column;
         align-items: stretch;
         gap: 0;
-        padding: var(--space-2) var(--gutter) var(--space-6);
+        padding: var(--space-2) clamp(1.25rem, 3.65vw, 3.25rem) var(--space-6);
     }
     .primary-nav__item {
-        border-top: var(--rule-w) solid var(--rule);
+        border-top: var(--rule-w) solid var(--stone-rule);
     }
     .primary-nav__link {
         padding: var(--space-4) 0;
-        font-size: var(--text-base);
+        min-height: 44px;
+        font-size: 1.2rem;
         gap: var(--space-3);
     }
-    .primary-nav__num { font-size: var(--text-xs); }
     .primary-nav__link::after { display: none; }
+    .primary-nav__link[aria-current="page"] {
+        color: var(--stone-brass-bright);
+    }
 
     /* One-tap language switch (#119 item 6): lift the existing switch item
        into the header bar, just left of the menu button. .site-header's
@@ -698,15 +844,16 @@ body.lang-zh .note li {
        order is unchanged; no-JS keeps the static stacked list. */
     html:not(.no-js) .primary-nav__item--switch {
         position: fixed;
-        top: var(--space-4);
-        right: calc(var(--gutter) + 44px + var(--space-2));
+        top: calc((var(--header-h) - 44px) / 2);
+        right: calc(clamp(1.25rem, 3.65vw, 3.25rem) + 44px + var(--space-2));
         margin-top: 0;
         border-top: 0;
         visibility: visible;
     }
     html:not(.no-js) .primary-nav__link--switch {
         min-height: 44px;
-        min-width: 44px; /* "⇄ EN" is ~39px wide in Firefox/WebKit (#120 M1) */
+        min-width: 44px;
+        font-size: 0.98rem;
         justify-content: center;
         padding-top: 0;
         padding-bottom: 0;
@@ -804,11 +951,11 @@ body.lang-zh .note li {
 .section__head {
     position: relative;
     padding-bottom: var(--space-4);
-    border-bottom: 2px solid var(--fg);
+    border-bottom: 1px solid var(--rule-strong);
 }
 .page-header--plate {
     position: relative;
-    border-bottom: 2px solid var(--fg);
+    border-bottom: 1px solid var(--rule-strong);
 }
 .section__head::after,
 .page-header--plate::after {
@@ -816,7 +963,7 @@ body.lang-zh .note li {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -5px;
+    bottom: -4px;
     height: 1px;
     background: var(--rule);
 }
@@ -889,10 +1036,16 @@ body.lang-zh .note li {
 }
 
 .hero-proof {
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    padding-block: var(--space-5);
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--space-6);
+    box-shadow: 0 1px 0 rgba(255, 251, 238, 0.5) inset, 0 8px 24px rgba(48, 41, 23, 0.06);
     min-width: 0;
+}
+[data-theme="dark"] .hero-proof {
+    background: var(--bg-elevated);
+    box-shadow: none;
 }
 
 .hero-proof__header {
@@ -1051,20 +1204,36 @@ body.lang-zh .note li {
 .hero__cta {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-3);
+    min-height: 54px;
     margin-top: var(--space-4);
-    padding: var(--space-3) 0;
-    font-family: var(--sans);
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--fg);
-    border-bottom: 1px solid var(--accent);
-    transition: gap var(--dur) var(--ease), color var(--dur) var(--ease);
+    padding: 0.65rem 1.75rem 0.75rem;
+    background: var(--olive);
+    border: 1px solid var(--olive-border);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 var(--olive-highlight), 0 2px 3px rgba(48, 41, 23, 0.22);
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--olive-ink);
+    transition: background-color var(--dur-fast) var(--ease),
+                transform var(--dur-fast) var(--ease),
+                gap var(--dur) var(--ease);
+}
+body.lang-zh .hero__cta {
+    font-size: 1.15rem;
 }
 .hero__cta:hover,
 .hero__cta:focus-visible {
+    background: var(--olive-hover);
+    color: var(--olive-ink);
     gap: var(--space-4);
-    color: var(--accent);
+    transform: translateY(-1px);
+}
+.hero__cta:active {
+    transform: translateY(1px);
 }
 .hero__cta__arrow { transition: transform var(--dur) var(--ease); }
 .hero__cta:hover .hero__cta__arrow,
@@ -1814,11 +1983,14 @@ body.lang-zh .note li {
 .note pre code { background: none; padding: 0; color: var(--fg); font-size: inherit; }
 .note blockquote {
     margin: 0 0 var(--space-6);
-    padding-left: var(--space-4);
+    padding: var(--space-3) var(--space-5);
     border-left: 2px solid var(--accent);
+    background: var(--bg-sunk);
+    border-radius: 0 var(--radius) var(--radius) 0;
     color: var(--fg-muted);
     font-style: italic;
 }
+.note blockquote p:last-child { margin-bottom: 0; }
 .note strong { font-weight: 600; color: var(--fg); }
 
 .facts {
@@ -1905,8 +2077,13 @@ body.lang-zh .note li {
 
 .contact-direct {
     margin-top: var(--space-8);
-    padding-top: var(--space-6);
-    border-top: var(--rule-w) solid var(--rule);
+    padding: var(--space-6);
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+}
+[data-theme="dark"] .contact-direct {
+    background: var(--bg-elevated);
 }
 .contact-direct dt {
     font-family: var(--mono);
@@ -1914,27 +2091,43 @@ body.lang-zh .note li {
     color: var(--fg-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-1);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+}
+.contact-direct dt:first-of-type {
+    padding-top: 0;
+    border-top: 0;
 }
 .contact-direct dd {
     font-family: var(--serif);
     font-size: var(--text-xl);
-    margin: 0 0 var(--space-5);
+    margin: 0 0 var(--space-4);
+}
+.contact-direct dd:last-of-type {
+    margin-bottom: 0;
 }
 .contact-direct a {
+    display: inline-block;
+    padding-block: 4px;
     color: var(--fg);
     border-bottom: 1px solid var(--accent);
-    transition: color var(--dur) var(--ease);
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-.contact-direct a:hover { color: var(--accent); }
+.contact-direct a:hover { color: var(--accent-warm); border-color: var(--accent-warm); }
 
 /* =========================================================
-   Footer
+   Footer — Mountain Atelier dark stone plinth
    ========================================================= */
 .site-footer {
-    border-top: var(--rule-w) solid var(--rule);
+    background: var(--footer-bg);
+    color: var(--footer-ink);
+    border-top: var(--rule-w) solid var(--stone-rule);
     padding: var(--space-16) 0 var(--space-8);
     margin-top: var(--space-24);
+}
+.site-footer :focus-visible {
+    outline-color: var(--stone-focus);
 }
 
 .site-footer__inner {
@@ -1947,24 +2140,40 @@ body.lang-zh .note li {
 }
 
 .site-footer__name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
     font-family: var(--serif);
     font-size: var(--text-3xl);
     line-height: 1;
-    color: var(--fg);
+    color: var(--footer-ink);
 }
-.site-footer__name em { color: var(--accent-cool); }
+.site-footer__glyph {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 2.3rem;
+    color: var(--stone-gold);
+    line-height: 0.9;
+}
+.site-footer__name em {
+    font-style: normal;
+    letter-spacing: 0.03em;
+    color: var(--footer-ink);
+}
 
 .site-footer__tag {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--fg-muted);
-    max-width: 32ch;
+    font-family: var(--serif);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--footer-muted);
+    max-width: 34ch;
 }
 
 .site-footer__heading {
     font-family: var(--mono);
     font-size: var(--text-xs);
-    color: var(--fg-subtle);
+    color: var(--stone-brass);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     margin-bottom: var(--space-4);
@@ -1981,39 +2190,50 @@ body.lang-zh .note li {
 .site-footer__list a {
     font-family: var(--sans);
     font-size: var(--text-sm);
-    color: var(--fg);
+    color: var(--footer-ink);
     border-bottom: 1px solid transparent;
     transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
     display: inline-flex;
     align-items: center;
-    /* WCAG 2.2 SC 2.5.8 target size (min): keep footer links a clean 24px tap
-       target — they pass via the spacing exception today, but this holds even
-       if the conditional LinkedIn / Twitter / Email links stack densely. */
-    min-block-size: 24px;
+    /* WCAG 2.2 SC 2.5.8 target size (min): keep footer links >= 24px tap target */
+    min-block-size: 28px;
     gap: 6px;
 }
 .site-footer__list a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--stone-brass-bright);
+    border-color: var(--stone-brass);
 }
 
 .site-footer__detail {
     font-family: var(--sans);
     font-size: var(--text-sm);
-    color: var(--fg-muted);
-    line-height: 1.5;
+    color: var(--footer-muted);
+    line-height: 1.55;
+}
+.site-footer__detail + .site-footer__detail {
+    margin-top: var(--space-2);
 }
 .site-footer__detail em {
     font-family: var(--serif);
     font-style: italic;
-    color: var(--accent-cool);
+    color: var(--stone-gold);
+}
+.site-footer__detail a {
+    color: var(--footer-ink);
+    border-bottom: 1px solid var(--stone-rule);
+    padding-bottom: 1px;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.site-footer__detail a:hover {
+    color: var(--stone-brass-bright);
+    border-color: var(--stone-brass);
 }
 
 .site-footer__rule {
     max-width: var(--content-max);
     margin: var(--space-12) auto 0;
     padding: 0 var(--gutter);
-    border-top: var(--rule-w) solid var(--rule);
+    border-top: var(--rule-w) solid var(--footer-rule);
 }
 
 .site-footer__bottom {
@@ -2022,8 +2242,9 @@ body.lang-zh .note li {
     padding: var(--space-5) var(--gutter) 0;
     font-family: var(--mono);
     font-size: var(--text-xs);
-    color: var(--fg-subtle);
+    color: var(--footer-subtle);
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
     letter-spacing: 0.04em;
 }
@@ -2033,20 +2254,42 @@ body.lang-zh .note li {
 }
 
 /* =========================================================
-   404
+   404 — Mountain Atelier recovery card
    ========================================================= */
 .error-page {
     min-height: 70vh;
     display: grid;
     place-items: center;
     text-align: center;
-    padding: var(--space-24) var(--gutter);
+    padding: var(--space-16) var(--gutter);
+}
+.error-page__inner {
+    width: min(100%, 42rem);
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 3.5rem);
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    position: relative;
+    overflow: hidden;
+}
+[data-theme="dark"] .error-page__inner {
+    background: var(--bg-elevated);
+}
+.error-page__inner::before {
+    content: "";
+    display: block;
+    height: 4px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, var(--olive), var(--stone-brass), var(--olive));
 }
 .error-page__code {
     font-family: var(--serif);
     font-style: italic;
-    font-size: clamp(6rem, 18vw, 14rem);
-    line-height: 1;
+    font-size: clamp(5rem, 15vw, 10rem);
+    line-height: 0.95;
     color: var(--accent);
     letter-spacing: 0;
 }
@@ -2060,16 +2303,37 @@ body.lang-zh .note li {
     font-size: var(--text-lg);
     color: var(--fg-muted);
     margin: var(--space-4) auto 0;
-    max-width: 36ch;
+    max-width: 38ch;
 }
 .error-page__link {
-    margin-top: var(--space-8);
-    font-family: var(--mono);
-    font-size: var(--text-sm);
+    margin-top: var(--space-6);
+    font-family: var(--serif);
+    font-size: var(--text-lg);
     color: var(--fg);
     border-bottom: 1px solid var(--accent);
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     padding-bottom: 2px;
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.error-page__link:hover {
+    color: var(--accent-warm);
+    border-color: var(--accent-warm);
+}
+.error-page__link--primary {
+    padding: 0.55rem 1.35rem;
+    background: var(--olive);
+    border: 1px solid var(--olive-border);
+    border-radius: 3px;
+    color: var(--olive-ink);
+    box-shadow: inset 0 1px 0 var(--olive-highlight);
+}
+.error-page__link--primary:hover,
+.error-page__link--primary:focus-visible {
+    background: var(--olive-hover);
+    color: var(--olive-ink);
+    border-color: var(--olive-border);
 }
 /* Bilingual recovery blocks. One static 404 answers both locale trees, so both
    render with JS off; locale-404.js hides the block that doesn't match the
@@ -2094,9 +2358,70 @@ body.lang-zh .note li {
 
 /* =========================================================
    Page header (interior pages)
+   Section plates (.page-header--plate) carry a restrained
+   architectural glimpse of the Mountain Atelier artwork on
+   the right, softly masked into the sunlit plaster ground so
+   headings and ledes sit on pure, high-contrast ivory.
    ========================================================= */
 .page-header {
     padding-block: var(--space-16) var(--space-10);
+    position: relative;
+}
+.page-header--plate {
+    overflow: hidden;
+    isolation: isolate;
+}
+.page-header--plate::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(48%, 520px);
+    z-index: -2;
+    pointer-events: none;
+    background-image: url("../img/atelier-room.webp");
+    background-size: cover;
+    background-position: 14% 38%;
+    opacity: 0.44;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 34%, rgba(0, 0, 0, 0.78) 78%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 34%, rgba(0, 0, 0, 0.78) 78%, transparent 100%);
+}
+.page-header--plate .ghost-num {
+    top: 0.08em;
+}
+/* Distinct quiet crops per section family so pages feel related without repeating identically */
+.page--projects .page-header--plate::before { background-position: 8% 34%; }
+.page--about .page-header--plate::before { background-position: 10% 94%; }
+.page--notes .page-header--plate::before { background-position: 88% 28%; opacity: 0.52; }
+.page--contact .page-header--plate::before { background-position: 14% 52%; }
+
+[data-theme="dark"] .page-header--plate::before {
+    opacity: 0.28;
+    filter: brightness(0.65) saturate(0.75) hue-rotate(-8deg);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .page-header--plate::before {
+        opacity: 0.28;
+        filter: brightness(0.65) saturate(0.75) hue-rotate(-8deg);
+    }
+    :root:not([data-theme]) .contact-direct,
+    :root:not([data-theme]) .error-page__inner {
+        background: var(--bg-elevated);
+    }
+}
+@media (max-width: 759px) {
+    .page-header--plate::before {
+        width: 100%;
+        height: 46%;
+        bottom: auto;
+        opacity: 0.24;
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+    }
+}
+@media print {
+    .page-header--plate::before { display: none; }
 }
 .page-header__eyebrow {
     font-family: var(--mono);
@@ -2616,14 +2941,15 @@ details.drawer .version-grid {
     white-space: nowrap;
 }
 
-/* Explainer case study: actual videos lead; reading measure stays modest. */
+/* Explainer case study: actual videos lead; reading measure stays modest and
+   shares the site-wide serif reading voice. */
 .explainer-header { padding-bottom: var(--space-8); }
 .explainer-header .page-header__title { max-width: 22ch; }
 .explainer-header .page-header__lede {
     max-width: 42rem;
-    font-family: var(--sans);
-    font-size: var(--text-lg);
-    line-height: 1.75;
+    font-family: var(--serif);
+    font-size: var(--text-xl);
+    line-height: 1.65;
 }
 .explainer-actions {
     display: flex;
@@ -2641,7 +2967,9 @@ details.drawer .version-grid {
 .explainer-detail .project-summary,
 .explainer-history { max-width: 42rem; }
 .explainer-detail p,
-.explainer-detail li { font-family: var(--sans); font-size: var(--text-lg); line-height: 1.75; }
+.explainer-detail li { font-family: var(--serif); font-size: var(--text-xl); line-height: 1.65; }
+body.lang-zh .explainer-detail p,
+body.lang-zh .explainer-detail li { line-height: 1.75; }
 .explainer-detail h2 {
     font-family: var(--serif);
     font-size: var(--text-3xl);
@@ -2649,7 +2977,7 @@ details.drawer .version-grid {
     text-transform: none;
     color: var(--fg);
 }
-.explainer-detail h3 { font-family: var(--sans); font-size: var(--text-xl); margin-bottom: var(--space-2); }
+.explainer-detail h3 { font-family: var(--serif); font-size: var(--text-2xl); font-weight: 500; margin-bottom: var(--space-2); }
 .explainer-example { margin-block: var(--space-8) var(--space-12); scroll-margin-top: var(--space-20); }
 .explainer-example > p { max-width: 42rem; }
 .explainer-video { max-width: none; margin-block: var(--space-4) 0; }
@@ -2794,8 +3122,8 @@ details.drawer .version-grid {
 }
 
 /* Fixed header on JS-enhanced home page: transparent stone-arch wash over
-   the study, transitioning cleanly to frosted Codex chrome once scrolled
-   past the fold (zero layout jump). */
+   the study, transitioning seamlessly to the solid stone lintel bar once
+   scrolled past the fold (zero light/dark flash, zero layout jump). */
 body.page--home.has-study .site-header {
     position: fixed;
     top: 0;
@@ -2823,23 +3151,19 @@ body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__nam
     text-shadow: 0 1px 10px rgba(10, 8, 5, 0.55);
 }
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__glyph {
-    color: var(--study-brass);
+    color: var(--stone-gold);
 }
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .nav-toggle__bar {
     background: var(--study-ivory);
 }
-body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch,
-body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch .primary-nav__num {
+body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch {
     color: var(--study-ivory);
     text-shadow: 0 1px 8px rgba(10, 8, 5, 0.55);
 }
 @media (min-width: 760px) {
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link {
-        color: rgba(246, 239, 226, 0.86);
+        color: rgba(246, 239, 226, 0.88);
         text-shadow: 0 1px 8px rgba(10, 8, 5, 0.52);
-    }
-    body.page--home.has-study:not(.study-scrolled) .primary-nav__num {
-        color: rgba(212, 174, 114, 0.82);
     }
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link:hover,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link:focus-visible,
@@ -2848,7 +3172,7 @@ body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__l
     }
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link::after,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link[aria-current="page"]::after {
-        background: var(--study-brass);
+        background: var(--stone-brass);
     }
     body.page--home.has-study:not(.study-scrolled) .primary-nav__item--switch {
         border-left-color: rgba(246, 239, 226, 0.28);
@@ -3585,4 +3909,552 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 
 @media (max-width: 700px) and (max-height: 600px) {
     .study__epigraph { display: none; }
+}
+
+/* =========================================================
+   Mountain Atelier — Project detail stage (.atelier-stage)
+   Ported from the approved Option 1 reference & preview:
+   arched stone mountain window + timber sketchbook desk on
+   the left (~44%), sunlit ivory plaster workspace on the
+   right (~56%), transitioning below into the calm reading
+   wall for the full six-section case study and contents rail.
+   Zero JS required; dark theme applies a moonlit atelier veil.
+   ========================================================= */
+.atelier-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(640px, calc(100svh - 0px), 860px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+}
+/* On desktop, pull the atelier stage behind the dark stone lintel header so
+   the top stone beam of atelier-room.webp aligns with the header chrome,
+   matching the approved Mountain Atelier reference. */
+@media (min-width: 851px) {
+    body.has-atelier-hero .site-header {
+        background: linear-gradient(180deg, rgba(33, 27, 20, 0.88), rgba(33, 27, 20, 0.72));
+        border-bottom-color: rgba(194, 165, 101, 0.22);
+    }
+    [data-theme="dark"] body.has-atelier-hero .site-header {
+        background: linear-gradient(180deg, rgba(16, 19, 25, 0.92), rgba(16, 19, 25, 0.78));
+    }
+    body.has-atelier-hero .atelier-stage {
+        margin-top: calc(-1 * var(--header-h));
+        padding-top: var(--header-h);
+    }
+}
+
+.atelier-stage + .section {
+    border-top: 0;
+    padding-top: var(--space-12);
+}
+@media (max-width: 759px) {
+    .atelier-stage + .section {
+        padding-top: var(--space-10);
+    }
+}
+
+.atelier-stage__room {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    z-index: -2;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Subtle veil: light theme softly evens the right plaster wall for crisp
+   contrast across long headings; dark theme turns the studio moonlit. */
+.atelier-stage__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 38%,
+        rgba(236, 227, 210, 0.24) 48%,
+        rgba(236, 227, 210, 0.14) 100%
+    );
+}
+[data-theme="dark"] .atelier-stage__room {
+    filter: brightness(0.46) saturate(0.72) contrast(1.06) hue-rotate(-8deg);
+}
+[data-theme="dark"] .atelier-stage__scrim {
+    background: linear-gradient(
+        90deg,
+        rgba(14, 18, 26, 0.28) 0%,
+        rgba(18, 21, 28, 0.52) 38%,
+        rgba(24, 25, 27, 0.86) 46%,
+        rgba(24, 25, 27, 0.90) 100%
+    );
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .atelier-stage__room {
+        filter: brightness(0.46) saturate(0.72) contrast(1.06) hue-rotate(-8deg);
+    }
+    :root:not([data-theme]) .atelier-stage__scrim {
+        background: linear-gradient(
+            90deg,
+            rgba(14, 18, 26, 0.28) 0%,
+            rgba(18, 21, 28, 0.52) 38%,
+            rgba(24, 25, 27, 0.86) 46%,
+            rgba(24, 25, 27, 0.90) 100%
+        );
+    }
+}
+
+.atelier-stage__workspace {
+    margin-left: 44%;
+    width: 56%;
+    max-width: 840px;
+    padding: clamp(1.75rem, 3.6vh, 3.25rem) clamp(1.75rem, 4.2vw, 4rem) clamp(2.25rem, 4.5vh, 3.75rem) clamp(0.25rem, 1.5vw, 1.25rem);
+}
+
+.atelier-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 32px;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    transition: color var(--dur-fast) var(--ease);
+}
+.atelier-back:hover,
+.atelier-back:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+.page-header .atelier-back {
+    display: flex;
+    width: fit-content;
+    margin-bottom: var(--space-4);
+}
+
+.atelier-heading {
+    margin-top: clamp(0.95rem, 2vh, 1.65rem);
+}
+.atelier-project-name {
+    margin: 0 0 0.5rem;
+    font-family: var(--serif);
+    font-size: clamp(1.3rem, 1.9vw, 1.8rem);
+    line-height: 1.25;
+    color: var(--fg-muted);
+}
+.atelier-stage .page-header__title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.45rem, 3.85vw, 3.9rem);
+    line-height: 1.06;
+    letter-spacing: -0.014em;
+    color: var(--fg);
+    max-width: none;
+    text-wrap: initial;
+}
+.atelier-stage .page-header__title span {
+    display: block;
+}
+body.lang-zh .atelier-stage .page-header__title {
+    font-size: clamp(2.05rem, 3.45vw, 3.35rem);
+    line-height: 1.24;
+    letter-spacing: 0.015em;
+    max-width: none;
+    text-wrap: initial;
+}
+.atelier-stage .page-header__lede {
+    margin-top: 0.9rem;
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 1.48vw, 1.38rem);
+    line-height: 1.48;
+    color: var(--fg);
+    max-width: 52ch;
+}
+body.lang-zh .atelier-stage .page-header__lede {
+    font-size: clamp(1.08rem, 1.38vw, 1.28rem);
+    line-height: 1.66;
+}
+.atelier-stage .page-header__lede code {
+    font-family: var(--mono);
+    font-size: 0.84em;
+    white-space: nowrap;
+    color: var(--accent);
+    background: var(--atelier-input-bg);
+    border: 1px solid var(--atelier-rule);
+    padding: 1px 6px;
+    border-radius: var(--radius);
+}
+
+/* Hands-on bench separated by the signature full-width fine rule */
+.atelier-bench {
+    margin-top: clamp(1.2rem, 2.4vh, 1.85rem);
+    padding-top: clamp(1.1rem, 2.2vh, 1.65rem);
+    border-top: 1px solid var(--atelier-rule);
+}
+
+/* Reuse the real .install component cleanly inside the sunlit plaster bench */
+.atelier-bench .install {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.atelier-bench .install__label,
+.atelier-field__label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-bottom: 0.65rem;
+}
+.atelier-bench .install__row,
+.atelier-field__box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 64px;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid var(--atelier-input-border);
+    border-radius: var(--radius);
+    background: var(--atelier-input-bg);
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.atelier-bench .install__row:hover,
+.atelier-field__box:hover {
+    border-color: var(--fg-muted);
+    background: var(--atelier-input-focus);
+}
+.atelier-bench .install__cmd,
+.atelier-field__code {
+    font-family: var(--mono);
+    font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+    color: var(--fg);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+.atelier-field__text {
+    font-family: var(--serif);
+    font-size: clamp(1.1rem, 1.35vw, 1.28rem);
+    color: var(--fg);
+    line-height: 1.4;
+}
+.atelier-bench .install__copy {
+    background: rgba(255, 251, 238, 0.35);
+    border-color: var(--atelier-input-border);
+    color: var(--fg);
+}
+[data-theme="dark"] .atelier-bench .install__copy {
+    background: rgba(255, 251, 238, 0.06);
+}
+.atelier-bench .install__copy:hover,
+.atelier-bench .install__copy:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.atelier-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.1rem;
+    margin-top: 1.1rem;
+    font-family: var(--sans);
+    font-size: 0.96rem;
+    color: var(--fg-muted);
+}
+.atelier-status .status-pill {
+    font-family: var(--sans);
+    font-size: 0.96rem;
+    letter-spacing: 0.01em;
+    color: var(--fg);
+}
+.atelier-status .status-pill::before {
+    width: 11px;
+    height: 11px;
+}
+.atelier-status__meta {
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    color: var(--fg-subtle);
+}
+
+.atelier-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: 1.25rem;
+}
+
+.atelier-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    min-height: 54px;
+    padding: 0.6rem 1.75rem 0.72rem;
+    background: var(--olive);
+    border: 1px solid var(--olive-border);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 var(--olive-highlight), 0 2px 2px rgba(48, 41, 23, 0.24);
+    color: var(--olive-ink);
+    font-family: var(--serif);
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+    letter-spacing: 0.02em;
+    transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+body.lang-zh .atelier-btn {
+    font-size: clamp(1.125rem, 1.5vw, 1.32rem);
+}
+.atelier-btn:hover,
+.atelier-btn:focus-visible {
+    background: var(--olive-hover);
+    color: var(--olive-ink);
+    transform: translateY(-1px);
+}
+.atelier-btn:active {
+    transform: translateY(1px);
+}
+
+.atelier-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    margin-top: 1.35rem;
+}
+
+.atelier-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--space-2);
+    font-family: var(--sans);
+    font-size: 0.98rem;
+    letter-spacing: 0.015em;
+    color: var(--fg);
+}
+.atelier-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule-strong);
+    transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
+}
+.atelier-links a:hover,
+.atelier-links a:focus-visible {
+    color: var(--accent-warm);
+    text-decoration-color: var(--accent-warm);
+}
+.atelier-links a + a {
+    margin-left: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--atelier-rule);
+}
+
+.atelier-note {
+    margin-left: auto;
+    text-align: right;
+    color: var(--fg-muted);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1rem;
+}
+body.lang-zh .atelier-note {
+    font-style: normal;
+}
+.atelier-note summary {
+    cursor: pointer;
+    width: fit-content;
+    margin-left: auto;
+    padding: 6px 0;
+    list-style: none;
+}
+.atelier-note summary::-webkit-details-marker { display: none; }
+.atelier-note summary:hover,
+.atelier-note summary:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.atelier-note p {
+    max-width: 34rem;
+    margin: 0.45rem 0 0 auto;
+    padding: 0.7rem 0.95rem;
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    text-align: left;
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--fg-muted);
+}
+[data-theme="dark"] .atelier-note p {
+    background: var(--bg-elevated);
+}
+
+/* Atelier responsive — preserves the mountain arch crop cleanly on tablets,
+   phones (390x844), and short landscape viewports (844x390), with a soft
+   gradient transition into the sunlit plaster workspace (resolving the P3
+   mobile seam from prototype QA). */
+@media (min-width: 851px) and (max-height: 920px) {
+    .atelier-stage { min-height: min(100svh, 840px); }
+    .atelier-stage__workspace { padding-top: 1.5rem; padding-bottom: 1.75rem; }
+    .atelier-heading { margin-top: 0.85rem; }
+    .atelier-project-name { margin-bottom: 0.35rem; }
+    .atelier-stage .page-header__lede { margin-top: 0.75rem; }
+    .atelier-bench { margin-top: 1.1rem; padding-top: 1rem; }
+    .atelier-bench .install__row,
+    .atelier-field__box { min-height: 56px; }
+    .atelier-status { margin-top: 0.85rem; }
+    .atelier-actions { margin-top: 1rem; }
+    .atelier-footer { margin-top: 1rem; }
+}
+
+@media (max-width: 1100px) and (min-width: 851px) {
+    .atelier-stage__workspace {
+        margin-left: 42%;
+        width: 58%;
+        padding-right: 3vw;
+    }
+    .atelier-stage__room {
+        object-position: 46% top;
+    }
+}
+
+@media (max-width: 850px) {
+    .atelier-stage {
+        min-height: 0;
+        padding-top: 0;
+    }
+    .atelier-stage__room {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 235px;
+        object-fit: cover;
+        object-position: 8% 36%;
+        z-index: 0;
+    }
+    .atelier-stage__scrim {
+        top: 0;
+        bottom: auto;
+        height: 235px;
+        z-index: 1;
+        background: linear-gradient(
+            180deg,
+            rgba(32, 26, 18, 0.20) 0%,
+            transparent 45%,
+            rgba(236, 227, 210, 0.72) 84%,
+            var(--bg) 100%
+        );
+    }
+    [data-theme="dark"] .atelier-stage__scrim {
+        background: linear-gradient(
+            180deg,
+            rgba(14, 18, 26, 0.35) 0%,
+            rgba(18, 21, 27, 0.35) 45%,
+            rgba(24, 25, 27, 0.85) 84%,
+            var(--bg) 100%
+        );
+    }
+    .atelier-stage__workspace {
+        position: relative;
+        z-index: 2;
+        width: auto;
+        max-width: none;
+        margin: -34px 0 0;
+        padding: 0 var(--gutter) var(--space-10);
+    }
+    .atelier-heading { margin-top: 1rem; }
+    .atelier-project-name { font-size: 1.35rem; margin-bottom: 0.45rem; }
+    .atelier-stage .page-header__title { font-size: clamp(2.15rem, 8.2vw, 3.1rem); max-width: none; }
+    body.lang-zh .atelier-stage .page-header__title { font-size: clamp(1.95rem, 7.6vw, 2.8rem); }
+    .atelier-stage .page-header__lede { font-size: 1.15rem; margin-top: 0.85rem; }
+    .atelier-bench { margin-top: 1.35rem; padding-top: 1.25rem; }
+    .atelier-bench .install__row,
+    .atelier-field__box { min-height: 54px; padding: 0.55rem 0.9rem; }
+    .atelier-btn { min-height: 50px; padding: 0.55rem 1.45rem 0.65rem; font-size: 1.2rem; }
+    .atelier-footer { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+    .atelier-note { margin-left: 0; text-align: left; }
+    .atelier-note summary { margin-left: 0; }
+    .atelier-note p { margin-left: 0; }
+}
+
+@media (max-width: 600px) {
+    .atelier-stage__room,
+    .atelier-stage__scrim {
+        height: 185px;
+    }
+    .atelier-stage__workspace {
+        margin-top: -28px;
+    }
+    .atelier-heading { margin-top: 0.7rem; }
+    .atelier-project-name { font-size: 1.2rem; margin-bottom: 0.3rem; }
+    .atelier-stage .page-header__title { font-size: clamp(1.88rem, 7.4vw, 2.45rem); line-height: 1.08; }
+    body.lang-zh .atelier-stage .page-header__title { font-size: clamp(1.85rem, 7.2vw, 2.4rem); }
+    .atelier-stage .page-header__lede { font-size: 1.06rem; margin-top: 0.65rem; }
+    .atelier-bench { margin-top: 1rem; padding-top: 0.95rem; }
+    .atelier-status { margin-top: 0.8rem; }
+    .atelier-actions { margin-top: 0.85rem; }
+    .atelier-links { gap: 0.35rem 1.25rem; }
+    .atelier-links a + a { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+
+@media (max-width: 850px) and (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .atelier-stage__scrim {
+        background: linear-gradient(
+            180deg,
+            rgba(14, 18, 26, 0.35) 0%,
+            rgba(18, 21, 27, 0.35) 45%,
+            rgba(24, 25, 27, 0.85) 84%,
+            var(--bg) 100%
+        );
+    }
+}
+
+@media (max-height: 520px) and (max-width: 900px) {
+    .atelier-stage__room,
+    .atelier-stage__scrim {
+        height: 150px;
+    }
+    .atelier-stage__workspace {
+        margin-top: -24px;
+    }
+}
+
+@media print {
+    .atelier-stage {
+        min-height: 0;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 1px solid var(--rule);
+    }
+    .atelier-stage__room,
+    .atelier-stage__scrim { display: none; }
+    .atelier-stage__workspace {
+        margin: 0;
+        width: auto;
+        padding: var(--space-8) var(--gutter);
+    }
 }

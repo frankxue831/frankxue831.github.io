@@ -6,17 +6,61 @@ permalink: /zh/projects/repolens-rs/
 lang: zh
 alternate: /projects/repolens-rs/
 project_slug: repolens-rs
+atelier_hero: true
 summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能拿到对上代码的上下文。"
 ---
 
-<section class="page-header wrap">
-    <p class="page-header__eyebrow">(03)  作品 / 详情</p>
-    <h1 class="page-header__title">
-        <em>RepoLens</em>
-    </h1>
-    <p class="page-header__lede">
-        给 AI 编程 Agent 用的仓库记忆与上下文层——让新会话能恢复对项目的理解，不必每次冷启动。
-    </p>
+{%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/zh/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">RepoLens</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>跨会话的</span>
+                <span>代码库记忆与上下文。</span>
+            </h1>
+            <p class="page-header__lede">
+                给 AI 编程 Agent 用的仓库记忆与上下文层——让新会话能恢复对项目的理解，不必每次冷启动。
+            </p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="atelier-field">
+                <span class="atelier-field__label">{{ at.try_command_label | escape }}</span>
+                <div class="atelier-field__box">
+                    <code class="atelier-field__code">repolens scan --root . &amp;&amp; repolens init</code>
+                </div>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ project.status }}">{{ project.status_label.zh }}</span>
+                <span class="atelier-status__meta">{{ project.snapshot_label.zh }} · 26 个 MCP 工具</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="{{ project.repo_url }}" rel="noopener noreferrer">
+                    <span>{{ at.browse_repo | escape }}</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="#what-it-is">{{ at.read_case_study | escape }}</a>
+                    <a href="#evidence">{{ at.jump_evidence | escape }}</a>
+                    <a href="#limits">{{ at.jump_limits | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.prerelease_summary | escape }}</summary>
+                    <p>{{ at.prerelease_note | escape }}</p>
+                </details>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="section wrap reveal">

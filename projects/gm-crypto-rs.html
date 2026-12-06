@@ -6,19 +6,76 @@ permalink: /projects/gm-crypto-rs/
 lang: en
 alternate: /zh/projects/gm-crypto-rs/
 project_slug: gm-crypto-rs
+atelier_hero: true
 summary_outcome: "In-CI timing-leak checks on secret-handling paths."
 ---
 
-<section class="page-header wrap">
-    <p class="page-header__eyebrow">(03)  Work / Detail</p>
-    <h1 class="page-header__title">
-        <em>gm-crypto-rs</em>
-    </h1>
-    <p class="page-header__lede">
-        A pure-Rust implementation of China's SM2, SM3 and SM4 cryptography
-        standards. The library is published on crates.io as <code>gmcrypto-core</code>.
-        One test function deliberately runs slower for some inputs. If the timing check misses that difference, the check fails.
-    </p>
+{%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign at = site.data.i18n[page.lang].atelier -%}
+{%- assign inst = site.data.i18n[page.lang].install -%}
+<section class="atelier-stage" aria-labelledby="project-title">
+    <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="atelier-stage__scrim" aria-hidden="true"></div>
+    <div class="atelier-stage__workspace">
+        <a class="atelier-back" href="{{ '/projects/' | relative_url }}"><span aria-hidden="true">←</span> {{ at.all_work | escape }}</a>
+        <div class="atelier-heading">
+            <p class="atelier-project-name">gm-crypto-rs</p>
+            <h1 id="project-title" class="page-header__title">
+                <span>Pure-Rust SM2, SM3 &amp; SM4.</span>
+                <span>Tested for timing leaks.</span>
+            </h1>
+            <p class="page-header__lede">
+                A pure-Rust implementation of China's SM2, SM3 and SM4 cryptography
+                standards, published on crates.io as <code>gmcrypto-core</code>.
+                One test function deliberately runs slower for some inputs. If the timing check misses that difference, the check fails.
+            </p>
+        </div>
+
+        <div class="atelier-bench">
+            <div class="install">
+                <span class="install__label">{{ inst.label | escape }}</span>
+                <div class="install__row">
+                    <code class="install__cmd" id="install-cmd">cargo add gmcrypto-core</code>
+                    <button type="button" class="install__copy"
+                            data-copy-target="install-cmd"
+                            data-label-copy="{{ inst.copy | escape }}"
+                            data-label-done="{{ inst.copied | escape }}"
+                            data-label-manual="{{ inst.manual | escape }}"
+                            data-aria-copy="{{ inst.aria | escape }}"
+                            data-aria-done="{{ inst.copied_aria | escape }}"
+                            data-aria-manual="{{ inst.manual_aria | escape }}"
+                            aria-label="{{ inst.aria | escape }}">
+                        <span class="install__copy-text" aria-hidden="true">{{ inst.copy | escape }}</span>
+                    </button>
+                </div>
+                <span class="install__status" role="status" aria-live="polite"></span>
+            </div>
+
+            <div class="atelier-status">
+                <span class="status-pill" data-status="{{ project.status }}">{{ project.status_label.en }}</span>
+                <span class="atelier-status__meta">{{ project.release }} · crates.io</span>
+            </div>
+
+            <div class="atelier-actions">
+                <a class="atelier-btn" href="/gm-crypto-web/?lang=en">
+                    <span>{{ at.open_tool | escape }}</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="atelier-footer">
+                <div class="atelier-links">
+                    <a href="{{ project.repo_url }}" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
+                    <a href="#what-it-is">{{ at.read_case_study | escape }}</a>
+                    <a href="{{ '/projects/gm-crypto-rs/releases/' | relative_url }}">{{ at.release_history | escape }}</a>
+                </div>
+                <details class="atelier-note">
+                    <summary>{{ at.unaudited_summary | escape }}</summary>
+                    <p>{{ at.unaudited_note | escape }}</p>
+                </details>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="section wrap reveal">
@@ -47,25 +104,6 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             constant-time behavior.
         </p>
         {% include project-summary.html %}
-        {% assign inst = site.data.i18n[page.lang].install %}
-        <div class="install">
-            <span class="install__label">{{ inst.label | escape }}</span>
-            <div class="install__row">
-                <code class="install__cmd" id="install-cmd">cargo add gmcrypto-core</code>
-                <button type="button" class="install__copy"
-                        data-copy-target="install-cmd"
-                        data-label-copy="{{ inst.copy | escape }}"
-                        data-label-done="{{ inst.copied | escape }}"
-                        data-label-manual="{{ inst.manual | escape }}"
-                        data-aria-copy="{{ inst.aria | escape }}"
-                        data-aria-done="{{ inst.copied_aria | escape }}"
-                        data-aria-manual="{{ inst.manual_aria | escape }}"
-                        aria-label="{{ inst.aria | escape }}">
-                    <span class="install__copy-text" aria-hidden="true">{{ inst.copy | escape }}</span>
-                </button>
-            </div>
-            <span class="install__status" role="status" aria-live="polite"></span>
-        </div>
 
         <p class="try-online">
             <strong>Try it in the browser:</strong>

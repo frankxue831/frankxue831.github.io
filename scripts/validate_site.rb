@@ -760,9 +760,9 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   record(failures, "#{source}: missing theme.js include") unless html.include?("/assets/js/theme.js")
   record(failures, "#{source}: missing pre-paint theme gate") unless html.include?("frankxue.theme")
   record(failures, "#{source}: missing light theme-color meta") unless
-    html.match?(%r{<meta name="theme-color" content="#f5f1e8" media="\(prefers-color-scheme: light\)">})
+    html.match?(%r{<meta name="theme-color" content="#ece3d2" media="\(prefers-color-scheme: light\)">})
   record(failures, "#{source}: missing dark theme-color meta") unless
-    html.match?(%r{<meta name="theme-color" content="#1a1814" media="\(prefers-color-scheme: dark\)">})
+    html.match?(%r{<meta name="theme-color" content="#18191b" media="\(prefers-color-scheme: dark\)">})
   record(failures, "#{source}: missing theme toggle button") unless html.include?(%(class="theme-toggle"))
   # The theme gate must run before the motion gate so a stored dark choice
   # is applied before motion classes / reveal hidden-state paint.

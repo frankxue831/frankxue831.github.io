@@ -56,7 +56,7 @@ All four detail pages have six sections, enforced per page (both locales) by `sc
 
 **Type system (updated by #119 / PR #120, Oct 2026; supersedes the hybrid split in `2026-05-17-home-page-readability-design.md`):** serif for identity and reading text, sans for UI, mono for metadata. Serif (`--serif`: EB Garamond → Noto Serif SC local fallback → Songti SC/STSong → SimSun → serif) covers the site mark, hero title and lede, section headings, and reading text in both EN and ZH: home preview paragraphs, work-list notes, project-detail paragraphs and lists, prose, notes and the contact intro. Sans (`--sans`: system stack) is for interface text: nav, buttons, controls, tags and status. Mono (`--mono`: IBM Plex Mono) is for metadata and compact technical labels, including the uppercase home eyebrow. CJK glyphs fall through automatically via the font-family chain — do not split into separate stacks per locale. Open check (#124, from #119 item 11): ZH serif on real Windows may fall back to SimSun. If that reads badly, fix it with a better ZH serif fallback, or move all ZH text (titles and site mark included) to sans together. Never split ZH body and titles across serif and sans; #129 did that and was reverted in #133.
 
-The aesthetic is "Codex — paper & ink" (light, monograph-feel). Keep new components consistent with the existing tokens; don't introduce new color values inline.
+The aesthetic is **Mountain Atelier** (approved Dec 2026, documented in `docs/superpowers/specs/2026-12-06-mountain-atelier-design.md`; supersedes the former "Codex — paper & ink" cobalt aesthetic): dark warm-stone lintel header & plinth footer (`#2a241b` / `#272219`, warm ivory `#f2e9d8`, brushed gold `f` `#d0b775`), sunlit warm ivory plaster reading surface (`#ece3d2` day / `#18191b` moonlit slate night), charcoal-umber ink (`#302917`), deep olive actions (`#484625`), and warm stone-bronze rules (`#b6a688` / `#8c7c5d`), paired with `study-day.webp` / `study-night.webp` on the homepage entrance and `atelier-room.webp` on project atelier stages and subtle section-index plates. Keep new components consistent with the existing tokens; don't introduce new color values inline.
 
 ### Interactivity & the CSP envelope
 
@@ -75,6 +75,7 @@ External CDNs, web fonts, and analytics are out — fonts are self-hosted and `c
 
 Specs in `docs/superpowers/specs/` encode current design direction — read the most recent before substantive content or design changes:
 
+- `2026-12-06-mountain-atelier-design.md` — approved Mountain Atelier (Option 1) full-site visual system, tokens, and three-family page architecture.
 - `2026-05-16-portfolio-project-depth-design.md` — project data model + the source-of-truth rule below.
 - `2026-05-17-home-page-readability-design.md` — hybrid type system (sans for body, serif for display, mono for labels). Type split superseded by #119 (serif for reading text); see Type system above.
 

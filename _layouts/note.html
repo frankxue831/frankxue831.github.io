@@ -3,9 +3,11 @@ layout: default
 ---
 {%- assign t = site.data.i18n[page.lang] -%}
 {%- assign notes_index = '/notes/' -%}
-{%- if page.lang == 'zh' -%}{%- assign notes_index = '/zh/notes/' -%}{%- endif -%}
+{%- assign work_index = '/projects/' -%}
+{%- if page.lang == 'zh' -%}{%- assign notes_index = '/zh/notes/' -%}{%- assign work_index = '/zh/projects/' -%}{%- endif -%}
 
 <section class="page-header wrap">
+    <a class="atelier-back" href="{{ notes_index | relative_url }}"><span aria-hidden="true">←</span> {{ t.atelier.all_notes | escape }}</a>
     {%- comment -%} Section numerals are monospace chrome, not prose: halfwidth
         parentheses in both locales, matching every static ZH page header. {%- endcomment -%}
     <p class="page-header__eyebrow">(04)  {{ t.nav.writing }}</p>
@@ -24,6 +26,7 @@ layout: default
         {{ content }}
         <div class="project-detail__links">
             <a href="{{ notes_index | relative_url }}">← {{ t.notes.all }}</a>
+            <a href="{{ work_index | relative_url }}">{{ t.atelier.all_work }} →</a>
         </div>
     </article>
 </section>
