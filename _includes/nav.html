@@ -33,89 +33,93 @@
             <span class="site-mark__name">{{ site.title | escape }}</span>
         </a>
 
-        <button class="nav-toggle" type="button"
-                aria-controls="primary-nav"
-                aria-expanded="false"
-                aria-label="{{ t.nav.menu | escape }}">
-            <span class="nav-toggle__bar"></span>
-            <span class="nav-toggle__bar"></span>
-            <span class="nav-toggle__bar"></span>
-        </button>
+        <div class="site-header__nav">
+            <button class="nav-toggle" type="button"
+                    aria-controls="primary-nav"
+                    aria-expanded="false"
+                    aria-label="{{ t.nav.menu | escape }}">
+                <span class="nav-toggle__bar"></span>
+                <span class="nav-toggle__bar"></span>
+                <span class="nav-toggle__bar"></span>
+            </button>
 
-        {%- comment -%} `page.nav_aria` lets a page that serves both locales
-            (the shared 404) label its nav bilingually at the JS-off baseline
-            rather than claiming to be English-only. {%- endcomment -%}
-        <nav class="primary-nav" id="primary-nav" aria-label="{{ page.nav_aria | default: t.nav.primary_aria | escape }}">
-            {%- assign here = page.url | default: '/' -%}
-            {%- assign nav_items =
-              t.nav.home  | append: '|' | append: base | append: '/' | append: '||' |
-              append: t.nav.about   | append: '|' | append: base | append: '/about/'    | append: '||' |
-              append: t.nav.work    | append: '|' | append: base | append: '/projects/' | append: '||' |
-              append: t.nav.writing | append: '|' | append: base | append: '/notes/'    | append: '||' |
-              append: t.nav.contact | append: '|' | append: base | append: '/contact/'
-              | split: '||' -%}
-            <ol class="primary-nav__list">
-                {%- for entry in nav_items -%}
-                    {%- assign parts = entry | split: '|' -%}
-                    {%- assign label = parts[0] -%}
-                    {%- assign href = parts[1] -%}
-                    {%- assign is_current = false -%}
-                    {%- if href == root_href -%}
-                        {%- if here == root_href -%}{%- assign is_current = true -%}{%- endif -%}
-                    {%- else -%}
-                        {%- if here == href -%}
-                            {%- assign is_current = true -%}
-                        {%- elsif here contains href -%}
-                            {%- assign is_current = true -%}
+            {%- comment -%} `page.nav_aria` lets a page that serves both locales
+                (the shared 404) label its nav bilingually at the JS-off baseline
+                rather than claiming to be English-only. {%- endcomment -%}
+            <nav class="primary-nav" id="primary-nav" aria-label="{{ page.nav_aria | default: t.nav.primary_aria | escape }}">
+                {%- assign here = page.url | default: '/' -%}
+                {%- assign nav_items =
+                  t.nav.home  | append: '|' | append: base | append: '/' | append: '||' |
+                  append: t.nav.about   | append: '|' | append: base | append: '/about/'    | append: '||' |
+                  append: t.nav.work    | append: '|' | append: base | append: '/projects/' | append: '||' |
+                  append: t.nav.writing | append: '|' | append: base | append: '/notes/'    | append: '||' |
+                  append: t.nav.contact | append: '|' | append: base | append: '/contact/'
+                  | split: '||' -%}
+                <ol class="primary-nav__list">
+                    {%- for entry in nav_items -%}
+                        {%- assign parts = entry | split: '|' -%}
+                        {%- assign label = parts[0] -%}
+                        {%- assign href = parts[1] -%}
+                        {%- assign is_current = false -%}
+                        {%- if href == root_href -%}
+                            {%- if here == root_href -%}{%- assign is_current = true -%}{%- endif -%}
+                        {%- else -%}
+                            {%- if here == href -%}
+                                {%- assign is_current = true -%}
+                            {%- elsif here contains href -%}
+                                {%- assign is_current = true -%}
+                            {%- endif -%}
                         {%- endif -%}
-                    {%- endif -%}
-                    <li class="primary-nav__item">
-                        <a href="{{ href | relative_url }}"
-                           class="primary-nav__link"
-                           {% if is_current %}aria-current="page"{% endif %}>
-                            <span class="primary-nav__label">{{ label | escape }}</span>
-                        </a>
-                    </li>
-                {%- endfor -%}
-                {%- if show_switcher -%}
-                <li class="primary-nav__item primary-nav__item--switch">
-                    <a href="{{ other_url | relative_url }}"
-                       class="primary-nav__link primary-nav__link--switch"
-                       hreflang="{% if lang == 'en' %}zh-CN{% else %}en{% endif %}"
-                       aria-label="{{ t.switcher.label | escape }} — {{ t.switcher.aria | escape }}">
-                        <span lang="en" class="lang-opt{% if lang == 'en' %} is-active{% endif %}">EN</span>
-                        <span class="lang-sep" aria-hidden="true">/</span>
-                        <span lang="zh-CN" class="lang-opt{% if lang == 'zh' %} is-active{% endif %}">中文</span>
-                    </a>
-                </li>
-                {%- endif -%}
-                {%- comment -%} Theme toggle. Three-state cycle handled by
-                    theme.js (auto → light → dark → auto). Pre-paint script
-                    in head.html has already applied the right theme; this
-                    button only exposes the choice. Hidden when JS is off
-                    (rendered theme is still correct via CSS @media). {%- endcomment -%}
-                <li class="primary-nav__item primary-nav__item--theme">
-                    <button type="button"
-                            class="theme-toggle"
-                            aria-label="{{ t.theme.label | escape }}"
-                            data-state-auto="{{ t.theme.auto | escape }}"
-                            data-state-light="{{ t.theme.light | escape }}"
-                            data-state-dark="{{ t.theme.dark | escape }}"
-                            data-aria-template="{{ t.theme.aria_template | escape }}">
-                        <svg viewBox="0 0 24 24" data-icon="auto" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>
-                        </svg>
-                        <svg viewBox="0 0 24 24" data-icon="light" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-                        </svg>
-                        <svg viewBox="0 0 24 24" data-icon="dark" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                        </svg>
-                    </button>
-                </li>
-            </ol>
-        </nav>
+                        <li class="primary-nav__item">
+                            <a href="{{ href | relative_url }}"
+                               class="primary-nav__link"
+                               {% if is_current %}aria-current="page"{% endif %}>
+                                <span class="primary-nav__label">{{ label | escape }}</span>
+                            </a>
+                        </li>
+                    {%- endfor -%}
+                </ol>
+            </nav>
+
+            {%- if show_switcher -%}
+            <div class="primary-nav__item--switch">
+                <a href="{{ other_url | relative_url }}"
+                   class="primary-nav__link primary-nav__link--switch"
+                   hreflang="{% if lang == 'en' %}zh-CN{% else %}en{% endif %}"
+                   aria-label="{{ t.switcher.label | escape }} — {{ t.switcher.aria | escape }}">
+                    <span lang="en" class="lang-opt{% if lang == 'en' %} is-active{% endif %}">EN</span>
+                    <span class="lang-sep" aria-hidden="true">/</span>
+                    <span lang="zh-CN" class="lang-opt{% if lang == 'zh' %} is-active{% endif %}">中文</span>
+                </a>
+            </div>
+            {%- endif -%}
+
+            {%- comment -%} Theme toggle. Three-state cycle handled by
+                theme.js (auto → light → dark → auto). Pre-paint script
+                in head.html has already applied the right theme; this
+                button only exposes the choice. Hidden when JS is off
+                (rendered theme is still correct via CSS @media). {%- endcomment -%}
+            <div class="primary-nav__item--theme">
+                <button type="button"
+                        class="theme-toggle"
+                        aria-label="{{ t.theme.label | escape }}"
+                        data-state-auto="{{ t.theme.auto | escape }}"
+                        data-state-light="{{ t.theme.light | escape }}"
+                        data-state-dark="{{ t.theme.dark | escape }}"
+                        data-aria-template="{{ t.theme.aria_template | escape }}">
+                    <svg viewBox="0 0 24 24" data-icon="auto" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <svg viewBox="0 0 24 24" data-icon="light" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                    <svg viewBox="0 0 24 24" data-icon="dark" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 </header>

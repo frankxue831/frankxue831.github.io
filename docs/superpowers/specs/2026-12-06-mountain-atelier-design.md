@@ -8,7 +8,7 @@ Supersedes: Codex "paper & ink" cobalt-accent aesthetic (`2026-06-11-visual-evol
 
 The entire personal site at `frankxue.dev` (EN and ZH) shares the **Mountain Atelier** aesthetic derived from the existing Mountain Study homepage (`study-day.webp` / `study-night.webp`) and the approved atelier studio wall (`atelier-room.webp`):
 
-- **Architecture:** Dark warm-stone lintel header (`#2a241b` light / `#13161b` dark) with brushed gold italic `f` mark (`#d0b775`), ivory serif wordmark and navigation (`#f2e9d8`), and warm aged-brass active underline (`#c2a565`), bookended by a matching warm dark-stone plinth footer (`#272219` light / `#121417` dark).
+- **Architecture:** Dark warm-stone lintel header (`#2a241b` light / `#12151b` dark) with brushed gold italic `f` mark (`#d0b775`), ivory serif wordmark and navigation (`#f2e9d8`), and warm aged-brass active underline (`#c2a565`), bookended by a matching warm dark-stone plinth footer (`#272219` light / `#111317` dark).
 - **Light theme ("Sunlit Plaster & Olive"):**
   - Ground `--bg: #ece3d2`, elevated hover tint `--bg-elevated: #e2d6c0`, inset sheet `--bg-sunk: #f4ede0`
   - Ink `--fg: #302917`, muted `--fg-muted: #585038`, subtle metadata `--fg-subtle: #60573d` (5.63:1 on `--bg`, 4.99:1 on `--bg-elevated`)

@@ -30,7 +30,7 @@ summary_outcome: "已有三段实际视频；引用校验不代表讲解语义�
             <div class="atelier-field">
                 <span class="atelier-field__label">{{ at.verify_command_label | escape }}</span>
                 <div class="atelier-field__box">
-                    <code class="atelier-field__code">explainer verify examples/evidence-budget.story.yaml</code>
+                    <code class="atelier-field__code" tabindex="0">explainer verify examples/evidence-budget.story.yaml</code>
                 </div>
             </div>
 
@@ -48,9 +48,9 @@ summary_outcome: "已有三段实际视频；引用校验不代表讲解语义�
 
             <div class="atelier-footer">
                 <div class="atelier-links">
-                    <a href="https://github.com/frankxue831/ManimSimpleRender" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
+                    <a href="{{ explainer_project.repo_url }}" rel="noopener noreferrer">{{ at.view_source | escape }}</a>
                     <a href="#evidence">{{ at.jump_evidence | escape }}</a>
-                    <a href="#limits">{{ at.jump_limits | escape }}</a>
+                    <a href="#limits">{{ at.jump_limits_explainer | escape }}</a>
                 </div>
                 <details class="atelier-note">
                     <summary>{{ at.tag_summary | escape }}</summary>

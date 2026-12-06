@@ -51,7 +51,7 @@
                         id="studyShutter"
                         aria-expanded="false"
                         aria-controls="studyArchive"
-                        aria-label="{{ s.open_cabinet | escape }}">
+                        aria-label="{{ s.shutter_title | escape }} — {{ s.open_cabinet | escape }}">
                     <span class="study-shutter__border" aria-hidden="true"></span>
                     <span class="study-shutter__glint" aria-hidden="true"></span>
                     <span class="study-shutter__kicker">{{ s.shutter_kicker | escape }}</span>

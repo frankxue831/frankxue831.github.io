@@ -2,7 +2,7 @@
    Keeps the walnut cabinet coordinate-locked to the 1672x941 scene,
    wires cabinet open/close + keyboard/ARIA state, decodes the alternate
    day/night scene on demand for a zero-flash crossfade, and transitions
-   the header overlay once the visitor scrolls into the Codex sections. */
+   the header overlay once the visitor scrolls into the overview sections. */
 (() => {
   'use strict';
   const stage = document.getElementById('studyStage');
@@ -75,7 +75,10 @@
       const target = open ? archive.querySelector('a') : shutter;
       if (target) {
         target.focus({ preventScroll: true });
-        if (open) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        if (open) {
+          try { target.scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
+          catch (_) { target.scrollIntoView({ block: 'nearest' }); }
+        }
       }
     }
   };
@@ -97,7 +100,7 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isOpen && archive.contains(document.activeElement)) {
+    if (event.key === 'Escape' && isOpen && cabinet.contains(document.activeElement)) {
       event.preventDefault();
       setOpen(false, true, false);
     }
