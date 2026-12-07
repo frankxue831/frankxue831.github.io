@@ -29,6 +29,7 @@
                 {% if site.email %}
                 <li><a href="mailto:{{ site.email }}">{% if lang == 'zh' %}邮件{% else %}Email{% endif %}</a></li>
                 {% endif %}
+                <li><a href="{{ '/feed.xml' | relative_url }}">{{ t.footer.feed }} <span aria-hidden="true">→</span></a></li>
             </ul>
         </div>
 

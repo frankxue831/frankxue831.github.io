@@ -2053,6 +2053,38 @@ end
   record(failures, "#{relative}: timing threshold shown as \"<\"; the check passes at the limit") if html.match?(/\|τ\|(?:<\/code>)?\s*(?:&lt;|<)\s*0\.20/)
 end
 
+# --- Pre-test friction fixes: RepoLens issues, visible feed, direct studyEntry, wrapped CLI box ---
+%w[contact/index.html zh/contact/index.html].each do |relative|
+  html = read_file(SITE.join(relative), failures)
+  next if html.empty?
+  contact_list = html[%r{<dl class="contact-direct">.*?</dl>}m].to_s
+  unless contact_list.include?("https://github.com/frankxue831/repolens-kit/issues")
+    record(failures, "#{relative}: contact list missing RepoLens (repolens-kit) issues link")
+  end
+end
+
+(core_pages.keys + project_pages).each do |relative|
+  html = read_file(SITE.join(relative), failures)
+  next if html.empty?
+  footer = html[%r{<footer class="site-footer".*?</footer>}m].to_s
+  record(failures, "#{relative}: footer missing visible /feed.xml link") unless footer.include?(%(href="/feed.xml"))
+end
+
+%w[index.html zh/index.html].each do |relative|
+  html = read_file(SITE.join(relative), failures)
+  next if html.empty?
+  entry = html[%r{<a\b[^>]*id="studyEntry"[^>]*>}m].to_s
+  record(failures, "#{relative}: #studyEntry must link directly to work (unexpected data-closed-text)") if entry.include?("data-closed-text=")
+end
+
+if css_path.exist?
+  css = css_path.read
+  atelier_code_rules = css.scan(/^\.atelier-field__code\s*\{[^}]*\}/m).join("\n")
+  unless atelier_code_rules.match?(/white-space:\s*normal\s*;/)
+    record(failures, "style.css: .atelier-field__code must wrap (white-space: normal) to avoid mobile clipping")
+  end
+end
+
 if failures.empty?
   puts "Site validation passed"
 else

@@ -94,6 +94,7 @@ en:
     aria: "Switch to Chinese"
   footer:
     elsewhere: "Elsewhere"
+    feed: "Atom feed (Notes)"
     colophon: "Colophon"
     # Landmark label used only when a page renders one footer per locale (the
     # shared 404): distinguishes the two contentinfo landmarks at the JS-off
@@ -234,7 +235,6 @@ en:
     shutter_invitation: "Click to open"
     open_cabinet: "Open cabinet"
     close_cabinet: "Close cabinet"
-    open_action: "Open the cabinet"
     all_work_action: "See all work"
     epigraph_closed: "A mountain study, and a few things I’ve made."
     epigraph_open: "The cabinet is open — choose a case study to read."
@@ -292,6 +292,7 @@ zh:
     aria: "切换为英文"
   footer:
     elsewhere: "其他平台"
+    feed: "笔记订阅（Atom）"
     colophon: "本站说明"
     locale_label: "中文"
     set_in: "排印"
@@ -420,7 +421,6 @@ zh:
     shutter_invitation: "点击开启"
     open_cabinet: "开启作品柜"
     close_cabinet: "合上柜门"
-    open_action: "打开作品柜"
     all_work_action: "查看全部作品"
     epigraph_closed: "一间山间书房，收着几件工具与实验。"
     epigraph_open: "柜已开，任选一件进入案例页。"

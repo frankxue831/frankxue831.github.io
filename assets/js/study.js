@@ -15,12 +15,10 @@
   const plaque = document.getElementById('studyPlaque');
   const plaqueText = document.getElementById('studyPlaqueText');
   const epigraph = document.getElementById('studyEpigraph');
-  const entry = document.getElementById('studyEntry');
-  const entryText = document.getElementById('studyEntryText');
   const statusEl = document.getElementById('studyStatus');
   const dayImg = document.getElementById('studyDay');
   const nightImg = document.getElementById('studyNight');
-  if (!world || !cabinet || !archive || !shutter || !plaque || !plaqueText || !epigraph || !entry || !entryText) return;
+  if (!world || !cabinet || !archive || !shutter || !plaque || !plaqueText || !epigraph) return;
 
   let isOpen = false;
   let discovered = false;
@@ -53,7 +51,6 @@
     if (open) discovered = true;
     cabinet.classList.toggle('is-open', open);
     cabinet.classList.toggle('awaiting-discovery', !discovered && !open);
-    cabinet.classList.remove('is-guided');
     stage.classList.toggle('is-cabinet-open', open);
 
     archive.inert = !open;
@@ -64,9 +61,6 @@
     plaqueText.textContent = open ? plaque.dataset.closeLabel : plaque.dataset.openLabel;
 
     epigraph.textContent = open ? epigraph.dataset.openText : epigraph.dataset.closedText;
-    entryText.textContent = open ? entry.dataset.openText : entry.dataset.closedText;
-    if (open) entry.removeAttribute('aria-expanded');
-    else entry.setAttribute('aria-expanded', 'false');
 
     if (!silent && statusEl) {
       statusEl.textContent = open ? statusEl.dataset.opened : statusEl.dataset.closed;
@@ -85,19 +79,6 @@
 
   shutter.addEventListener('click', () => setOpen(true, true, false));
   plaque.addEventListener('click', () => setOpen(!isOpen, true, false));
-  entry.addEventListener('click', (event) => {
-    if (!isOpen) {
-      event.preventDefault();
-      setOpen(true, true, false);
-    }
-  });
-
-  ['pointerenter', 'focus'].forEach((type) => {
-    entry.addEventListener(type, () => { if (!isOpen) cabinet.classList.add('is-guided'); });
-  });
-  ['pointerleave', 'blur'].forEach((type) => {
-    entry.addEventListener(type, () => cabinet.classList.remove('is-guided'));
-  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOpen && cabinet.contains(document.activeElement)) {
