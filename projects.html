@@ -44,9 +44,7 @@ alternate: /zh/projects/
             <p class="work-list__note">
                 {% case project.slug %}
                 {% when 'gm-crypto-rs' %}
-                Pure-Rust SM2&nbsp;/&nbsp;SM3&nbsp;/&nbsp;SM4 SDK for the
-                Chinese national crypto standards, with constant-time-designed
-                secret paths and an in-CI dudect leak-regression harness.
+                Hash with SM3, sign and verify with SM2, and encrypt or decrypt with SM4 in Rust. Try the browser example to check an SM4 ciphertext.
                 Core library <a href="{{ project.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>
                 <strong>{{ project.release }}</strong> on crates.io
                 — version-by-version evidence on its release-history page.

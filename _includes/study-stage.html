@@ -35,7 +35,6 @@
                         <li class="study-archive__entry">
                             <a class="study-archive__item" href="{{ detail_href | relative_url }}">
                                 <span class="study-archive__head">
-                                    <span class="study-archive__index" aria-hidden="true">{{ forloop.index | prepend: '00' | slice: -2, 2 }}</span>
                                     <strong>{{ project.title | escape }}</strong>
                                     <span class="study-archive__arrow" aria-hidden="true">→</span>
                                 </span>

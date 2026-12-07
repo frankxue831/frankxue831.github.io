@@ -11,6 +11,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
 ---
 
 {%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign browser_tool = site.data.tools | where: 'slug', 'gm-crypto-web' | first -%}
 {%- assign at = site.data.i18n[page.lang].atelier -%}
 {%- assign inst = site.data.i18n[page.lang].install -%}
 <section class="atelier-stage" aria-labelledby="project-title">
@@ -25,9 +26,8 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
                 <span>Tested for timing leaks.</span>
             </h1>
             <p class="page-header__lede">
-                A pure-Rust implementation of China's SM2, SM3 and SM4 cryptography
-                standards, published on crates.io as <code>gmcrypto-core</code>.
-                One test function deliberately runs slower for some inputs. If the timing check misses that difference, the check fails.
+                Hash, sign and encrypt in Rust using Chinese cryptography standards. Install <code>gmcrypto-core</code>
+                or open the online tool. Once its self-check reads 11/11, select “Try an example” to see the SM4 ciphertext.
             </p>
         </div>
 
@@ -57,7 +57,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             </div>
 
             <div class="atelier-actions">
-                <a class="atelier-btn" href="/gm-crypto-web/?lang=en">
+                <a class="atelier-btn" href="{{ browser_tool.url }}?lang={{ page.lang }}">
                     <span>{{ at.open_tool | escape }}</span>
                     <span aria-hidden="true">→</span>
                 </a>
@@ -80,6 +80,47 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
 
 <section class="section wrap reveal">
     <article class="project-detail prose">
+        <h2 id="what-it-is">What it is</h2>
+        <p>If your Rust application exchanges data with a system that uses Chinese cryptography standards, <code>gmcrypto-core</code> gives you three building blocks.</p>
+        <ul>
+            <li>Hash a message with {% include glossary-term.html term="sm3" %} (GB/T 32905).</li>
+            <li>Sign and verify a message, or exchange keys, with {% include glossary-term.html term="sm2" %} (GB/T 32918).</li>
+            <li>Encrypt and decrypt data with {% include glossary-term.html term="sm4" %} (GB/T 32907).</li>
+        </ul>
+        <p class="try-online">
+            <a href="{{ browser_tool.url }}?lang={{ page.lang }}">Open the online tool</a>, wait for the 11/11 self-check, then select “Try an example”.
+            The tool encrypts the sample plaintext with the example key. Look below the SM4 ciphertext for confirmation that it matches the official test vector.
+        </p>
+        <p>Questions? <a href="https://github.com/frankxue831/gm-crypto-rs/issues">Report a library API or compatibility issue</a>
+            or <a href="https://github.com/frankxue831/gm-crypto-web/issues">report a problem with the web interface or examples</a>.</p>
+
+{% include picture.html src_base='/assets/img/gm-crypto-web/sm4'
+   alt_en="gm-crypto-web SM4 encryption in ECB mode with the GB/T 32907 test vector: key and plaintext 0123456789abcdeffedcba9876543210 give the output 681edf34d206965e86b3e94f536e4246, with a green check reading “Matches the official test vector (GB/T 32907)”."
+   alt_zh="gm-crypto-web 用 GB/T 32907 标准测试向量做 SM4 加密（ECB 模式）：密钥和明文都是 0123456789abcdeffedcba9876543210，输出 681edf34d206965e86b3e94f536e4246，下方绿色对勾提示“与国标向量一致”。"
+   width=1200 height=750
+   caption_en="The tool checks itself against the GB/T 32907 example vector." caption_zh="工具会用 GB/T 32907 的标准示例自检。" %}
+
+        <p>
+            This WebAssembly tool <a href="https://github.com/frankxue831/gm-crypto-web/blob/75609f4d171c8813ded67f466fdf5f6e89feeb4b/Cargo.toml" rel="noopener noreferrer">builds against gmcrypto-core v1.21.0</a>.
+            Its 11 self-checks cover GB/T vectors for SM3 and SM4 and round trips for SM2. Everything runs locally and nothing is uploaded. The tool is
+            unaudited, so don't use production keys.
+        </p>
+        <p>The core supports {% include glossary-term.html term="no_std" %} + <code>alloc</code> and WebAssembly.
+            The <a href="{{ '/projects/gm-crypto-rs/releases/' | relative_url }}">release history</a> covers certificate signature verification, C bindings and changes by version.</p>
+        <p>
+            The separate CLI sample
+            <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>
+            pins its library dependency to <code>gmcrypto-core = "=1.21.0"</code>.
+            Its <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/docs/using-gmcrypto-core.md" rel="noopener noreferrer">usage guide</a>
+            pairs runnable examples with explanations of hashing, signatures, encryption and key exchange.
+        </p>
+
+        <figure class="fig">
+            {% include figures/gm-crypto-crates.svg %}
+            <figcaption class="fig__cap">fig. 3.1 — crate &amp; C ABI surface. Exported C entry points grew from 85 at v1.4.0 to 104 at v1.9.0, 112 at v1.13.0, 131 at v1.19.0 and 158 at v1.21.0.</figcaption>
+        </figure>
+
+        <h2 id="problem">The problem</h2>
         <p>
             <strong>Problem.</strong> While working with Chinese cryptographic tools, I found relatively few related tools in the Rust ecosystem, which led me to start this project.
         </p>
@@ -104,58 +145,6 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
             constant-time behavior.
         </p>
         {% include project-summary.html %}
-
-        <p class="try-online">
-            <strong>Try it in the browser:</strong>
-            <a href="/gm-crypto-web/?lang=en">SM2 / SM3 / SM4 Online Tool</a>.
-            This WebAssembly tool <a href="https://github.com/frankxue831/gm-crypto-web/blob/75609f4d171c8813ded67f466fdf5f6e89feeb4b/Cargo.toml" rel="noopener noreferrer">builds against gmcrypto-core v1.21.0</a>.
-            Its 11 self-checks cover GB/T vectors for SM3 and SM4 and round trips for SM2. Everything runs locally and nothing is uploaded. The tool is
-            unaudited, so don't use production keys.
-        </p>
-
-{% include picture.html src_base='/assets/img/gm-crypto-web/sm4'
-   alt_en="gm-crypto-web SM4 encryption in ECB mode with the GB/T 32907 test vector: key and plaintext 0123456789abcdeffedcba9876543210 give the output 681edf34d206965e86b3e94f536e4246, with a green check reading “Matches the official test vector (GB/T 32907)”."
-   alt_zh="gm-crypto-web 用 GB/T 32907 标准测试向量做 SM4 加密（ECB 模式）：密钥和明文都是 0123456789abcdeffedcba9876543210，输出 681edf34d206965e86b3e94f536e4246，下方绿色对勾提示“与国标向量一致”。"
-   width=1200 height=750
-   caption_en="The tool checks itself against the GB/T 32907 example vector." caption_zh="工具会用 GB/T 32907 的标准示例自检。" %}
-
-        <h2 id="what-it-is">What it is</h2>
-        <p>
-            <code>gm-crypto-rs</code> implements GB/T 32905 ({% include glossary-term.html term="sm3" %} hash),
-            GB/T 32918 ({% include glossary-term.html term="sm2" %} public-key sign / verify / encrypt / decrypt
-            and, since v1.1, key exchange with key confirmation),
-            and GB/T 32907 ({% include glossary-term.html term="sm4" %} block cipher) in pure Rust. The crate
-            graph is {% include glossary-term.html term="no_std" %} + <code>alloc</code>, builds on
-            <code>wasm32-unknown-unknown</code>, and ships RustCrypto-trait
-            fits for <code>digest</code>, <code>mac</code>, and <code>cipher</code>
-            — plus, since v1.11, opt-in <code>aead</code> 0.6 for SM4-GCM /
-            SM4-CCM. Since v1.3 it also parses X.509 v3 certificates and verifies their
-            SM2-with-SM3 signatures (the GM/T 0015 profile — strict-DER, no
-            trust decisions), with the matching C-ABI entry points (in the
-            <code>gmcrypto-c</code> crate) following in v1.4. v1.6 through v1.9
-            build out a TLCP (GB/T 38636) <em>toolkit</em>: the key schedule and a
-            no-confirmation SM2 key-exchange path (v1.6), record protect /
-            deprotect (v1.7), certificate-pair and chain signature verification
-            (v1.8), and — since v1.9 — the whole toolkit reachable from C.
-            v1.12 and v1.13 add length-committed streaming SM4-CCM, in Rust
-            and then from C, and every SM4 streaming type now zeroizes on
-            drop. Since v1.16, the opt-in SIMD SM4 path computes its S-box
-            with GFNI on capable x86_64 CPUs. v1.17 fixes two dependency
-            advisories and raises the MSRV to Rust 1.87, at the cost of slower
-            SM2 field arithmetic.
-            The separate CLI sample
-            <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>
-            pins its library dependency to <code>gmcrypto-core = "=1.21.0"</code>.
-            Its <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/docs/using-gmcrypto-core.md" rel="noopener noreferrer">usage guide</a>
-            pairs runnable examples with explanations of hashing, signatures, encryption and key exchange.
-        </p>
-
-        <figure class="fig">
-            {% include figures/gm-crypto-crates.svg %}
-            <figcaption class="fig__cap">fig. 3.1 — crate &amp; C ABI surface. Exported C entry points grew from 85 at v1.4.0 to 104 at v1.9.0, 112 at v1.13.0, 131 at v1.19.0 and 158 at v1.21.0.</figcaption>
-        </figure>
-
-        <h2 id="problem">The problem</h2>
         <p>
             Rust already has SM2 / SM3 / SM4 implementations, and the good
             ones are <em>designed</em> for {% include glossary-term.html term="constant-time" %} secret-dependent

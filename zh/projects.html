@@ -38,8 +38,7 @@ alternate: /projects/
             <p class="work-list__note">
                 {% case project.slug %}
                 {% when 'gm-crypto-rs' %}
-                国密 SM2 / SM3 / SM4 的纯 Rust SDK。涉密路径按常量时间设计，
-                CI 里用 dudect 做时序泄漏检查。核心库
+                在 Rust 程序中用 SM3 计算摘要、用 SM2 签名验签、用 SM4 加解密。浏览器里的示例可以核对 SM4 密文。核心库
                 <a href="{{ project.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>
                 <strong>{{ project.release }}</strong> 已在 crates.io 发布。按版本展开的证据，写在发布历史那一页。
                 <a href="{{ project.zh_detail_url | relative_url }}" class="work-list__more">{{ t.list.read_more }}</a>

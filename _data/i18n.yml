@@ -242,9 +242,9 @@ en:
     closed_announce: "The cabinet is closed."
     scroll_hint: "Status & notes"
     blurbs:
-      gm-crypto-rs: "Why put a timing leak in a test?"
-      repolens-rs: "Repository context for AI coding agents"
-      explainer-engine: "Source-cited technical explainer videos"
+      gm-crypto-rs: "Hash, sign and encrypt in Rust"
+      repolens-rs: "Give coding agents repository context"
+      explainer-engine: "Turn scripts into videos with source citations"
   atelier:
     all_work: "All work"
     all_notes: "All notes"
@@ -428,9 +428,9 @@ zh:
     closed_announce: "作品柜已合上。"
     scroll_hint: "状态与笔记"
     blurbs:
-      gm-crypto-rs: "为什么在测试里故意制造时序泄漏？"
-      repolens-rs: "给 AI 编程 Agent 的代码库上下文"
-      explainer-engine: "带源码引用的技术讲解视频"
+      gm-crypto-rs: "用 Rust 计算摘要、签名和加密"
+      repolens-rs: "为编程 Agent 提供代码库上下文"
+      explainer-engine: "把脚本制成带源码引用的讲解视频"
   atelier:
     all_work: "全部作品"
     all_notes: "全部笔记"

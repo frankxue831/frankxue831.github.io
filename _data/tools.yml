@@ -3,7 +3,7 @@
 # and are rendered by _includes/tool-row.html right after their parent crate.
 - slug: gm-crypto-web
   parent: gm-crypto-rs
-  url: "/gm-crypto-web/"
+  url: "https://www.frankxue.dev/gm-crypto-web/"
   title:
     en: "gm-crypto-web"
     zh: "国密在线工具"
