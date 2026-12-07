@@ -1716,7 +1716,7 @@ source_contracts = {
                    "I enjoy building software with AI coding assistants.",
                    "its source is public. My CI runner tool is a private prototype.",
                    "The Python explainer-video pipeline is also public and still in pre-release.",
-                   "including that it has not been independently audited"],
+                   "It has not been independently audited"],
   "zh/index.html" => ["查看精选项目", "浏览全部笔记",
                       "案例页附有可公开查阅的源码链接",
                       "我喜欢借助 AI 编程助手做软件，也很享受这个过程。",
