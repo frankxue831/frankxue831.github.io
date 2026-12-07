@@ -2107,6 +2107,7 @@ body.lang-zh .hero__cta {
 }
 .contact-direct dt {
     font-family: var(--mono);
+    overflow-wrap: anywhere;
     font-size: var(--text-xs);
     color: var(--fg-subtle);
     text-transform: uppercase;
