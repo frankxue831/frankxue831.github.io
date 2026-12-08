@@ -93,6 +93,7 @@ exclude:
   - prototypes/           # standalone design work; not part of the published Jekyll site
   - .sass-cache/
   - .jekyll-cache/
+  - docs/reviews/agent-access/
   - docs/superpowers/
   - gemfiles/
   - Gemfile

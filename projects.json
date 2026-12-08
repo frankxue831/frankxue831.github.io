@@ -1,0 +1,8 @@
+---
+layout: null
+permalink: /projects.json
+---
+{
+  "schema_version": 1,
+  "projects": {{ site.data.projects | jsonify }}
+}

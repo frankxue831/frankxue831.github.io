@@ -1,0 +1,66 @@
+{%- assign demo = site.data.sm3_demo -%}
+{%- assign project = site.data.projects | where: 'slug', demo.project_slug | first -%}
+{%- assign source = demo.repository | append: '/blob/' | append: demo.commit | append: '/' -%}
+{%- assign detail = project.detail_url -%}
+{%- if page.lang == 'zh' -%}{%- assign detail = project.zh_detail_url -%}{%- endif -%}
+{%- assign library_issues = project.repo_url | append: '/issues' -%}
+{%- assign demo_issues = demo.repository | append: '/issues' -%}
+
+<header class="page-header wrap">
+    <a class="atelier-back" href="{{ detail | relative_url }}"><span aria-hidden="true">←</span> {{ project.title | escape }}</a>
+    <h1 class="page-header__title">{{ page.title | escape }}</h1>
+    <p class="page-header__lede">
+        {% if page.lang == 'zh' %}
+        对 <code>abc</code> 的三个字节求摘要，再把同样的输入拆成 <code>a</code> 和 <code>bc</code>。这个 Rust 示例会核对两种写法是否得到相同的 256 位摘要。
+        {% else %}
+        Hash the three bytes of <code>abc</code>, then feed them in two chunks, <code>a</code> and <code>bc</code>. This Rust example checks that both calls produce the same 256-bit digest.
+        {% endif %}
+    </p>
+</header>
+
+<section class="section wrap">
+    <article class="prose note sm3-guide">
+        {% if page.lang == 'zh' %}
+        <h2>运行示例</h2>
+        <p>准备好 Git、Rust {{ demo.minimum_rust }} 或更高版本和 Cargo，在一个空目录中打开终端。首次下载需要能访问 GitHub 和 crates.io。以下命令会检出指定提交，按该提交的锁文件列出核心库版本，再运行示例。</p>
+        {% else %}
+        <h2>Run the example</h2>
+        <p>Start in an empty directory with Git, Rust {{ demo.minimum_rust }} or newer, and Cargo installed. The first download needs access to GitHub and crates.io. These commands check out the demo, print the core library version from its lockfile, and run the example.</p>
+        {% endif %}
+<pre><code>git clone {{ demo.repository }}.git
+cd gm-crypto-rs-demo
+git checkout --detach {{ demo.commit }}
+cargo tree --locked -p gmcrypto-core --depth 0
+cargo run --locked --example sm3_hashing</code></pre>
+
+        {% if page.lang == 'zh' %}
+        <h2>核对摘要</h2>
+        <p><code>cargo tree</code> 应输出 <code>{{ demo.dependency_tree | escape }}</code>。示例用 <code>sm3::hash(b"abc")</code> 核对 GB/T 32905 标准测试向量，再用 <code>Sm3::update</code> 分两次输入。本例输入不含换行。两个断言都通过时，程序输出以下内容，退出码为 0。</p>
+        {% else %}
+        <h2>Check the digest</h2>
+        <p>The <code>cargo tree</code> command should print <code>{{ demo.dependency_tree | escape }}</code>. The example checks <code>sm3::hash(b"abc")</code> against the GB/T 32905 test vector, then calls <code>Sm3::update</code> twice. The input has no trailing newline. When both assertions pass, the program prints these lines and exits with code 0.</p>
+        {% endif %}
+<pre><code>{{ demo.stdout | escape }}</code></pre>
+
+        {% if page.lang == 'zh' %}
+        <p>这次运行核对的是当前环境下的这一个示例。密码库的<a href="{{ detail | relative_url }}#problem">项目说明</a>列出了使用边界与独立审计情况。</p>
+        <h2>遇到问题时</h2>
+        <p>如果 Cargo 找不到示例或提示需要更新锁文件，请在 <code>gm-crypto-rs-demo</code> 目录运行 <code>git rev-parse HEAD</code>，与上面的提交号核对。如果编译器版本过低，用 <code>rustc --version</code> 检查实际启用的工具链。如果摘要不一致，请对照<a href="{{ source }}examples/sm3_hashing.rs">示例源码</a>检查输入字节。</p>
+        <p>可以查看<a href="{{ source }}Cargo.toml">固定依赖的 Cargo.toml</a>，或继续阅读<a href="{{ source }}{{ demo.usage_guide[page.lang] }}">上游中文使用指南</a>。</p>
+        <p>反馈时请附上 <code>cargo tree</code> 打印的版本、提交号及实际输出。</p>
+        {% else %}
+        <p>This run checks this example in your environment. The <a href="{{ detail | relative_url }}#problem">project’s audit disclosure and limits</a> apply to the library as a whole.</p>
+        <h2>If the run fails</h2>
+        <p>If Cargo cannot find the example or wants to update the lockfile, run <code>git rev-parse HEAD</code> inside <code>gm-crypto-rs-demo</code> and compare it with the commit above. For a compiler version error, check the active toolchain with <code>rustc --version</code>. For a digest mismatch, compare your input bytes with the <a href="{{ source }}examples/sm3_hashing.rs">example source</a>.</p>
+        <p>Inspect the <a href="{{ source }}Cargo.toml">pinned dependency in Cargo.toml</a> or continue with the <a href="{{ source }}{{ demo.usage_guide[page.lang] }}">upstream usage guide</a>.</p>
+        <p>For a report, include the version printed by <code>cargo tree</code>, the commit and the actual output.</p>
+        {% endif %}
+        <ul>
+            {% for item in project.feedback %}
+            {% if item.url == demo_issues or item.url == library_issues %}
+            <li><a href="{{ item.url | escape }}">{{ item.label[page.lang] | escape }}</a></li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </article>
+</section>

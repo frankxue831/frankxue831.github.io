@@ -106,6 +106,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
         <p>核心支持 {% include glossary-term.html term="no_std" %} + <code>alloc</code> 和 WebAssembly。
             证书签名验证、C 接口及各版本的改动见<a href="{{ '/zh/projects/gm-crypto-rs/releases/' | relative_url }}">发布历史</a>。</p>
         <p>
+            <a href="{{ project.guide_url[page.lang] | relative_url }}">在 Rust 中运行 SM3 示例</a>，为 <code>abc</code> 这三个字节计算并核对摘要。
             另有独立的命令行示例 <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>，把依赖固定为 <code>gmcrypto-core = "=1.21.0"</code>。
             <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/docs/using-gmcrypto-core.zh-CN.md" rel="noopener noreferrer">中文使用指南</a>用可运行的示例讲解哈希、签名、加密和密钥交换。
         </p>

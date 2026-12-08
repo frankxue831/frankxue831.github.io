@@ -220,6 +220,19 @@ core_pages = {
   }
 }
 
+sitemap = read_file(SITE.join("sitemap.xml"), failures)
+%w[agents projects/gm-crypto-rs/sm3].each do |route|
+  en_url = "#{BASE_URL}/#{route}/"
+  zh_url = "#{BASE_URL}/zh/#{route}/"
+  alternates = [{ hreflang: "en", href: en_url }, { hreflang: "zh-CN", href: zh_url },
+                { hreflang: "x-default", href: en_url }]
+  [en_url, zh_url].each do |url|
+    relative = "#{url.delete_prefix("#{BASE_URL}/")}index.html"
+    core_pages[relative] = { alternates: alternates }
+    record(failures, "sitemap.xml: missing #{url}") unless sitemap.include?("<loc>#{url}</loc>")
+  end
+end
+
 project_pages = %w[
   projects/gm-crypto-rs/index.html
   projects/repolens-rs/index.html
@@ -435,6 +448,81 @@ PROJECTS.each do |project|
   %w[en zh].each do |lang|
     if project.dig("snapshot_label", lang).to_s.empty?
       record(failures, "projects.yml: #{project["slug"]} missing snapshot_label.#{lang}")
+    end
+  end
+end
+
+# The downloaded catalog and both no-JS indexes share the same project facts.
+begin
+  catalog = JSON.parse(read_file(SITE.join("projects.json"), failures))
+  unless catalog.is_a?(Hash) && catalog["schema_version"] == 1 && catalog["projects"] == PROJECTS
+    record(failures, "projects.json: expected schema_version 1 and projects from _data/projects.yml")
+  end
+rescue JSON::ParserError => error
+  record(failures, "projects.json: invalid JSON (#{error.message})")
+end
+
+def anchor_urls(html)
+  html.scan(%r{<a\b[^>]*?\shref=(["'])(.*?)\1}i).map { |_, value| CGI.unescapeHTML(value) }
+end
+
+PROJECTS.select { |project| project["status"] == "private-local" }.each do |project|
+  record(failures, "projects.yml: private #{project['slug']} declares public source") unless project["public_source"] == false
+  %w[repo_url trial_url].each do |key|
+    record(failures, "projects.yml: private #{project['slug']} must have null #{key}") unless project.key?(key) && project[key].nil?
+  end
+end
+
+sm3_demo = YAML.load_file(ROOT.join("_data/sm3_demo.yml"))
+%w[en zh].each do |lang|
+  prefix = lang == "zh" ? "zh/" : ""
+  guide_path = "#{prefix}projects/gm-crypto-rs/sm3/index.html"
+  guide = read_file(SITE.join(guide_path), failures)
+  commands, output = guide.scan(%r{<pre><code>(.*?)</code></pre>}m).flatten.map { |block| CGI.unescapeHTML(block) }
+  ["git checkout --detach #{sm3_demo.fetch('commit')}", "cargo run --locked --example sm3_hashing"].each do |line|
+    record(failures, "#{guide_path}: missing pinned example step #{line}") unless commands.to_s.lines.map(&:chomp).include?(line)
+  end
+  record(failures, "#{guide_path}: expected output differs from demo") unless output == sm3_demo.fetch("stdout")
+  record(failures, "#{guide_path}: missing resolved dependency") unless guide.include?(sm3_demo.fetch("dependency_tree"))
+  index_path = "#{prefix}agents/index.html"
+  index = read_file(SITE.join(index_path), failures)
+  homepage = read_file(SITE.join("#{prefix}index.html"), failures)
+  unless anchor_urls(homepage).include?("/#{prefix}agents/")
+    record(failures, "#{prefix}index.html: missing ordinary link to /#{prefix}agents/")
+  end
+  index_links = anchor_urls(index)
+  record(failures, "#{index_path}: missing catalog link") unless index_links.include?("/projects.json")
+  index_links.each do |href|
+    path, fragment = href.split("#", 2)
+    next if fragment.to_s.empty?
+    target = path.empty? ? index_path : generated_target_for(path)
+    next unless target.is_a?(String)
+    linked_page = target == index_path ? index : read_file(SITE.join(target), failures)
+    record(failures, "#{index_path}: missing fragment target #{href}") unless linked_page.include?(%(id="#{fragment}"))
+  end
+  PROJECTS.each do |project|
+    slug = project.fetch("slug")
+    entry = index[%r{<(article|section)\b[^>]*\sid="#{Regexp.escape(slug)}"[^>]*>(.*?)</\1>}m, 2]
+    unless entry
+      record(failures, "#{index_path}: missing project entry ##{slug}")
+      next
+    end
+    contents = CGI.unescapeHTML(entry.gsub(/<[^>]+>/, " ")).split.join(" ")
+    %w[intent purpose limits status_label].each do |field|
+      value = project.dig(field, lang).to_s.split.join(" ")
+      record(failures, "#{index_path}##{slug}: missing #{field}.#{lang}") if value.empty? || !contents.include?(value)
+    end
+    version = project["release_source"] == "public_tag" ? project["release"] : project.dig("snapshot_label", lang)
+    record(failures, "#{index_path}##{slug}: missing version or snapshot #{version}") unless contents.include?(version.to_s)
+    detail = project.fetch(lang == "zh" ? "zh_detail_url" : "detail_url")
+    links = [detail, project.dig("guide_url", lang), project.dig("trial_url", lang)]
+    links << project["repo_url"] if project["public_source"]
+    links << "/#{prefix}projects/gm-crypto-rs/sm3/" if slug == "gm-crypto-rs"
+    %w[evidence feedback].each do |field|
+      Array(project[field]).each { |link| links << link["url"] }
+    end
+    (links.compact - anchor_urls(entry)).each do |missing|
+      record(failures, "#{index_path}##{slug}: missing link to #{missing}")
     end
   end
 end
