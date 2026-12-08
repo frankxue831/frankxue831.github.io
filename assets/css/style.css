@@ -3598,13 +3598,11 @@ body.page--home .hero {
     text-shadow: 0 1px 4px rgba(10, 6, 3, 0.65);
 }
 
-.study-cabinet.is-guided .study-shutter__border,
 .study-shutter:hover .study-shutter__border,
 .study-shutter:focus-visible .study-shutter__border {
     border-color: rgba(242, 213, 162, 0.80);
     box-shadow: inset 0 0 0 3px rgba(20, 12, 7, 0.22), inset 0 0 34px rgba(242, 206, 142, 0.18);
 }
-.study-cabinet.is-guided .study-shutter__handle,
 .study-shutter:hover .study-shutter__handle,
 .study-shutter:focus-visible .study-shutter__handle {
     transform: translateY(-3px);
@@ -4173,8 +4171,15 @@ body.lang-zh .atelier-stage .page-header__lede {
     font-family: var(--mono);
     font-size: clamp(0.95rem, 1.25vw, 1.12rem);
     color: var(--fg);
+}
+.atelier-bench .install__cmd {
     overflow-x: auto;
     white-space: nowrap;
+}
+.atelier-field__code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
 }
 .atelier-bench .install__copy {
     background: rgba(255, 251, 238, 0.35);
@@ -4460,6 +4465,7 @@ body.lang-zh .atelier-note {
     body.lang-zh .atelier-stage .page-header__title { font-size: clamp(1.85rem, 7.2vw, 2.4rem); }
     .atelier-stage .page-header__lede { font-size: 1.06rem; margin-top: 0.65rem; }
     .atelier-bench { margin-top: 1rem; padding-top: 0.95rem; }
+    .atelier-field__code { font-size: 0.9rem; }
     .atelier-status { margin-top: 0.8rem; }
     .atelier-actions { margin-top: 0.85rem; }
     .atelier-links { gap: 0.35rem 1.25rem; }

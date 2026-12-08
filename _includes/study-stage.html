@@ -84,11 +84,9 @@
                data-open-text="{{ s.epigraph_open | escape }}">{{ s.epigraph_closed | escape }}</p>
             <a class="study__entry"
                id="studyEntry"
-               href="{{ base | append: '/projects/' | relative_url }}"
-               data-closed-text="{{ s.open_action | escape }}"
-               data-open-text="{{ s.all_work_action | escape }}">
+               href="{{ base | append: '/projects/' | relative_url }}">
                 <span class="study__entry-rule" aria-hidden="true"></span>
-                <span id="studyEntryText">{{ s.all_work_action | escape }}</span>
+                <span>{{ s.all_work_action | escape }}</span>
                 <span class="study__entry-arrow" aria-hidden="true">→</span>
             </a>
         </div>
