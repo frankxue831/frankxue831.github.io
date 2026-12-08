@@ -110,6 +110,15 @@ en:
     waiting: "Captions appear here during playback."
     off_message: "Captions are off."
     download: "Open video (MP4)"
+  project_access:
+    lede: "Choose a tool for your task. Each entry points to what you can try today and the evidence behind it."
+    manifest: "Project list (JSON)"
+    jump: "Jump to a project"
+    details: "Read the case study"
+    limits: "Limits"
+    evidence: "Evidence"
+    feedback: "Feedback"
+    no_feedback: "This project has no public issue tracker."
   project_summary:
     aria: "Project summary"
     role: "Role"
@@ -305,6 +314,15 @@ zh:
     waiting: "播放时，字幕显示在这里。"
     off_message: "字幕已关闭。"
     download: "打开视频（MP4）"
+  project_access:
+    lede: "从手头的任务出发，看看哪些工具可以动手试，哪些有公开材料可供查阅。"
+    manifest: "作品清单（JSON）"
+    jump: "跳到指定作品"
+    details: "阅读项目案例"
+    limits: "使用限制"
+    evidence: "核对依据"
+    feedback: "反馈"
+    no_feedback: "这个项目没有公开的 issue 反馈入口。"
   project_summary:
     aria: "项目摘要"
     role: "角色"

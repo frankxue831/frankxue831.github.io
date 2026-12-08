@@ -18,6 +18,36 @@
   detail_url: "/projects/gm-crypto-rs/"
   zh_detail_url: "/zh/projects/gm-crypto-rs/"
   public_source: true
+  intent:
+    en: "Compute an SM3 digest in Rust"
+    zh: "在 Rust 中计算 SM3 摘要"
+  purpose:
+    en: "Use gmcrypto-core to hash bytes. The starter hashes the three bytes of abc and checks the result against the published SM3 test vector."
+    zh: "用 gmcrypto-core 为字节数据计算摘要。起步示例以 abc 的三个字节为输入，计算 SM3 摘要，再与公开测试向量核对。"
+  limits:
+    en: "The library has had no independent security audit. Matching one test vector checks this example only."
+    zh: "该库未经独立安全审计。与一个测试向量匹配，只能验证这个示例。"
+  guide_url:
+    en: "/projects/gm-crypto-rs/sm3/"
+    zh: "/zh/projects/gm-crypto-rs/sm3/"
+  guide_label: {en: "Run the SM3 example", zh: "运行 SM3 示例"}
+  trial_url:
+    en: "https://www.frankxue.dev/gm-crypto-web/?lang=en"
+    zh: "https://www.frankxue.dev/gm-crypto-web/?lang=zh"
+  trial_label: {en: "Try the browser tool", zh: "打开在线工具"}
+  evidence:
+    - url: "https://docs.rs/gmcrypto-core/1.21.0/gmcrypto_core/sm3/index.html"
+      label: {en: "SM3 API reference", zh: "SM3 API 文档"}
+    - url: "https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/examples/sm3_hashing.rs"
+      label: {en: "Example source and expected digest", zh: "示例源码与预期摘要"}
+  feedback:
+    - url: "https://github.com/frankxue831/gm-crypto-rs/issues"
+      label: {en: "Library API or compatibility", zh: "库 API 或兼容性问题"}
+    - url: "https://github.com/frankxue831/gm-crypto-rs-demo/issues"
+      label: {en: "Rust example or setup", zh: "Rust 示例或环境配置问题"}
+    - url: "https://github.com/frankxue831/gm-crypto-web/issues"
+      label: {en: "Browser tool", zh: "在线工具问题"}
+  checked_on: "2026-12-08"
 
 - slug: repolens-rs
   title: RepoLens
@@ -42,6 +72,27 @@
   detail_url: "/projects/repolens-rs/"
   zh_detail_url: "/zh/projects/repolens-rs/"
   public_source: true
+  intent:
+    en: "Carry repository context between coding sessions"
+    zh: "让编程 Agent 在新会话里接续仓库上下文"
+  purpose:
+    en: "Scan a repository and save decisions against its files. The CLI and MCP server let an agent retrieve those notes the next time it works on the code."
+    zh: "扫描仓库，把开发决策关联到具体文件。下次处理同一份代码时，Agent 可以通过 CLI 或 MCP 服务端找回这些记录。"
+  limits:
+    en: "The quick start installs from the default branch. Select the cited commit to reproduce this snapshot. There is no tagged release. Rescan changed files and check recalled notes against the code."
+    zh: "入门指南默认从开发分支安装。要复现这个快照，请选用所引的提交。目前没有发布 tag。文件变动后要重新扫描，找回的记录也需要对照代码核实。"
+  guide_url:
+    en: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#try-it-about-5-minutes"
+    zh: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#try-it-about-5-minutes"
+  guide_label: {en: "Follow the CLI quick start", zh: "阅读 CLI 入门指南（英文）"}
+  trial_url: null
+  evidence:
+    - url: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#limitations"
+      label: {en: "Documented limits of this snapshot", zh: "该快照的已知限制"}
+  feedback:
+    - url: "https://github.com/frankxue831/repolens-kit/issues"
+      label: {en: "RepoLens issues", zh: "RepoLens 问题反馈"}
+  checked_on: "2026-12-08"
 
 - slug: ghrunners
   title: ghrunners
@@ -66,6 +117,23 @@
   detail_url: "/projects/ghrunners/"
   zh_detail_url: "/zh/projects/ghrunners/"
   public_source: false
+  intent:
+    en: "Diagnose a self-hosted runner on macOS"
+    zh: "排查 macOS 上自托管 runner 的故障"
+  purpose:
+    en: "The case study shows how a local tool compares launchd state, processes and worker logs to explain why a GitHub Actions runner appears offline."
+    zh: "这篇案例介绍一个本地工具如何对照 launchd 状态、运行进程和工作日志，排查 GitHub Actions runner 显示离线的原因。"
+  limits:
+    en: "Only the case study is public. The source and installation instructions are private."
+    zh: "目前仅公开案例说明，源码和安装说明均未公开。"
+  guide_url:
+    en: "/projects/ghrunners/#evidence"
+    zh: "/zh/projects/ghrunners/#evidence"
+  guide_label: {en: "Read the diagnostic findings", zh: "阅读诊断记录"}
+  trial_url: null
+  evidence: []
+  feedback: []
+  checked_on: "2026-12-08"
 
 - slug: explainer-engine
   title: "Explainer Engine"
@@ -96,3 +164,27 @@
   detail_url: "/projects/explainer-engine/"
   zh_detail_url: "/zh/projects/explainer-engine/"
   public_source: true
+  intent:
+    en: "Explain source code with a narrated video"
+    zh: "用带旁白的视频讲解源码"
+  purpose:
+    en: "ManimSimpleRender turns a storyboard into a Manim video after checking its source citations. Watch three finished examples here. To try your own storyboard with the tagged version, clone the repository, check out the tag shown here, then follow the quick start from the install step."
+    zh: "ManimSimpleRender 会先核对分镜脚本引用的源码，再渲染带旁白的 Manim 视频。可以先看站内的三段成片。要用这里标注的版本试做自己的脚本，克隆仓库后先切换到该 tag，再从入门指南的安装步骤开始。"
+  limits:
+    en: "The public development branch lets an agent render scenes and inspect video artifacts. MSR-next explores a canvas inside a conversation. There is no verified public interface to create that canvas, read its state or update one part across two follow-up questions."
+    zh: "公开开发分支支持 Agent 渲染场景、检查视频产物。MSR-next 探索的是对话中的画布，目前没有经核实的公开接口能在聊天中创建画布、读取其状态，或在两次追问中局部更新画面。"
+  guide_url:
+    en: "https://github.com/frankxue831/ManimSimpleRender/blob/v0.2.0/README.md#quick-start"
+    zh: "https://github.com/frankxue831/ManimSimpleRender/blob/v0.2.0/README.md#quick-start"
+  guide_label: {en: "Read the storyboard quick start", zh: "阅读分镜脚本入门指南（英文）"}
+  trial_url:
+    en: "/projects/explainer-engine/#examples"
+    zh: "/zh/projects/explainer-engine/#examples"
+  trial_label: {en: "Watch three examples", zh: "观看三段成片"}
+  evidence:
+    - url: "https://github.com/frankxue831/ManimSimpleRender/blob/a99f71c69499ecaeb7e17644bc7038fee7366e89/docs/agent-quickstart.md"
+      label: {en: "Agent rendering and inspection on the development branch", zh: "开发分支上的 Agent 渲染与检查指南"}
+  feedback:
+    - url: "https://github.com/frankxue831/ManimSimpleRender/issues"
+      label: {en: "Video workflow issues and feature requests", zh: "视频工作流问题与功能建议"}
+  checked_on: "2026-12-08"

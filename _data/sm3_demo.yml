@@ -1,0 +1,17 @@
+project_slug: gm-crypto-rs
+repository: https://github.com/frankxue831/gm-crypto-rs-demo
+commit: 4ce4daa3e05243516063d67ad64f77fcdb97d615
+minimum_rust: "1.87"
+usage_guide:
+  en: docs/using-gmcrypto-core.md
+  zh: docs/using-gmcrypto-core.zh-CN.md
+# Output from this demo commit’s lockfile, independent of the current library release.
+dependency_tree: "gmcrypto-core v1.21.0"
+stdout: |-
+  == SM3 (GB/T 32905-2016): 256-bit hash ==
+
+  sm3("abc") = 66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0
+    matches the published GB/T 32905 vector
+    streaming update("a") + update("bc") == one-shot
+
+  OK

@@ -1,0 +1,76 @@
+{%- assign lang = page.lang -%}
+{%- assign t = site.data.i18n[lang].project_access -%}
+{%- assign summary = site.data.i18n[lang].project_summary -%}
+<header class="page-header page-header--plate wrap">
+    <h1 class="page-header__title">{{ page.title | escape }}</h1>
+    <p class="page-header__lede">{{ t.lede }}</p>
+    <a class="preview__link" href="{{ '/projects.json' | relative_url }}">{{ t.manifest }} <span aria-hidden="true">↗</span></a>
+</header>
+
+<div class="wrap access-list">
+    <nav class="access-jumps" aria-label="{{ t.jump | escape }}">
+        {% for project in site.data.projects %}
+        <a href="#{{ project.slug }}">{{ project.title | escape }}</a>
+        {% endfor %}
+    </nav>
+
+    {% for project in site.data.projects %}
+    {%- assign detail = project.detail_url -%}
+    {%- if lang == 'zh' -%}{%- assign detail = project.zh_detail_url -%}{%- endif -%}
+    <article class="access-project" id="{{ project.slug }}" aria-labelledby="{{ project.slug }}-task">
+        <header class="access-project__identity">
+            <p class="access-project__name">{{ project.title | escape }}</p>
+            <span class="status-pill" data-status="{{ project.status }}">{{ project.status_label[lang] | escape }}</span>
+            <p class="access-project__version">
+                {% if project.release_source == 'public_tag' %}
+                {{ project.release_label[lang] | default: summary.release }} · {{ project.release | escape }}
+                {% else %}
+                {{ summary.snapshot }} · {{ project.snapshot_label[lang] | escape }}
+                {% endif %}
+            </p>
+        </header>
+        <div class="access-project__body">
+            <h2 id="{{ project.slug }}-task">{{ project.intent[lang] | escape }}</h2>
+            <p class="access-project__purpose">{{ project.purpose[lang] | escape }}</p>
+            <ul class="access-links access-links--actions">
+                {% if project.guide_url %}
+                <li><a href="{{ project.guide_url[lang] | relative_url | escape }}">{{ project.guide_label[lang] | escape }}</a></li>
+                {% endif %}
+                {% if project.trial_url %}
+                <li><a href="{{ project.trial_url[lang] | relative_url | escape }}">{{ project.trial_label[lang] | escape }}</a></li>
+                {% endif %}
+                <li><a href="{{ detail | relative_url }}">{{ t.details }}</a></li>
+            </ul>
+            <dl class="access-project__facts">
+                <dt>{{ t.limits }}</dt>
+                <dd>{{ project.limits[lang] | escape }}</dd>
+                {% if project.public_source or project.evidence.size > 0 %}
+                <dt>{{ t.evidence }}</dt>
+                <dd>
+                    <ul class="access-links">
+                        {% if project.public_source and project.repo_url %}
+                        <li><a href="{{ project.repo_url | escape }}">{{ summary.source }}</a></li>
+                        {% endif %}
+                        {% for item in project.evidence %}
+                        <li><a href="{{ item.url | relative_url | escape }}">{{ item.label[lang] | escape }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </dd>
+                {% endif %}
+                <dt>{{ t.feedback }}</dt>
+                <dd>
+                    {% if project.feedback.size > 0 %}
+                    <ul class="access-links">
+                        {% for item in project.feedback %}
+                        <li><a href="{{ item.url | relative_url | escape }}">{{ item.label[lang] | escape }}</a></li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    {{ t.no_feedback }}
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </article>
+    {% endfor %}
+</div>

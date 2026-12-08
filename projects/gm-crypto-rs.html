@@ -108,6 +108,7 @@ summary_outcome: "In-CI timing-leak checks on secret-handling paths."
         <p>The core supports {% include glossary-term.html term="no_std" %} + <code>alloc</code> and WebAssembly.
             The <a href="{{ '/projects/gm-crypto-rs/releases/' | relative_url }}">release history</a> covers certificate signature verification, C bindings and changes by version.</p>
         <p>
+            <a href="{{ project.guide_url[page.lang] | relative_url }}">Run the SM3 example in Rust</a> to hash the three bytes of <code>abc</code> and check the digest.
             The separate CLI sample
             <a href="https://github.com/frankxue831/gm-crypto-rs-demo/blob/4ce4daa3e05243516063d67ad64f77fcdb97d615/Cargo.toml" rel="noopener noreferrer">gm-crypto-rs-demo</a>
             pins its library dependency to <code>gmcrypto-core = "=1.21.0"</code>.
