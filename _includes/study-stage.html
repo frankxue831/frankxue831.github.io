@@ -17,6 +17,15 @@
         <div class="study__daylight" aria-hidden="true"></div>
         <div class="study__lamp-glow" aria-hidden="true"></div>
 
+        <button class="study-book" type="button" id="journal" hidden aria-haspopup="dialog" aria-label="{{ s.note.title | escape }} — {{ s.note.hint }}">
+            <span class="study-book__ribbon" aria-hidden="true">04</span>
+            <span class="study-book__hint" aria-hidden="true">
+                <em>04　·　RepoLens</em>
+                {{ s.note.title | escape }}
+                <small>{{ s.note.hint }}</small>
+            </span>
+        </button>
+
         <div class="study-cabinet" id="studyCabinet">
             <div class="study-cabinet__opening">
                 <div class="study-archive" id="studyArchive" role="region" aria-label="{{ s.cabinet_aria | escape }}">
@@ -32,7 +41,7 @@
                             {%- assign detail_href = project.detail_url -%}
                         {%- endif -%}
                         {%- assign blurb = s.blurbs[project.slug] -%}
-                        <li class="study-archive__entry">
+                        <li class="study-archive__entry{% if project.slug == 'repolens-rs' %} study-archive__entry--note{% endif %}">
                             <a class="study-archive__item" href="{{ detail_href | relative_url }}">
                                 <span class="study-archive__head">
                                     <strong>{{ project.title | escape }}</strong>
@@ -40,6 +49,9 @@
                                 </span>
                                 {% if blurb %}<span class="study-archive__short">{{ blurb | escape }}</span>{% endif %}
                             </a>
+                            {% if project.slug == 'repolens-rs' %}
+                            <button id="fromCabinet" hidden type="button" aria-haspopup="dialog">{{ s.note.open }} ↗</button>
+                            {% endif %}
                         </li>
                         {%- endfor -%}
                     </ul>
@@ -89,6 +101,7 @@
                 <span>{{ s.all_work_action | escape }}</span>
                 <span class="study__entry-arrow" aria-hidden="true">→</span>
             </a>
+            <button type="button" hidden id="fromPhone" class="study__entry" aria-haspopup="dialog">{{ s.note.short }} ↗</button>
         </div>
 
         <a class="study__scroll-cue" href="#overview">

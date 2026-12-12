@@ -1,0 +1,58 @@
+{%- assign repo = site.data.projects | where: 'slug', 'repolens-rs' | first -%}
+{%- assign note = site.data.i18n[page.lang].study.note -%}
+{%- assign destination = repo.detail_url -%}
+{%- if page.lang == 'zh' -%}{%- assign destination = repo.zh_detail_url -%}{%- endif -%}
+{%- assign test_source = 'https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/crates/repolens-cli/tests/memory_e2e_test.rs#L383-L455' -%}
+<details id="handnote" class="study-note">
+    <summary id="fromNotes">{{ repo.title }} · {{ note.title | escape }}</summary>
+    <p>{{ note.original | escape }} {{ note.before | escape }} {{ note.changed | escape }}</p>
+    <p><code>src/auth.rs</code> · 3600 → 86400 {{ note.seconds }} ({{ note.old }} → {{ note.new }})</p>
+    <p>{{ note.after | escape }}</p>
+    <a href="{{ destination | relative_url }}">{{ repo.title }}</a> ·
+    <a href="{{ test_source }}">{{ note.source }} ↗</a>
+</details>
+
+<dialog id="closeup" aria-labelledby="noteTitle" hidden>
+    <div class="desk-layer" id="wood"><img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/wood.webp' | relative_url }}"></div>
+    <div class="desk-layer" id="lamp"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/lamp-and-books.webp' | relative_url }}"></div>
+    <div class="desk-layer" id="books"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/lamp-and-books.webp' | relative_url }}"></div>
+    <div class="desk-layer" id="mug"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/mug-and-pen.webp' | relative_url }}"></div>
+    <div class="desk-layer" id="board"></div>
+    <div class="desk-layer" id="binding"></div>
+    <div class="desk-layer" id="leaves"></div>
+    <div class="desk-layer" id="folio">
+        <img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/folio.webp' | relative_url }}">
+        <article class="desk-ink">
+            <div class="desk-line"><a href="{{ destination | relative_url }}">{{ repo.title }} ↗</a><span>{{ note.kicker }}</span></div>
+            <h2 id="noteTitle">{{ note.line1 | escape }}<br>{{ note.line2 | escape }}</h2>
+            <p class="desk-quote">{{ note.prefix }}<span>{{ note.old }}</span><ins hidden>{{ note.new }}</ins>{{ note.suffix }}</p>
+            <div aria-live="polite">
+                <div id="before"><p>{{ note.before | escape }}</p><p>{{ note.changed | escape }}</p></div>
+                <div id="after" hidden>
+                    <div class="desk-diff"><span>src/auth.rs</span><code><del>3600</del> → <strong>86400</strong> {{ note.seconds }}</code></div>
+                    <p>{{ note.after | escape }}</p>
+                </div>
+            </div>
+            <div class="desk-actions">
+                <button type="button" id="check" data-original="{{ note.original_action }}" data-check="{{ note.check }}">{{ note.check }}</button>
+                <a id="test" href="{{ test_source }}" hidden>{{ note.source }} ↗</a>
+            </div>
+        </article>
+        <div id="pen"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/mug-and-pen.webp' | relative_url }}"></div>
+        <div id="leafShadow"></div>
+    </div>
+    <div class="desk-layer" id="turn">
+        <img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/folio.webp' | relative_url }}">
+        <span id="watch" aria-hidden="true"></span>
+    </div>
+    <div class="desk-layer" id="cover" aria-hidden="true">
+        <i>f</i> F R A N K　 X U E <span>IV</span>
+    </div>
+    <div class="desk-layer" id="rim"></div>
+    <div class="desk-layer" id="apron"></div>
+    <div class="desk-controls">
+        <button type="button" id="backout" autofocus>←　{{ note.return }}</button>
+        <span role="status" hidden>{{ note.loading }}</span>
+        <button type="button" id="further">{{ note.continue }}　→</button>
+    </div>
+</dialog>
