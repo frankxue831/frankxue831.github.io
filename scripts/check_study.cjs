@@ -15,6 +15,22 @@ async function enter(page, trigger = '#journal') {
   await page.mouse.move(510, 220);
 }
 
+const progress = page => page.locator('#closeup').evaluate(el => Number(el.style.getPropertyValue('--progress')));
+
+async function atProgress(page, threshold, direction = 1) {
+  await page.evaluate(([limit, sign]) => new Promise((resolve, reject) => {
+    const start = performance.now();
+    const desk = document.querySelector('#closeup');
+    function sample() {
+      const value = Number(desk.style.getPropertyValue('--progress'));
+      if (sign * (value - limit) >= 0 && desk.open) return resolve();
+      if (performance.now() - start > 5000) return reject(Error('trip stalled'));
+      requestAnimationFrame(sample);
+    }
+    sample();
+  }), [threshold, direction]);
+}
+
 async function wheel(page, dy) {
   await page.mouse.wheel(0, dy);
   await page.waitForTimeout(300); // Allow native scrolling and the notebook's idle timer to settle.
@@ -77,45 +93,33 @@ async function main() {
 
   try {
     await test('press pauses either direction, cancel stays still, drag takes over', async page => {
-      const progress = () => page.evaluate(() =>
-        Number(document.querySelector('#closeup').style.getPropertyValue('--progress')));
       await page.click('#journal');
       await page.mouse.move(110, 350);
       for (const direction of [1, -1]) {
         // Wait for a real trip from 04, never seed an animation state.
-        await page.evaluate(sign => new Promise((resolve, reject) => {
-          const start = performance.now();
-          const desk = document.querySelector('#closeup');
-          function sample() {
-            const value = Number(desk.style.getPropertyValue('--progress'));
-            if (sign * (value - .5) >= 0 && desk.open) return resolve();
-            if (performance.now() - start > 5000) return reject(Error('trip stalled'));
-            requestAnimationFrame(sample);
-          }
-          sample();
-        }), direction);
+        await atProgress(page, .5, direction);
         await page.mouse.down();
-        const held = await progress();
+        const held = await progress(page);
         await page.mouse.move(110, 352);
         await page.waitForTimeout(300);
-        assert.equal(await progress(), held);
+        assert.equal(await progress(page), held);
         await page.mouse.up();
         await page.waitForTimeout(125);
-        assert((await progress() - held) * direction > 0, 'tap did not resume the trip');
+        assert((await progress(page) - held) * direction > 0, 'tap did not resume the trip');
 
         await page.mouse.down();
-        const stopped = await progress();
+        const stopped = await progress(page);
         await page.evaluate(() => window.dispatchEvent(new Event('blur')));
         await page.mouse.up();
         await page.waitForTimeout(150);
-        assert.equal(await progress(), stopped, 'continued after interruption');
+        assert.equal(await progress(page), stopped, 'continued after interruption');
         await page.mouse.down();
         await page.mouse.move(110, 352 + direction * 8);
         await page.mouse.up();
-        const reversed = await progress();
+        const reversed = await progress(page);
         assert((reversed - stopped) * direction < 0);
         await page.waitForTimeout(250);
-        assert.equal(await progress(), reversed);
+        assert.equal(await progress(page), reversed);
         if (direction > 0) {
           await page.click('#further');
           await read(page);
@@ -143,6 +147,82 @@ async function main() {
       await page.mouse.up();
       await page.waitForTimeout(150);
       assert(await desk.evaluate(el => Number(el.style.getPropertyValue('--progress'))) > 0);
+    });
+
+    await test('page actions appear only when usable and survive slight reversals', async page => {
+      const check = page.locator('#check');
+      const link = page.locator('.desk-line a');
+      await page.hover('#journal');
+      await wheel(page, 829);
+      assert(await check.isHidden() && await link.isHidden());
+      await page.mouse.click(771, 572);
+      assert(await page.isHidden('#after'));
+      await wheel(page, 1);
+      assert(await check.isVisible() && await link.isVisible());
+      assert.equal(await page.evaluate(() => document.elementFromPoint(771, 572).id), 'check');
+      await page.mouse.click(771, 572);
+      assert(await page.isVisible('#after') && await page.isVisible('#test'));
+      await page.focus('#test');
+      const retreat = await wheel(page, -1);
+      assert.equal(retreat.focus, 'test');
+      assert(await check.isVisible() && await link.isVisible());
+      await wheel(page, -5);
+      assert(await check.isHidden() && await link.isHidden() && await page.isHidden('#test'));
+    });
+
+    await test('cancel during Back keeps the note and its forward project entry', async page => {
+      const cdp = await page.context().newCDPSession(page);
+      await enter(page);
+      await page.click('#check');
+      await page.click('.desk-line a');
+      await page.waitForURL('**/projects/repolens-rs/');
+      await page.goBack();
+      await read(page);
+      const historyList = () => cdp.send('Page.getNavigationHistory');
+      const before = await historyList();
+      await page.goBack();
+      await atProgress(page, .55, -1);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 160, y: 325 }] });
+      const held = await progress(page);
+      assert(held > .35 && held <= .55);
+      await page.waitForTimeout(320);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      await page.waitForTimeout(1250);
+      assert.equal(await progress(page), held);
+      const after = await historyList();
+      assert.equal(after.currentIndex, before.currentIndex);
+      assert.deepEqual(after.entries.map(e => e.url), before.entries.map(e => e.url));
+      assert(await page.evaluate(() => location.hash === '#handnote' && history.state?.revised));
+      await page.goBack();
+      await closed(page);
+      assert(await page.isVisible('#journal:focus'));
+      await page.goForward();
+      await read(page);
+      assert(await page.isVisible('#after'));
+      await page.goForward();
+      await page.waitForURL('**/projects/repolens-rs/');
+    }, { hasTouch: true });
+
+    await test('restoring the original during Back keeps the changed page still', async page => {
+      await enter(page);
+      await page.click('#check');
+      await atProgress(page, 1);
+      const length = await page.evaluate(() => history.length);
+      const box = await page.locator('#check').boundingBox();
+      await page.goBack();
+      await page.waitForTimeout(175);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      const held = await progress(page);
+      assert(held >= .83 && held < 1 && await page.isVisible('#before'));
+      await page.waitForTimeout(600);
+      assert.equal(await progress(page), held);
+      assert.equal(await page.evaluate(() => history.length), length);
+      assert(await page.evaluate(() => location.hash === '#handnote' && history.state?.revised === false));
+      await page.goBack();
+      await closed(page);
+      await page.goForward();
+      await read(page);
+      assert(await page.isVisible('#before'));
     });
 
     await test('one coordinate click at 96% checks exactly once', async page => {

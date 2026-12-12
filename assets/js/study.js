@@ -190,7 +190,7 @@
   }
 
   let size, session, images, drag;
-  let returning = false;
+  let traversal = null;
   let progress = 0, target = 0, automatic = false;
   let frame = 0, previous = 0, settle = 0, wheelUntil = 0;
 
@@ -371,17 +371,34 @@
     else previous = 0;
   }
 
+  function ownEntry() {
+    session.history = true;
+    session.entryIndex = window.navigation?.currentEntry?.index;
+    session.distance = 0;
+  }
+
   function remember() {
-    if (returning || session.history === null) return;
+    if (traversal || session.history === null) return;
+    // Reuse the note entry so a later project stays reachable via Forward.
+    if (session.distance) {
+      traversal = 'reclaim';
+      history.go(session.distance);
+      return;
+    }
     const state = { notebook: session.origin.id, y: session.y, revised: byId('before').hidden };
     try {
       if (session.history) history.replaceState(state, '', '#handnote');
       else history.pushState(state, '', '#handnote');
-      session.history = true;
+      ownEntry();
     } catch (_) {
       // A failed replace still leaves our previous entry to consume on close.
       if (!session.history) session.history = null;
     }
+  }
+
+  function leaveNote() {
+    traversal = 'close';
+    history.back();
   }
 
   function aim(value) {
@@ -503,10 +520,7 @@
     wheelUntil = performance.now() + 160;
     window.scrollTo(0, old.y); // at-desk still enforces scroll-behavior: auto.
     root.classList.remove('at-desk');
-    if (old.history && history.state?.notebook) {
-      returning = true;
-      history.back();
-    }
+    if (old.history && history.state?.notebook) leaveNote();
     let focus = old.origin;
     if (focus.closest('[inert]')) focus = byId('studyShutter');
     if (focus.hidden) focus = phone.hidden ? journal : phone;
@@ -537,7 +551,7 @@
     const origin = entries.find(entry => entry.id === state?.notebook);
     if (!origin) return false;
     if (!session) start(origin, state);
-    else session.history = true;
+    ownEntry();
     play(1);
     return true;
   }
@@ -546,12 +560,23 @@
     if (!session) restoreNote(history.state);
   });
   window.addEventListener('popstate', e => {
-    if (returning) {
+    const action = traversal;
+    traversal = null;
+    if (action === 'reclaim') {
+      // Reconcile the entry without restarting the camera or the drag.
+      if (!e.state?.notebook) return;
+      if (!session) return leaveNote();
+      ownEntry();
+      if (e.state.revised !== byId('before').hidden || e.state.notebook !== session.origin.id) remember();
+    } else if (action === 'close') {
       // A click can reopen the book while our own history.back() is in flight.
-      returning = false;
       if (session && target) remember();
     } else if (!restoreNote(e.state) && session) {
       session.history = false;
+      // Back can pass several same-page anchors. On older browsers count
+      // individual Back events when no navigation index is available.
+      const distance = session.entryIndex - window.navigation?.currentEntry?.index;
+      session.distance = distance || (session.distance || 0) + 1;
       play(0);
     }
   });
@@ -638,6 +663,7 @@
     release();
     pause();
     if (!progress) finish();
+    else if (session.distance) remember();
   }
   for (const event of ['pointercancel', 'lostpointercapture']) {
     desk.addEventListener(event, e => { if (e.pointerId === drag?.id) interrupt(); });
@@ -663,6 +689,7 @@
     check.textContent = revised ? check.dataset.original : check.dataset.check;
   }
   check.addEventListener('click', () => {
+    if (target < progress) pause();
     setRevised(byId('after').hidden);
     remember();
   });

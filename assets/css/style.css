@@ -4298,6 +4298,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     pointer-events: auto;
 }
 .desk-ink a, .desk-ink button { color: var(--paper-accent); outline-color: var(--paper-accent); }
+/* Reserve the line boxes while the cover still prevents activation. */
+.desk-ink[inert] :is(a, button) { visibility: hidden; }
 .desk-ink a:hover, .desk-ink button:hover { color: var(--paper-ink); }
 .desk-line, .desk-actions, .desk-diff { display: flex; align-items: center; justify-content: space-between; }
 .desk-line {
