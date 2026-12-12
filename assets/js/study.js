@@ -178,6 +178,7 @@
   const ink = desk.querySelector('.desk-ink');
   const loading = desk.querySelector('[role="status"]');
   const further = byId('further');
+  const approachLabel = further.textContent;
   const back = byId('backout');
   const check = byId('check');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -318,19 +319,21 @@
   }
 
   function render() {
-    // Keep selection and focus on the paper throughout the end snap zone.
-    const reading = progress === 1 ||
-      (desk.dataset.step === 'read' && progress >= .965 && target >= .965);
+    // The right leaf is clear before the left one lands. Keep the page
+    // active through small reversals, until the lid reaches the spine.
+    const reading = progress >= (desk.dataset.step === 'read' ? .825 : .83);
     const step = reading ? 'read' : 'travel';
     desk.style.setProperty('--progress', progress);
     if (!desk.classList.contains('plain')) draw(progress);
+    const hideFurther = progress === 1 || (reading && automatic);
+    const moveFocus = hideFurther && document.activeElement === further;
+    if (further.hidden !== hideFurther) further.hidden = hideFurther;
     if (desk.dataset.step !== step) {
       desk.dataset.step = step;
       ink.inert = !reading;
-      further.hidden = reading;
-      if (reading) check.focus({ preventScroll: true });
-      else back.focus({ preventScroll: true });
-    }
+      further.textContent = reading ? further.dataset.unfold : approachLabel;
+      (reading ? check : back).focus({ preventScroll: true });
+    } else if (moveFocus) check.focus({ preventScroll: true });
   }
 
   function schedule() {
@@ -343,9 +346,9 @@
     previous = now;
     if (automatic) {
       // Time is linear here. Each physical movement has its own velocity curve.
-      progress = clamp(progress + (target ? dt / 3000 : -dt / 2350));
+      progress = clamp(progress + (target === 1 ? dt / 3000 : -dt / 2350));
     } else {
-      progress = mix(progress, target, 1 - Math.exp(-dt / (drag ? 14 : 28)));
+      progress = drag ? target : mix(progress, target, 1 - Math.exp(-dt / 28));
       if (Math.abs(target - progress) < .0005) progress = target;
     }
     if (!progress && !target && !drag) return finish();
@@ -453,6 +456,7 @@
       clearTimeout(current.wait);
       loading.hidden = true;
       if (!result) {
+        release();
         desk.classList.add('plain');
         current.direct = true;
       }
@@ -572,10 +576,12 @@
   }, { passive: false });
 
   desk.addEventListener('pointerdown', e => {
-    if (!session?.ready || session.direct || reduced.matches || !e.isPrimary || e.button ||
+    if (!session || session.direct || reduced.matches || !e.isPrimary || e.button ||
         e.target.closest('a,button,.desk-ink')) return;
-    clearTimeout(settle);
-    drag = { id: e.pointerId, y: e.clientY, moved: false };
+    // Only a normal release below the drag threshold can resume a trip.
+    const resume = automatic && progress !== target ? target : null;
+    pause();
+    drag = { id: e.pointerId, y: e.clientY, moved: false, resume };
     desk.setPointerCapture(e.pointerId);
   });
   desk.addEventListener('pointermove', e => {
@@ -588,31 +594,45 @@
   });
   desk.addEventListener('pointerup', e => {
     if (e.pointerId !== drag?.id) return;
-    const moved = drag.moved;
+    const { moved, resume } = drag;
     release();
-    if (moved) settleEdge();
+    if (moved) {
+      // The last move may have arrived in the same frame as pointerup.
+      if (progress !== target) {
+        progress = target;
+        if (session.ready) render();
+      }
+      if (!progress) return finish();
+      settleEdge();
+    } else if (resume !== null) play(resume);
+    else settleEdge();
   });
-  function interrupt() {
+
+  function pause() {
     clearTimeout(settle);
-    if (!session) return;
-    if (drag || !automatic) {
-      target = progress;
-      desk.style.setProperty('--target', target);
-    }
+    cancelAnimationFrame(frame);
+    frame = previous = session.stroke = 0;
+    automatic = false;
+    target = progress;
+    desk.style.setProperty('--target', target);
+    // A press may land before the first decode. Keep loading layers hidden.
+    if (session.ready) render();
+  }
+
+  function interrupt() {
+    if (!session || session.direct || reduced.matches) return;
+    if (!session.ready) return finish();
     release();
-    if (session?.ready && !progress && !target) finish();
+    pause();
+    if (!progress) finish();
   }
   for (const event of ['pointercancel', 'lostpointercapture']) {
     desk.addEventListener(event, e => { if (e.pointerId === drag?.id) interrupt(); });
   }
   window.addEventListener('blur', interrupt);
   document.addEventListener('visibilitychange', () => {
-    if (!session) return;
-    if (document.hidden) {
-      interrupt();
-      cancelAnimationFrame(frame);
-      frame = previous = 0;
-    } else if (progress !== target) schedule();
+    if (document.hidden) interrupt();
+    else if (progress !== target) schedule();
   });
   reduced.addEventListener('change', () => {
     if (session && reduced.matches) play(target ? 1 : 0);

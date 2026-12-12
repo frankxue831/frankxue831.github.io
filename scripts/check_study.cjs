@@ -76,6 +76,98 @@ async function main() {
   }
 
   try {
+    await test('press pauses either direction, cancel stays still, drag takes over', async page => {
+      const progress = () => page.evaluate(() =>
+        Number(document.querySelector('#closeup').style.getPropertyValue('--progress')));
+      await page.click('#journal');
+      await page.mouse.move(110, 350);
+      for (const direction of [1, -1]) {
+        // Wait for a real trip from 04, never seed an animation state.
+        await page.evaluate(sign => new Promise((resolve, reject) => {
+          const start = performance.now();
+          const desk = document.querySelector('#closeup');
+          function sample() {
+            const value = Number(desk.style.getPropertyValue('--progress'));
+            if (sign * (value - .5) >= 0 && desk.open) return resolve();
+            if (performance.now() - start > 5000) return reject(Error('trip stalled'));
+            requestAnimationFrame(sample);
+          }
+          sample();
+        }), direction);
+        await page.mouse.down();
+        const held = await progress();
+        await page.mouse.move(110, 352);
+        await page.waitForTimeout(300);
+        assert.equal(await progress(), held);
+        await page.mouse.up();
+        await page.waitForTimeout(125);
+        assert((await progress() - held) * direction > 0, 'tap did not resume the trip');
+
+        await page.mouse.down();
+        const stopped = await progress();
+        await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+        await page.mouse.up();
+        await page.waitForTimeout(150);
+        assert.equal(await progress(), stopped, 'continued after interruption');
+        await page.mouse.down();
+        await page.mouse.move(110, 352 + direction * 8);
+        await page.mouse.up();
+        const reversed = await progress();
+        assert((reversed - stopped) * direction < 0);
+        await page.waitForTimeout(250);
+        assert.equal(await progress(), reversed);
+        if (direction > 0) {
+          await page.click('#further');
+          await read(page);
+          await page.click('#backout');
+          await page.mouse.move(110, 350);
+        }
+      }
+    });
+
+    await test('holding through a cold decode keeps the first frame paused', async page => {
+      let allowDecode;
+      const gate = new Promise(resolve => { allowDecode = resolve; });
+      await page.route('**/img/desk/*.webp', async route => {
+        await gate;
+        await route.continue();
+      });
+      await page.click('#journal');
+      await page.mouse.move(110, 350);
+      await page.mouse.down();
+      allowDecode();
+      const desk = page.locator('#closeup');
+      await page.locator('#closeup[data-step="travel"]').waitFor();
+      await page.waitForTimeout(150);
+      assert.equal(await desk.evaluate(el => Number(el.style.getPropertyValue('--progress'))), 0);
+      await page.mouse.up();
+      await page.waitForTimeout(150);
+      assert(await desk.evaluate(el => Number(el.style.getPropertyValue('--progress'))) > 0);
+    });
+
+    await test('one coordinate click at 96% checks exactly once', async page => {
+      await page.hover('#journal');
+      await page.mouse.wheel(0, 960);
+      await page.waitForTimeout(1000);
+      const hit = await page.evaluate(() => {
+        const button = document.querySelector('#check');
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+        window.changes = 0;
+        new MutationObserver(records => window.changes += records.length)
+          .observe(document.querySelector('#after'), { attributes: true, attributeFilter: ['hidden'] });
+        return { x, y, id: document.elementFromPoint(x, y)?.id,
+          progress: Number(document.querySelector('#closeup').style.getPropertyValue('--progress')) };
+      });
+      assert.equal(hit.progress, .96);
+      assert.equal(hit.id, 'check');
+      await page.mouse.click(hit.x, hit.y);
+      assert.equal(await page.evaluate(() => window.changes), 1);
+      assert(await page.isVisible('#after') && await page.isVisible('#further'));
+      await page.mouse.click(hit.x, hit.y);
+      assert(await page.isVisible('#before'));
+    });
+
     await test('failed images leave fallback scrolling native', async page => {
       await enter(page, '#fromNotes');
       const down = await wheel(page, 180);

@@ -54,7 +54,7 @@
     <div class="desk-controls">
         <button type="button" id="backout" autofocus>← {{ note.return }}</button>
         <span role="status" hidden>{{ note.loading }}</span>
-        <button type="button" id="further">{{ note.continue }} →</button>
+        <button type="button" id="further" data-unfold="{{ note.unfold }} →">{{ note.continue }} →</button>
     </div>
 </dialog>
 {% endif %}
