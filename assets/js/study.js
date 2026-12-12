@@ -230,9 +230,8 @@
     const { w, h, left, top, scale } = size;
     const narrow = w / h < 1.06;
     const dolly = ease(0, .49, t);
-    const lookDown = ease(.355, .668, t);
-    const open = ease(.6, .9, t);
-    const settleBook = ease(.84, 1, t);
+    const lookDown = ease(.355, .625, t);
+    const open = ease(.66, 1, t);
 
     // Keep the real study (including its current crop and cabinet state)
     // behind the desk. Distant scenery slows before the foreground.
@@ -242,7 +241,7 @@
     const focusY = mix(top, h * .57, dolly);
     const dx = focusX - size.x - 525 * z;
     // Keep the original lamp and the distant scenery in one photograph.
-    const pan = (focusY - 55 * z + .27 * h) * ease(.36, .655, t);
+    const pan = (focusY - 55 * z + .27 * h) * ease(.36, .622, t);
     const dy = focusY - size.y - 640 * z - pan;
     world.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + zoom + ')';
     document.body.style.setProperty('--room-ui', 1 - ease(0, .12, t));
@@ -280,13 +279,18 @@
     // Match its angle, height and corner before pitching down over the cover.
     // In source pixels: 940 * .11015 * sin(.7822) ≈ 73 along X.
     // The seam origin is 512/940 of the way from the first endpoint.
-    const bookScale = mix(.11015 * z, fit * (.966 + .034 * settleBook), ease(.344, .645, t));
+    const bookScale = mix(.11015 * z, fit, ease(.344, .618, t));
     const pitch = mix(.1236, Math.PI / 2, lookDown);
-    const yaw = mix(-.7822, -.047, lookDown) * (1 - ease(.60, .96, t));
+    const yaw = mix(-.7822, 0, lookDown);
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const tilt = Math.sin(pitch), depth = Math.cos(pitch);
-    const spine = mix(focusX - 26.24 * z, w * .5 - (narrow ? 355 * fit : w * .115), lookDown);
-    const ox = spine + (narrow ? 0 : w * .115 * ease(.58, .92, t));
+    // Leave room for the moving cover, then hold the entire right leaf
+    // still before the cover goes edge-on at .83. A quintic stop brings
+    // both lateral velocity and acceleration to zero at the join.
+    const u = clamp((t - .515) / (.805 - .515));
+    const center = u * u * u * (10 + u * (6 * u - 15));
+    const offset = narrow ? 355 * fit : .073 * w * (1 - center);
+    const ox = mix(focusX - 26.24 * z, w * .5 - offset, lookDown);
     const oy = mix(focusY - 2.1 * z, h * .535, lookDown);
     const distance = Math.max(mix(2.65, 5.4, lookDown) * h, w * 1.4);
     // The room painting shows a taller page block than the overhead artwork.
