@@ -4054,6 +4054,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     user-select: none;
     touch-action: pinch-zoom;
     --shade: 0;
+    --sky: 0;
+    --room-scene: none;
     --paper-ink: #322011;
     --paper-accent: #713e18;
     --paper-mark: #953718;
@@ -4095,27 +4097,57 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     inset: 0;
     background: radial-gradient(ellipse at 40% 33%, #f6af533f, transparent 34%),
                 radial-gradient(ellipse at 50% 45%, transparent 20%, #120c0b88 55%, #04070cc7);
-    box-shadow: inset 0 5px 6px -2px #d0a56991, inset 0 32px 42px -10px #05050899;
+    box-shadow: inset 0 4px 6px -2px #d0a56947, inset 0 32px 42px -10px #05050866;
+}
+:where(#closeup) #wood::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(ellipse 35% 27% at 50% 12%, #7997daa1, #2b456456 64%, transparent);
+    opacity: var(--sky);
+}
+[data-theme="light"] :where(#closeup) #wood::before {
+    background: radial-gradient(ellipse 39% 24% at 49% 13%, #ffdba595, #ce86594d 65%, transparent);
 }
 [data-theme="light"] :where(#closeup) #wood img { opacity: 1; }
 [data-theme="light"] :where(#closeup) #wood::after {
     background: linear-gradient(125deg, #ffe1a966, transparent 56%), radial-gradient(ellipse, transparent 20%, #27180e80 68%);
 }
-:where(#closeup) #apron {
+/* These masks use the same 1672 × 941 coordinates in both room paintings. */
+:where(#closeup) :is(#books, #mug, #apron) {
     width: 1672px;
     height: 941px;
-    background-size: cover;
+}
+:where(#closeup) :is(#books, #mug)::before, :where(#closeup) #apron {
+    background: var(--room-scene) 0 0 / 1672px 941px;
+}
+:where(#closeup) :is(#books, #mug)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+:where(#closeup) #books {
+    background: radial-gradient(ellipse 111px 18px at 333px 657px, #170907ed 40%, transparent 86%);
+}
+:where(#closeup) #mug {
+    background: radial-gradient(ellipse 41px 8px at 623px 644px, #170907ea 44%, transparent 90%);
+}
+:where(#closeup) #books::before {
+    clip-path: path("M248 662 L249 620 H256 V603 L371 598 L370 616 L403 618 Q409 625 406 635 Q411 644 405 655 L315 666 Z");
+}
+:where(#closeup) #mug::before {
+    clip-path: path(evenodd, "M599.5 602 Q620 598 640 601 L639 606 C655 599 658 624 638 625 L633 635 Q650 635 649 638 C648 646 596 646 592 638 Q591 635 605 635 Q599 625 599.5 602 Z M639 610 L638 623 C651 621 653 604 639 610 Z");
+}
+:where(#closeup) #apron {
     clip-path: path("M0 677 L186 697 L676 654 Q681 638 691 638 L706 637 Q717 629 732 628 L773 622 Q785 621 791 629 L814 627 Q824 628 822 643 L893 638 L1672 638 V941 H0 Z");
 }
-:where(#closeup) #lamp, :where(#closeup) #books { width: 955px; height: 955px; }
-:where(#closeup) #lamp img { clip-path: inset(0 0 53% 0); }
-:where(#closeup) #books { clip-path: polygon(28% 46%, 100% 46%, 100% 100%, 46% 100%, 46% 85%, 28% 85%); }
 :where(#closeup) #board {
     width: 770px;
     height: 946px;
     border-radius: 22px;
     background: #371708;
-    box-shadow: 4px 9px 23px 9px #130802cf, 24px 36px 66px 20px #150b06ad;
+    box-shadow: 4px 12px 28px 13px #130802da, 24px 40px 72px 24px #150b06b8;
 }
 :where(#closeup) #binding {
     width: 42px;
@@ -4129,27 +4161,19 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     background: repeating-linear-gradient(0deg, #4a260e55 0 1px, transparent 1px 4px),
                 linear-gradient(#63350e, #cbae75 31%, #917d60 84%, #401b0c 87%);
 }
+[data-theme="dark"] :where(#closeup) :is(#binding, #leaves)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#898fbd, #241e2a 67%);
+    opacity: calc(.57 * var(--sky));
+}
 :where(#closeup) #rim {
     width: 7px;
     height: 937px;
     background: linear-gradient(90deg, #48200a, #bb8c51 44%, #53290b);
 }
-:where(#closeup) #lamp::after {
-    content: "";
-    position: absolute;
-    inset: -40% -50% -10% -10%;
-    background: radial-gradient(ellipse, #ffe4a996, #ffab4538 22%, transparent 65%);
-    opacity: var(--study-lamp-max);
-}
-:where(#closeup) #mug { width: 430px; height: 365px; overflow: hidden; }
-:where(#closeup) #mug::before {
-    content: "";
-    position: absolute;
-    inset: 72% 0 -4% 1%;
-    background: radial-gradient(ellipse, #180b04e0 25%, transparent 71%);
-}
-:where(#closeup) #mug img, :where(#closeup) #pen img { position: absolute; height: auto; }
-:where(#closeup) #mug img { width: 139%; left: -22%; top: -14%; }
+:where(#closeup) #pen img { position: absolute; height: auto; }
 :where(#closeup) #pen {
     position: absolute;
     width: 394px;
@@ -4223,7 +4247,17 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     border: 2px solid #d4aa6394;
     border-radius: 12px;
 }
-:where(#closeup) #cover::before { inset: 48px 46px 51px 84px; border-width: 1px; }
+:where(#closeup) #cover::before {
+    inset: 0;
+    border: 0;
+    border-radius: inherit;
+    background: linear-gradient(145deg, #879cdb, #43537b 66%, #2c365e);
+    opacity: calc(.71 * var(--sky));
+}
+[data-theme="light"] :where(#closeup) #cover::before {
+    background: linear-gradient(145deg, #ecd6c7, #885f4b 75%);
+    opacity: calc(.39 * var(--sky));
+}
 :where(#closeup) #cover::after { background: var(--study-grain); opacity: .55; mix-blend-mode: overlay; }
 :where(#closeup) #cover i { font: italic 173px/.9 var(--serif); margin-bottom: 56px; }
 :where(#closeup) #cover span { position: absolute; bottom: 88px; font-size: 34px; }

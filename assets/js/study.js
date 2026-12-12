@@ -195,14 +195,15 @@
   let frame = 0, previous = 0, settle = 0, wheelUntil = 0;
 
   function measure() {
-    const scale = world.offsetWidth / 1672;
-    const left = world.offsetLeft + 525 * scale;
-    const top = world.offsetTop + 640 * scale;
+    // fitScene writes fractional CSS pixels. offsetLeft/Width round before zoom.
+    const x = parseFloat(world.style.left), y = parseFloat(world.style.top);
+    const scale = parseFloat(world.style.width) / 1672;
+    const left = x + 525 * scale;
+    const top = y + 640 * scale;
     const cropped = left < Math.max(110, scale * 100) || top > innerHeight - 70;
     journal.hidden = cropped;
     phone.hidden = !cropped;
-    size = { scale, left, top, w: desk.clientWidth, h: desk.clientHeight,
-      x: world.offsetLeft, y: world.offsetTop };
+    size = { scale, left, top, x, y, w: desk.clientWidth, h: desk.clientHeight };
   }
 
   // A plane is defined by its origin and two unit vectors in homogeneous
@@ -218,11 +219,10 @@
     byId(id).style.transform = 'matrix3d(' + matrix.join(',') + ')';
   }
 
-  // These props initially sit on the matching silhouettes in the photograph.
-  // The rim and lampshade stay registered until the tabletop covers the old ones.
-  function place(id, x, y, sx, sy, opacity) {
+  // A cutout starts exactly over its original pixels, then moves into the foreground.
+  function cutout(id, x, y, scale, opacity) {
     const style = byId(id).style;
-    style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + sx + ',' + sy + ')';
+    style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
     style.opacity = opacity;
   }
 
@@ -241,54 +241,64 @@
     const focusX = mix(left, w * .475, ease(.015, .445, t));
     const focusY = mix(top, h * .57, dolly);
     const dx = focusX - size.x - 525 * z;
-    // Pitch the photograph and the lampshade by exactly the same amount.
-    // Keeping the far lip at source y=585 prevents a second lamp or cup
-    // from appearing again as the camera looks down.
+    // Keep the original lamp and the distant scenery in one photograph.
     const pan = (focusY - 55 * z + .27 * h) * ease(.36, .655, t);
     const dy = focusY - size.y - 640 * z - pan;
     world.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + zoom + ')';
     document.body.style.setProperty('--room-ui', 1 - ease(0, .12, t));
     journal.style.setProperty('--bookmark', 1 - ease(.09, .24, t));
 
-    // The far edge starts just above the rim. Its travel outlasts the
-    // forward movement, so the desk fills the view as the camera pitches.
-    const edge = focusY - 55 * z - pan;
-    const woodW = mix(w * 1.28, Math.max(w * 1.52, h * 2.34), lookDown);
+    // The back of the desk slopes up to the right in the room. As the view
+    // pitches, raise that edge above the props before sliding them apart.
+    const rise = ease(.32, .43, t);
+    const slope = -.067 * (1 - rise);
+    const edge = focusY - mix(16, 55, rise) * z - pan;
+    // In taller windows the room crop starts the notebook farther left.
+    const woodW = mix(Math.max(w * 1.28, h * 1.7), Math.max(w * 1.52, h * 2.34), lookDown);
     const woodH = h * (.92 + .64 * lookDown);
-    place('wood', focusX - woodW / 2, edge, woodW / 2300, woodH / 1120, ease(.221, .299, t));
-    place('lamp', focusX - 367 * z, focusY - 161 * z - pan,
-      190 * z / 955, 179 * z / 955, ease(.26, .363, t));
-    place('books', focusX - 510 * z - .26 * w * lookDown, focusY - 129 * z - .46 * h * lookDown,
-      466 * z / 955, 174 * z / 955, ease(.24, .33, t));
-    // Slide past the near edge and chair, cut from the same day/night image.
+    const wood = byId('wood').style;
+    wood.transform = 'translate3d(' + (focusX - woodW / 2) + 'px,' +
+      (edge - slope * woodW / 2) + 'px,0) skewY(' + Math.atan(slope) +
+      'rad) scale(' + woodW / 2300 + ',' + woodH / 1120 + ')';
+    wood.opacity = ease(.255, .326, t);
+    // Reflected sky gives way to desk light as the camera looks down.
+    desk.style.setProperty('--sky', 1 - ease(.313, .529, t));
+
     const pass = ease(.327, .53, t);
-    place('apron', focusX - 525 * z + .16 * w * pass, focusY - 640 * z + .57 * h * pass,
-      z, z, ease(.18, .23, t) * (1 - ease(.5, .54, t)));
-    const cupScale = z * (1 + .34 * lookDown);
-    place('mug', focusX + 69 * z + w * .51 * lookDown, focusY - 46 * z - .24 * h * lookDown,
-      61 * cupScale / 430, 47 * cupScale / 365, ease(.226, .312, t));
+    const clear = ease(.411, .596, t);
+    const x = focusX - 525 * z, y = focusY - 640 * z;
+    const solid = ease(.18, .23, t);
+    cutout('apron', x + .16 * w * pass, y + .57 * h * pass,
+      z, solid * (1 - ease(.5, .54, t)));
+    cutout('books', x - .29 * w * clear, y - pan - .26 * h * clear, z, solid);
+    cutout('mug', x + .5 * w * clear, y - pan + .12 * h * clear, z, solid);
 
     // The sheet is 1536 × 1024. Use its centre seam as the common axis for
     // both faces. Transfer the weight towards that seam as the book opens.
     const fit = narrow ? Math.min(w / 704, (h - 80) / 950) : Math.min(h * .882 / 949, w * .94 / 1430);
     // The painted spine runs from (459,633) to (532,642) in the room.
     // Match its angle, height and corner before pitching down over the cover.
-    const bookScale = mix(.11 * z, fit * (.966 + .034 * settleBook), ease(.344, .645, t));
-    const pitch = mix(.116, Math.PI / 2, lookDown);
-    const yaw = mix(-.78, -.047, lookDown) * (1 - ease(.60, .96, t));
+    // In source pixels: 940 * .11015 * sin(.7822) ≈ 73 along X.
+    // The seam origin is 512/940 of the way from the first endpoint.
+    const bookScale = mix(.11015 * z, fit * (.966 + .034 * settleBook), ease(.344, .645, t));
+    const pitch = mix(.1236, Math.PI / 2, lookDown);
+    const yaw = mix(-.7822, -.047, lookDown) * (1 - ease(.60, .96, t));
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const tilt = Math.sin(pitch), depth = Math.cos(pitch);
-    const spine = mix(focusX - 345 * cos * bookScale, w * .5 - (narrow ? 355 * fit : w * .115), lookDown);
+    const spine = mix(focusX - 26.24 * z, w * .5 - (narrow ? 355 * fit : w * .115), lookDown);
     const ox = spine + (narrow ? 0 : w * .115 * ease(.58, .92, t));
-    const oy = mix(focusY - 16 * bookScale, h * .535, lookDown);
+    const oy = mix(focusY - 2.1 * z, h * .535, lookDown);
     const distance = Math.max(mix(2.65, 5.4, lookDown) * h, w * 1.4);
     // The room painting shows a taller page block than the overhead artwork.
-    const thickness = mix(2.65, 1, lookDown);
+    const thickness = mix(2.85, 1, lookDown);
+    // The painted spine is parallel-projected. Introduce perspective only
+    // once its two endpoints have been fully handed to the near plane.
+    const perspective = ease(.34, .54, t) / distance;
     const project = (u, v, lift) => {
       const x = bookScale * (u * cos - v * sin);
       const y = bookScale * (u * sin + v * cos);
       const height = bookScale * lift * thickness;
-      const d = 1 - (depth * y + tilt * height) / distance;
+      const d = 1 - (depth * y + tilt * height) * perspective;
       return [ox * d + x, oy * d + y * tilt - height * depth, d];
     };
     const angle = Math.PI * open;
@@ -307,7 +317,7 @@
     plane('turn', (x, y) => project((768 - x) * horizontal, y - 512, (768 - x) * vertical));
 
     // Change sides edge-on, never crossfade the page through the leather.
-    const opacity = ease(.218, .309, t);
+    const opacity = ease(.257, .313, t);
     byId('board').style.opacity = opacity;
     byId('leaves').style.opacity = byId('binding').style.opacity = opacity * (1 - ease(.6, .93, lookDown));
     byId('rim').style.opacity = ease(.01, .25, open) * (1 - ease(.50, .60, open));
@@ -433,9 +443,8 @@
       stroke: 0, strokeUntil: 0, history: !!restore
     };
     session = current;
-    byId('apron').style.backgroundImage = getComputedStyle(
-      byId(stage.classList.contains('is-night') ? 'studyNight' : 'studyDay')
-    ).backgroundImage;
+    const scene = byId(stage.classList.contains('is-night') ? 'studyNight' : 'studyDay');
+    desk.style.setProperty('--room-scene', getComputedStyle(scene).backgroundImage);
     document.body.style.setProperty('--room-ui', 1);
     root.classList.add('at-desk');
     if (restore) {
