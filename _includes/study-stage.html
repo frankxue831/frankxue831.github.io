@@ -20,7 +20,7 @@
         <button class="study-book" type="button" id="journal" hidden aria-haspopup="dialog" aria-label="{{ s.note.title | escape }} — {{ s.note.hint }}">
             <span class="study-book__ribbon" aria-hidden="true">04</span>
             <span class="study-book__hint" aria-hidden="true">
-                <em>04　·　RepoLens</em>
+                <em>04 · RepoLens</em>
                 {{ s.note.title | escape }}
                 <small>{{ s.note.hint }}</small>
             </span>
@@ -117,3 +117,4 @@
          data-opened="{{ s.opened_announce | escape }}"
          data-closed="{{ s.closed_announce | escape }}"></div>
 </section>
+{% include study-note.html %}

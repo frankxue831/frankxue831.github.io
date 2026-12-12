@@ -251,7 +251,7 @@ en:
       hint: "Scroll closer or click to open"
       open: "Open the lab notebook"
       short: "Open notebook"
-      kicker: "Lab notebook　/　01"
+      kicker: "Lab notebook / 01"
       original: "The token expires in 1 hour."
       prefix: "The token expires in "
       suffix: "."

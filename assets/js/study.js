@@ -151,11 +151,9 @@
     onScroll();
   }
 
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(scheduleFit).observe(stage);
-  } else {
-    window.addEventListener('resize', scheduleFit);
-  }
+  // The dialog still follows the viewport below the stage's minimum height.
+  window.addEventListener('resize', scheduleFit);
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleFit).observe(stage);
 
   setOpen(false, false, true);
   document.body.classList.add('has-study');
@@ -176,6 +174,7 @@
   const journal = byId('journal');
   const phone = byId('fromPhone');
   const notes = byId('fromNotes');
+  const entries = [journal, byId('fromCabinet'), phone, notes].filter(Boolean);
   const ink = desk.querySelector('.desk-ink');
   const loading = desk.querySelector('[role="status"]');
   const further = byId('further');
@@ -190,6 +189,7 @@
   }
 
   let size, session, images, drag;
+  let returning = false;
   let progress = 0, target = 0, automatic = false;
   let frame = 0, previous = 0, settle = 0, wheelUntil = 0;
 
@@ -254,7 +254,7 @@
     const edge = focusY - 55 * z - pan;
     const woodW = mix(w * 1.28, Math.max(w * 1.52, h * 2.34), lookDown);
     const woodH = h * (.92 + .64 * lookDown);
-    place('wood', focusX - woodW / 2, edge, woodW / 2300, woodH / 1120, ease(.224, .33, t));
+    place('wood', focusX - woodW / 2, edge, woodW / 2300, woodH / 1120, ease(.221, .299, t));
     place('lamp', focusX - 367 * z, focusY - 161 * z - pan,
       190 * z / 955, 179 * z / 955, ease(.26, .363, t));
     place('books', focusX - 510 * z - .26 * w * lookDown, focusY - 129 * z - .46 * h * lookDown,
@@ -265,24 +265,28 @@
       z, z, ease(.18, .23, t) * (1 - ease(.5, .54, t)));
     const cupScale = z * (1 + .34 * lookDown);
     place('mug', focusX + 69 * z + w * .51 * lookDown, focusY - 46 * z - .24 * h * lookDown,
-      61 * cupScale / 430, 47 * cupScale / 365, ease(.226, .33, t));
+      61 * cupScale / 430, 47 * cupScale / 365, ease(.226, .312, t));
 
     // The sheet is 1536 × 1024. Use its centre seam as the common axis for
     // both faces. Transfer the weight towards that seam as the book opens.
     const fit = narrow ? Math.min(w / 704, (h - 80) / 950) : Math.min(h * .882 / 949, w * .94 / 1430);
-    const bookScale = mix(.123 * z, fit * (.966 + .034 * settleBook), ease(.344, .645, t));
-    const pitch = mix(.143, Math.PI / 2, lookDown);
-    const yaw = mix(-.62, -.047, lookDown) * (1 - ease(.60, .96, t));
+    // The painted spine runs from (459,633) to (532,642) in the room.
+    // Match its angle, height and corner before pitching down over the cover.
+    const bookScale = mix(.11 * z, fit * (.966 + .034 * settleBook), ease(.344, .645, t));
+    const pitch = mix(.116, Math.PI / 2, lookDown);
+    const yaw = mix(-.78, -.047, lookDown) * (1 - ease(.60, .96, t));
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const tilt = Math.sin(pitch), depth = Math.cos(pitch);
-    const spine = mix(focusX - 375 * cos * bookScale, w * .5 - (narrow ? 355 * fit : w * .115), lookDown);
+    const spine = mix(focusX - 345 * cos * bookScale, w * .5 - (narrow ? 355 * fit : w * .115), lookDown);
     const ox = spine + (narrow ? 0 : w * .115 * ease(.58, .92, t));
-    const oy = mix(focusY + 32 * bookScale, h * .535, lookDown);
+    const oy = mix(focusY - 16 * bookScale, h * .535, lookDown);
     const distance = Math.max(mix(2.65, 5.4, lookDown) * h, w * 1.4);
+    // The room painting shows a taller page block than the overhead artwork.
+    const thickness = mix(2.65, 1, lookDown);
     const project = (u, v, lift) => {
       const x = bookScale * (u * cos - v * sin);
       const y = bookScale * (u * sin + v * cos);
-      const height = bookScale * lift;
+      const height = bookScale * lift * thickness;
       const d = 1 - (depth * y + tilt * height) / distance;
       return [ox * d + x, oy * d + y * tilt - height * depth, d];
     };
@@ -302,7 +306,7 @@
     plane('turn', (x, y) => project((768 - x) * horizontal, y - 512, (768 - x) * vertical));
 
     // Change sides edge-on, never crossfade the page through the leather.
-    const opacity = ease(.22, .333, t);
+    const opacity = ease(.218, .309, t);
     byId('board').style.opacity = opacity;
     byId('leaves').style.opacity = byId('binding').style.opacity = opacity * (1 - ease(.6, .93, lookDown));
     byId('rim').style.opacity = ease(.01, .25, open) * (1 - ease(.50, .60, open));
@@ -314,7 +318,9 @@
   }
 
   function render() {
-    const reading = progress === 1;
+    // Keep selection and focus on the paper throughout the end snap zone.
+    const reading = progress === 1 ||
+      (desk.dataset.step === 'read' && progress >= .965 && target >= .965);
     const step = reading ? 'read' : 'travel';
     desk.style.setProperty('--progress', progress);
     if (!desk.classList.contains('plain')) draw(progress);
@@ -348,18 +354,23 @@
     else previous = 0;
   }
 
+  function remember() {
+    if (returning || session.history === null) return;
+    const state = { notebook: session.origin.id, y: session.y, revised: byId('before').hidden };
+    try {
+      if (session.history) history.replaceState(state, '', '#handnote');
+      else history.pushState(state, '', '#handnote');
+      session.history = true;
+    } catch (_) {
+      // A failed replace still leaves our previous entry to consume on close.
+      if (!session.history) session.history = null;
+    }
+  }
+
   function aim(value) {
     target = clamp(value);
-    // Back consumes our entry before the reverse journey finishes. A visitor
-    // who grabs the book again mid-return needs exactly one entry again.
-    if (target && session.history === false) {
-      try {
-        history.pushState({ notebook: session.origin.id }, '', '#handnote');
-        session.history = true;
-      } catch (_) {
-        session.history = null; // Reading still works when history is unavailable.
-      }
-    }
+    // A new trip or a reversal during Back needs exactly one entry.
+    if (target && !session.history) remember();
     desk.style.setProperty('--target', target);
     schedule();
   }
@@ -371,6 +382,7 @@
   }
 
   function play(end) {
+    if (!session) return;
     clearTimeout(settle);
     release();
     automatic = true;
@@ -411,10 +423,11 @@
   }
 
   function start(origin, restore) {
+    const y = restore?.y ?? window.scrollY;
     const current = {
-      origin, y: window.scrollY, ready: false,
-      direct: origin === notes || journal.hidden || window.scrollY > 4,
-      history: !!restore
+      origin, y, ready: false,
+      direct: origin === notes || origin === phone || journal.hidden || y > 4,
+      stroke: 0, strokeUntil: 0, history: !!restore
     };
     session = current;
     byId('apron').style.backgroundImage = getComputedStyle(
@@ -422,6 +435,10 @@
     ).backgroundImage;
     document.body.style.setProperty('--room-ui', 1);
     root.classList.add('at-desk');
+    if (restore) {
+      setRevised(!!restore.revised);
+      window.scrollTo(0, y);
+    }
     desk.hidden = false;
     desk.dataset.step = 'loading';
     desk.style.setProperty('--progress', 0);
@@ -432,7 +449,7 @@
     measure();
     current.wait = setTimeout(() => { loading.hidden = false; }, 220);
     loadDesk().then(result => {
-      if (session !== current) return;
+      if (session !== current || !desk.open) return;
       clearTimeout(current.wait);
       loading.hidden = true;
       if (!result) {
@@ -449,6 +466,7 @@
   }
 
   function finish() {
+    if (!session) return;
     const old = session;
     session = null;
     cancelAnimationFrame(frame);
@@ -456,27 +474,33 @@
     clearTimeout(old.wait);
     release();
     previous = progress = target = frame = 0;
-    desk.close();
+    if (desk.open) desk.close();
     desk.hidden = loading.hidden = true;
     desk.dataset.step = 'closed';
     desk.style.setProperty('--progress', 0);
     desk.style.setProperty('--target', 0);
     desk.classList.remove('plain');
-    root.classList.remove('at-desk');
     document.body.style.removeProperty('--room-ui');
     journal.style.removeProperty('--bookmark');
     world.style.removeProperty('transform');
     wheelUntil = performance.now() + 160;
-    window.scrollTo({ top: old.y, behavior: 'instant' });
-    (old.origin.hidden ? (phone.hidden ? journal : phone) : old.origin).focus({ preventScroll: true });
-    if (old.history && history.state?.notebook) history.back();
+    window.scrollTo(0, old.y); // at-desk still enforces scroll-behavior: auto.
+    root.classList.remove('at-desk');
+    if (old.history && history.state?.notebook) {
+      returning = true;
+      history.back();
+    }
+    let focus = old.origin;
+    if (focus.closest('[inert]')) focus = byId('studyShutter');
+    if (focus.hidden) focus = phone.hidden ? journal : phone;
+    focus.focus({ preventScroll: true });
   }
 
-  for (const entry of [journal, byId('fromCabinet'), phone, notes]) {
+  for (const entry of entries) {
     entry.addEventListener('click', e => {
       e.preventDefault();
       if (session) return;
-      start(entry, false);
+      start(entry);
       play(1);
     });
   }
@@ -487,12 +511,29 @@
     e.preventDefault();
     play(0);
   });
+  desk.addEventListener('close', () => {
+    // Native dismissal can bypass cancel. Ignore queued closes after a reopen.
+    if (!desk.open) finish();
+  });
+
+  function restoreNote(state) {
+    const origin = entries.find(entry => entry.id === state?.notebook);
+    if (!origin) return false;
+    if (!session) start(origin, state);
+    else session.history = true;
+    play(1);
+    return true;
+  }
+  window.addEventListener('pageshow', () => {
+    // Back from a project can load a fresh document at the notebook entry.
+    if (!session) restoreNote(history.state);
+  });
   window.addEventListener('popstate', e => {
-    if (e.state?.notebook) {
-      if (!session) start(byId(e.state.notebook), true);
-      else session.history = true;
-      play(1);
-    } else if (session) {
+    if (returning) {
+      // A click can reopen the book while our own history.back() is in flight.
+      returning = false;
+      if (session && target) remember();
+    } else if (!restoreNote(e.state) && session) {
       session.history = false;
       play(0);
     }
@@ -508,12 +549,26 @@
       }
       if (!journal.contains(e.target) || e.deltaY < 0 || scrollY > 4 || !e.cancelable) return;
       e.preventDefault();
-      start(journal, false);
+      start(journal);
     }
+    if (desk.classList.contains('plain') || !desk.open) return;
     e.preventDefault();
     if (drag) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? size.h : 1;
-    move(e.deltaY * unit / 1000);
+    let pixels = e.deltaY * unit;
+    if (target === 1 && (progress === 1 || session.direct || reduced.matches)) {
+      // Accumulate small trackpad deltas only at rest. A direct exit has no
+      // animation to interrupt, so require a more deliberate upward stroke.
+      const now = performance.now();
+      if (pixels > 0 || now > session.strokeUntil) session.stroke = 0;
+      if (pixels > 0) return;
+      session.strokeUntil = now + 180;
+      session.stroke += pixels;
+      if (-session.stroke <= (session.direct || reduced.matches ? 90 : 35)) return;
+      pixels = session.stroke;
+      session.stroke = 0;
+    }
+    move(pixels / 1000);
   }, { passive: false });
 
   desk.addEventListener('pointerdown', e => {
@@ -567,15 +622,19 @@
     if (session?.ready) render();
   });
 
-  check.addEventListener('click', () => {
-    const revised = byId('after').hidden;
+  function setRevised(revised) {
     byId('after').hidden = byId('test').hidden = ink.querySelector('ins').hidden = !revised;
     byId('before').hidden = revised;
-    ink.querySelector('.desk-quote span').setAttribute('aria-hidden', String(revised));
+    ink.querySelector('.desk-quote span').hidden = revised;
+    ink.querySelector('.desk-quote del').hidden = !revised;
     check.textContent = revised ? check.dataset.original : check.dataset.check;
+  }
+  check.addEventListener('click', () => {
+    setRevised(byId('after').hidden);
+    remember();
   });
-  notes.classList.add('has-notebook-summary');
-  notes.setAttribute('aria-haspopup', 'dialog');
+  notes?.classList.add('has-notebook-summary');
+  notes?.setAttribute('aria-haspopup', 'dialog');
   byId('fromCabinet').hidden = false;
   stage.classList.add('has-notebook');
   measure();

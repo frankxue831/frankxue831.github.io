@@ -3998,9 +3998,10 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 
 #fromCabinet {
     display: block;
-    padding: 2px 0 6px;
+    min-height: 44px;
+    padding: 4px 0;
     font: 13px/1.4 var(--sans);
-    color: var(--study-accent);
+    color: var(--study-ink);
     outline-offset: -1px;
 }
 #fromCabinet:hover, .study-note summary:hover { text-decoration: underline; text-underline-offset: .25em; }
@@ -4016,7 +4017,7 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 .study-note p { margin: var(--space-3) 0; }
 .study-note a { text-decoration: underline; }
 .has-notebook-summary { list-style: none; }
-.has-notebook-summary::before { content: "↗　"; color: var(--accent); }
+.has-notebook-summary::before { content: "↗"; margin-inline-end: .55em; color: var(--accent); }
 .has-notebook-summary::-webkit-details-marker { display: none; }
 @media (max-width: 759px) {
     #fromPhone { margin-left: 0; }
@@ -4081,14 +4082,14 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 .desk-layer { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; pointer-events: none; }
 #closeup[data-step="travel"] .desk-layer { will-change: transform; }
 .desk-layer > img { width: 100%; height: 100%; max-width: none; }
-#wood {
+:where(#closeup) #wood {
     width: 2300px;
     height: 1120px;
     background: #23150d;
     box-shadow: 0 -5px 10px #12080666;
 }
-#wood img { opacity: .79; }
-#wood::after {
+:where(#closeup) #wood img { opacity: .79; }
+:where(#closeup) #wood::after {
     position: absolute;
     content: "";
     inset: 0;
@@ -4096,60 +4097,60 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
                 radial-gradient(ellipse at 50% 45%, transparent 20%, #120c0b88 55%, #04070cc7);
     box-shadow: inset 0 5px 6px -2px #d0a56991, inset 0 32px 42px -10px #05050899;
 }
-[data-theme="light"] #wood img { opacity: 1; }
-[data-theme="light"] #wood::after {
+[data-theme="light"] :where(#closeup) #wood img { opacity: 1; }
+[data-theme="light"] :where(#closeup) #wood::after {
     background: linear-gradient(125deg, #ffe1a966, transparent 56%), radial-gradient(ellipse, transparent 20%, #27180e80 68%);
 }
-#apron {
+:where(#closeup) #apron {
     width: 1672px;
     height: 941px;
     background-size: cover;
     clip-path: path("M0 677 L186 697 L676 654 Q681 638 691 638 L706 637 Q717 629 732 628 L773 622 Q785 621 791 629 L814 627 Q824 628 822 643 L893 638 L1672 638 V941 H0 Z");
 }
-#lamp, #books { width: 955px; height: 955px; }
-#lamp img { clip-path: inset(0 0 53% 0); }
-#books { clip-path: polygon(28% 46%, 100% 46%, 100% 100%, 46% 100%, 46% 85%, 28% 85%); }
-#board {
+:where(#closeup) #lamp, :where(#closeup) #books { width: 955px; height: 955px; }
+:where(#closeup) #lamp img { clip-path: inset(0 0 53% 0); }
+:where(#closeup) #books { clip-path: polygon(28% 46%, 100% 46%, 100% 100%, 46% 100%, 46% 85%, 28% 85%); }
+:where(#closeup) #board {
     width: 770px;
     height: 946px;
     border-radius: 22px;
     background: #371708;
-    box-shadow: 12px 28px 42px 14px #150b06ad;
+    box-shadow: 4px 9px 23px 9px #130802cf, 24px 36px 66px 20px #150b06ad;
 }
-#binding {
+:where(#closeup) #binding {
     width: 42px;
     height: 940px;
-    background: repeating-linear-gradient(0deg, transparent 0 160px, #ab7042 162px, #3b190a 165px),
-                linear-gradient(90deg, #3d1b0b, #815333 30%, #301507);
+    background: repeating-linear-gradient(0deg, transparent 0 156px, #36170491 160px, #cc8953 164px, #371706 169px),
+                linear-gradient(90deg, #421c0c, #bd8453 11%, #80502e 30%, #301507);
 }
-#leaves {
+:where(#closeup) #leaves {
     width: 768px;
     height: 42px;
     background: repeating-linear-gradient(0deg, #4a260e55 0 1px, transparent 1px 4px),
                 linear-gradient(#63350e, #cbae75 31%, #917d60 84%, #401b0c 87%);
 }
-#rim {
+:where(#closeup) #rim {
     width: 7px;
     height: 937px;
     background: linear-gradient(90deg, #48200a, #bb8c51 44%, #53290b);
 }
-#lamp::after {
+:where(#closeup) #lamp::after {
     content: "";
     position: absolute;
     inset: -40% -50% -10% -10%;
     background: radial-gradient(ellipse, #ffe4a996, #ffab4538 22%, transparent 65%);
     opacity: var(--study-lamp-max);
 }
-#mug { width: 430px; height: 365px; overflow: hidden; }
-#mug::before {
+:where(#closeup) #mug { width: 430px; height: 365px; overflow: hidden; }
+:where(#closeup) #mug::before {
     content: "";
     position: absolute;
     inset: 72% 0 -4% 1%;
     background: radial-gradient(ellipse, #180b04e0 25%, transparent 71%);
 }
-#mug img, #pen img { position: absolute; height: auto; }
-#mug img { width: 139%; left: -22%; top: -14%; }
-#pen {
+:where(#closeup) #mug img, :where(#closeup) #pen img { position: absolute; height: auto; }
+:where(#closeup) #mug img { width: 139%; left: -22%; top: -14%; }
+:where(#closeup) #pen {
     position: absolute;
     width: 394px;
     height: 54px;
@@ -4158,11 +4159,11 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     transform: rotate(4deg);
     overflow: hidden;
 }
-#pen img { width: 114.8%; left: -7.5%; bottom: -72%; }
-#folio, #turn { width: 1536px; height: 1024px; }
-#folio { clip-path: inset(0 0 0 49.97%); }
-#turn { clip-path: inset(0 50% 0 0); }
-#turn::after, #leafShadow {
+:where(#closeup) #pen img { width: 114.8%; left: -7.5%; bottom: -72%; }
+:where(#closeup) #folio, :where(#closeup) #turn { width: 1536px; height: 1024px; }
+:where(#closeup) #folio { clip-path: inset(0 0 0 49.97%); }
+:where(#closeup) #turn { clip-path: inset(0 50% 0 0); }
+:where(#closeup) #turn::after, :where(#closeup) #leafShadow {
     position: absolute;
     content: "";
     top: 10px;
@@ -4170,17 +4171,17 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     width: 744px;
     border-radius: 28px;
 }
-#turn::after {
+:where(#closeup) #turn::after {
     left: 24px;
     background: linear-gradient(90deg, #421e09ad, #30140433);
     opacity: var(--shade);
 }
-#leafShadow {
+:where(#closeup) #leafShadow {
     left: 768px;
     background: linear-gradient(90deg, #2b1307b3, #2f130836);
     opacity: var(--shade);
 }
-#watch {
+:where(#closeup) #watch {
     position: absolute;
     left: 423px;
     top: 256px;
@@ -4189,7 +4190,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     transform-origin: 50% 122px;
     background: var(--paper-mark);
 }
-#watch::after {
+:where(#closeup) #watch::after {
     content: "";
     position: absolute;
     left: -7px;
@@ -4199,7 +4200,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     border-radius: 50%;
     background: var(--paper-accent);
 }
-#cover {
+:where(#closeup) #cover {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4215,17 +4216,17 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
                 radial-gradient(ellipse at 18% 8%, #994f25, #522410 64%, #291209);
     box-shadow: inset 0 0 0 7px #2b0d04, inset 0 0 0 10px #ab6536, inset -24px 0 43px #1b0b06, 0 8px 9px #1b0c07;
 }
-#cover::before, #cover::after {
+:where(#closeup) #cover::before, :where(#closeup) #cover::after {
     position: absolute;
     content: "";
     inset: 39px 37px 42px 75px;
     border: 2px solid #d4aa6394;
     border-radius: 12px;
 }
-#cover::before { inset: 48px 46px 51px 84px; border-width: 1px; }
-#cover::after { background: var(--study-grain); opacity: .55; mix-blend-mode: overlay; }
-#cover i { font: italic 173px/.9 var(--serif); margin-bottom: 56px; }
-#cover span { position: absolute; bottom: 88px; font-size: 34px; }
+:where(#closeup) #cover::before { inset: 48px 46px 51px 84px; border-width: 1px; }
+:where(#closeup) #cover::after { background: var(--study-grain); opacity: .55; mix-blend-mode: overlay; }
+:where(#closeup) #cover i { font: italic 173px/.9 var(--serif); margin-bottom: 56px; }
+:where(#closeup) #cover span { position: absolute; bottom: 88px; font-size: 34px; }
 
 #closeup[data-step="loading"] .desk-layer { visibility: hidden; }
 #closeup.plain { overflow: auto; background: var(--bg); touch-action: auto; }
@@ -4281,8 +4282,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     font-size: 35px;
     color: var(--paper-accent);
 }
-.desk-quote span { position: relative; }
-.desk-quote span[aria-hidden="true"]::after {
+.desk-quote del { position: relative; text-decoration: none; }
+.desk-quote del::after {
     content: "";
     position: absolute;
     left: -7%;
@@ -4312,10 +4313,10 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     .study-book__ribbon { transition: height .3s, filter .3s; }
     .study-book__hint, .study-book::before { transition: opacity .3s; }
     .at-desk .study-book__hint { transition: none; }
-    #watch { animation: desk-seconds 60s steps(60) infinite paused; }
+    :where(#closeup) #watch { animation: desk-seconds 60s steps(60) infinite paused; }
     #closeup[data-step="read"] #watch { animation-play-state: running; }
     .desk-quote ins { animation: desk-ink .42s .12s both; }
-    .desk-quote span[aria-hidden="true"]::after { animation: desk-strike .33s both; }
+    .desk-quote del::after { animation: desk-strike .33s both; }
 }
 @keyframes desk-seconds { from { transform: rotate(222deg); } to { transform: rotate(582deg); } }
 @keyframes desk-ink { from { opacity: 0; } }

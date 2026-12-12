@@ -1,0 +1,222 @@
+// Optional local check. With Jekyll running and Playwright available, use
+// BASE_URL=http://127.0.0.1:4000/ node scripts/check_study.cjs
+// PLAYWRIGHT can point to a module directory and CHROME to a browser binary.
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:4000/');
+if (!['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)) throw Error('Use a local preview');
+const read = page => page.locator('#closeup[open][data-step="read"]').waitFor();
+const reduced = { reducedMotion: 'reduce' };
+
+async function enter(page, trigger = '#journal') {
+  await page.click(trigger);
+  await read(page);
+  await page.mouse.move(510, 220);
+}
+
+async function wheel(page, dy) {
+  await page.mouse.wheel(0, dy);
+  await page.waitForTimeout(300); // Allow native scrolling and the notebook's idle timer to settle.
+  return page.locator('#closeup').evaluate(el => ({
+    step: el.dataset.step, open: el.open, scroll: el.scrollTop,
+    focus: document.activeElement.id, selection: getSelection().toString()
+  }));
+}
+
+async function closed(page) {
+  await page.locator('#closeup').waitFor({ state: 'hidden' });
+  await page.waitForURL(url => !url.hash);
+  assert.equal(await page.locator('html.at-desk').count(), 0, 'scroll lock remained after closing');
+}
+
+// Sample the actual cabinet gradient through the padding above the label.
+async function cabinetAppearance(button) {
+  const png = await button.screenshot();
+  return button.evaluate(async (el, bytes) => {
+    const picture = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.drawImage(picture, 0, 0);
+    const luminance = rgb => [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+      const v = rgb[i] / 255;
+      return sum + weight * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    }, 0);
+    const ink = luminance(getComputedStyle(el).color.match(/[\d.]+/g));
+    const ratios = [0.25, 0.5, 0.75].map(x => {
+      const paper = luminance(ctx.getImageData(picture.width * x, 1, 1, 1).data);
+      return (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05);
+    });
+    return { contrast: Math.min(...ratios), height: el.getBoundingClientRect().height };
+  }, Array.from(png));
+}
+
+async function main() {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME, args: ['--disable-back-forward-cache']
+  });
+  async function test(name, run, options = {}) {
+    const { failImages, ...context } = options;
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...context });
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      if (failImages) await page.route('**/img/desk/*.webp', route => route.abort());
+      await page.goto(new URL('zh/', base).href);
+      await page.evaluate(() => document.fonts.ready);
+      await run(page);
+      assert.deepEqual(errors, []);
+      console.log('PASS', name);
+    } catch (error) {
+      console.error('FAIL', name, error.message);
+      process.exitCode = 1;
+    } finally {
+      await page.context().close();
+    }
+  }
+
+  try {
+    await test('failed images leave fallback scrolling native', async page => {
+      await enter(page, '#fromNotes');
+      const down = await wheel(page, 180);
+      const up = await wheel(page, -1);
+      assert(down.scroll > 0 && up.open && up.scroll < down.scroll, JSON.stringify({ down, up }));
+    }, { failImages: true, viewport: { width: 1280, height: 350 } });
+
+    for (const trigger of ['#journal', '#fromNotes']) {
+      await test(trigger + ' direct reading ignores a 1px reversal', async page => {
+        await enter(page, trigger);
+        const after = await wheel(page, -1);
+        assert(after.open && after.step === 'read', JSON.stringify(after));
+      }, trigger === '#journal' ? reduced : {});
+    }
+
+    await test('several short upward deltas can still exit direct reading', async page => {
+      await enter(page, '#fromNotes');
+      for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -25);
+      await closed(page);
+    }, reduced);
+
+    await test('small wheel movement keeps focus and selection', async page => {
+      await enter(page);
+      await page.focus('.desk-line a');
+      const selected = await page.locator('#noteTitle').evaluate(el => {
+        getSelection().selectAllChildren(el);
+        return getSelection().toString();
+      });
+      assert(selected && await page.locator('.desk-line a:focus').count());
+      const after = await wheel(page, -15);
+      assert(after.selection === selected && await page.locator('.desk-line a:focus').count(), JSON.stringify(after));
+    });
+
+    await test('deliberate reverse scrubs, then exits', async page => {
+      await enter(page);
+      assert.equal((await wheel(page, -230)).step, 'travel');
+      await wheel(page, -1100);
+      await closed(page);
+    });
+
+    await test('reader reflows when resizing below the minimum stage height', async page => {
+      await enter(page, '#fromNotes');
+      await page.setViewportSize({ width: 1280, height: 350 });
+      await page.waitForTimeout(250);
+      const box = await page.locator('#check').boundingBox();
+      assert(box.y > 0 && box.y + box.height <= 350, JSON.stringify(box));
+    }, { ...reduced, viewport: { width: 1280, height: 550 } });
+
+    for (const colorScheme of ['light', 'dark']) {
+      await test(colorScheme + ' cabinet contrast and target size', async page => {
+        await page.click('#studyShutter');
+        const result = await cabinetAppearance(page.locator('#fromCabinet'));
+        assert(result.contrast >= 4.5 && result.height >= 44, JSON.stringify(result));
+      }, { ...reduced, colorScheme });
+    }
+
+    await test('rapid double Escape releases the lock', async page => {
+      await enter(page);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await closed(page);
+      assert.equal(await page.locator('#journal:focus').count(), 1);
+    });
+
+    await test('same-frame reopen survives the pending history traversal', async page => {
+      await enter(page);
+      await page.click('#check');
+      const length = await page.evaluate(() => {
+        const dialog = document.querySelector('#closeup');
+        const observer = new MutationObserver(() => {
+          if (dialog.open) return;
+          observer.disconnect();
+          document.querySelector('#journal').click();
+        });
+        observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        return history.length;
+      });
+      await page.click('#backout');
+      await read(page);
+      await page.waitForURL('**/#handnote');
+      assert.equal(await page.evaluate(() => history.length), length);
+      assert(await page.isVisible('.desk-quote del'));
+      await page.goBack();
+      await closed(page);
+    }, reduced);
+
+    await test('native dialog close releases the lock', async page => {
+      await enter(page, '#fromNotes');
+      await page.locator('#closeup').evaluate(dialog => dialog.close());
+      await closed(page);
+    }, reduced);
+
+    await test('Forward after closing the cabinet restores a usable focus target', async page => {
+      await page.click('#studyShutter');
+      await enter(page, '#fromCabinet');
+      await page.keyboard.press('Escape');
+      await closed(page);
+      await page.click('#studyPlaque');
+      await page.mouse.click(620, 200); // Remove residual plaque focus before Forward.
+      await page.goForward();
+      await read(page);
+      await page.click('#backout');
+      await closed(page);
+      const focus = await page.evaluate(() => document.activeElement.closest('[inert]') ? null : document.activeElement.id);
+      assert(['studyShutter', 'studyPlaque', 'fromCabinet', 'journal'].includes(focus), 'unusable focus: ' + focus);
+    }, reduced);
+
+    await test('Back from project without BFCache restores the checked note once', async page => {
+      await enter(page, '#fromNotes');
+      await page.click('#check');
+      await page.click('.desk-line a');
+      await page.waitForURL('**/projects/repolens-rs/');
+      await page.goBack();
+      await read(page);
+      assert(await page.isVisible('#after'), 'review state lost');
+      await page.click('#backout');
+      await closed(page);
+      assert.equal(await page.locator('#fromNotes:focus').count(), 1);
+    }, reduced);
+
+    await test('journal still works with an empty notes section', async page => {
+      await page.route('**/zh/', async route => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(/<section[^>]*aria-labelledby="writing-h"[^>]*>[\s\S]*?<\/section>/, '');
+        await route.fulfill({ response, body });
+      });
+      await page.reload();
+      assert.equal(await page.locator('#fromNotes').count(), 0);
+      await enter(page);
+      await page.click('#backout');
+      await closed(page);
+    }, reduced);
+
+    await test('native disclosure without JavaScript', async page => {
+      await page.click('#fromNotes');
+      assert.match(await page.innerText('#handnote'), /src\/auth\.rs.*3600.*86400/s);
+      assert.equal(await page.locator('#handnote[open] a[href]:visible').count(), 2);
+    }, { javaScriptEnabled: false });
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
