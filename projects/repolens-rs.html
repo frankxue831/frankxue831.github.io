@@ -11,6 +11,7 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
 ---
 
 {%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign snapshot = project.repo_url | append: '/blob/' | append: project.snapshot_commit -%}
 {%- assign at = site.data.i18n[page.lang].atelier -%}
 <section class="atelier-stage" aria-labelledby="project-title">
     <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
@@ -24,8 +25,8 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
                 <span>across agent sessions.</span>
             </h1>
             <p class="page-header__lede">
-                An agent-facing repository memory and context layer that helps
-                coding agents recover project understanding across sessions.
+                An AI coding agent can pick up a decision from a previous session.
+                When the code changes, how can it tell which files to check again?
             </p>
         </div>
 
@@ -43,10 +44,13 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
             </div>
 
             <div class="atelier-actions">
-                <a class="atelier-btn" href="{{ project.repo_url }}" rel="noopener noreferrer">
-                    <span>{{ at.browse_repo | escape }}</span>
+                <a class="atelier-btn" href="{{ project.trial_url[page.lang] | relative_url }}">
+                    <span>{{ project.trial_label[page.lang] | escape }}</span>
                     <span aria-hidden="true">→</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ project.repo_url }}" rel="noopener noreferrer">{{ at.browse_repo | escape }}</a>
+                </div>
             </div>
 
             <div class="atelier-footer">
@@ -129,24 +133,32 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
         </p>
         <p>
             <strong>Grade context recovery with concrete tasks.</strong>
-            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/docs/superpowers/evals/first-agent-cases.json" rel="noopener noreferrer">six test cases</a>
+            The <a href="{{ snapshot }}/docs/superpowers/evals/first-agent-cases.json" rel="noopener noreferrer">six test cases</a>
             ask questions an agent faces when it first opens a repository, including where to start making a change.
             <strong>Cost:</strong> evaluating an agent's answers still takes a human reviewer.
         </p>
 
         <h2 id="evidence">Evidence</h2>
         <p>
-            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md" rel="noopener noreferrer">README at <code>4ed7f21</code></a>
-            shows how to install the CLI from Git, scan a repository and recall a saved decision.
-            Its ripgrep example shows whether an anchored file still exists. If that file
-            changes, the next scan lets recall flag the edit. The reader still decides whether the note holds.
-            The <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/CHANGELOG.md" rel="noopener noreferrer">changelog</a>
-            lists this work under <em>Unreleased</em>.
+            In the <a href="{{ project.evidence.first.url }}" rel="noopener noreferrer">MCP test</a>,
+            a token’s lifetime changes from 3,600 to 86,400 seconds. After a rescan, the note
+            still says <code>CONFIRMED</code> because both files it cites exist.
+            Only <code>src/auth.rs</code> appears in <code>changedAnchors</code>.
+            Reading that file explains why the old one-hour answer is wrong.
+            <a href="{{ project.trial_url[page.lang] | relative_url }}">{{ project.trial_label[page.lang] | escape }}</a>.
+        </p>
+        <p>
+            The <a href="{{ snapshot }}/README.md#limitations" rel="noopener noreferrer">README at <code>{{ project.snapshot_commit | slice: 0, 7 }}</code></a>
+            explains why a change can go undetected. RepoLens needs file hashes from both
+            the saved note and the scan. The <a href="{{ snapshot }}/CHANGELOG.md" rel="noopener noreferrer">changelog</a>
+            lists the CLI’s change notices under <em>Unreleased</em>.
         </p>
 
         <h2 id="next">Next</h2>
         <p>
-            To try it on a repository you know, run <code>repolens scan --root .</code>
+            To try it on a repository you know, follow the
+            <a href="{{ project.guide_url[page.lang] }}" rel="noopener noreferrer">CLI quick start</a>.
+            Run <code>repolens scan --root .</code>
             and <code>repolens init</code>. In <code>.repolens/known-constraints.md</code>,
             review a draft rule and change its ID from <code>D-NNN</code> to <code>C-NNN</code>
             to include it in plan checks.

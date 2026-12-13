@@ -2,7 +2,7 @@
 {%- assign note = site.data.i18n[page.lang].study.note -%}
 {%- assign destination = repo.detail_url -%}
 {%- if page.lang == 'zh' -%}{%- assign destination = repo.zh_detail_url -%}{%- endif -%}
-{%- assign test_source = 'https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/crates/repolens-cli/tests/memory_e2e_test.rs#L383-L455' -%}
+{%- assign test_source = repo.evidence.first.url -%}
 {% if include.summary %}
 <details id="handnote" class="study-note">
     <summary id="fromNotes">{{ repo.title }} · {{ note.title | escape }}</summary>
@@ -10,6 +10,7 @@
     <p><code>src/auth.rs</code> · 3600 → 86400 {{ note.seconds }} ({{ note.old }} → {{ note.new }})</p>
     <p>{{ note.after | escape }}</p>
     <a href="{{ destination | relative_url }}">{{ repo.title }}</a> ·
+    <a href="{{ repo.trial_url[page.lang] | relative_url }}">{{ repo.trial_label[page.lang] | escape }}</a> ·
     <a href="{{ test_source }}" rel="noopener noreferrer">{{ note.source }} ↗</a>
 </details>
 {% else %}
@@ -36,6 +37,7 @@
             <div class="desk-actions">
                 <button type="button" id="check" data-original="{{ note.original_action }}" data-check="{{ note.check }}">{{ note.check }}</button>
                 <a id="test" href="{{ test_source }}" rel="noopener noreferrer" hidden>{{ note.source }} ↗</a>
+                <a id="experiment" href="{{ repo.trial_url[page.lang] | relative_url }}" hidden>{{ note.experiment }} →</a>
             </div>
         </article>
         <div id="pen"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/mug-and-pen.webp' | relative_url }}"></div>

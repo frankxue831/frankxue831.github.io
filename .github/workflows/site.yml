@@ -44,3 +44,30 @@ jobs:
           path: _site/
           if-no-files-found: error
           retention-days: 14
+
+      # Browser checks run against the finished site. Keep npm out of the build and artifact.
+      - name: Set up Node for notebook checks
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+
+      - name: Install Playwright and headless Chromium
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/study"
+          npm install --prefix "$RUNNER_TEMP/study" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.0
+          "$RUNNER_TEMP/study/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+
+      - name: Check notebook interactions
+        timeout-minutes: 4
+        env:
+          PLAYWRIGHT: ${{ runner.temp }}/study/node_modules/playwright
+          BASE_URL: http://127.0.0.1:4000/
+        run: |
+          python3 -m http.server 4000 --bind 127.0.0.1 --directory _site >"$RUNNER_TEMP/study.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 "${BASE_URL}zh/" --output /dev/null
+          kill -0 "$server"
+          node scripts/check_study.cjs

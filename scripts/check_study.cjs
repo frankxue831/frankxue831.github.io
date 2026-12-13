@@ -1,4 +1,4 @@
-// Optional local check. With Jekyll running and Playwright available, use
+// Notebook and experiment checks. With Jekyll running and Playwright available, use
 // BASE_URL=http://127.0.0.1:4000/ node scripts/check_study.cjs
 // PLAYWRIGHT can point to a module directory and CHROME to a browser binary.
 'use strict';
@@ -153,11 +153,13 @@ async function main() {
       const check = page.locator('#check');
       const link = page.locator('.desk-line a');
       await page.hover('#journal');
-      await wheel(page, 829);
+      await page.mouse.wheel(0, 829);
+      await atProgress(page, .829);
       assert(await check.isHidden() && await link.isHidden());
       await page.mouse.click(771, 572);
       assert(await page.isHidden('#after'));
-      await wheel(page, 1);
+      await page.mouse.wheel(0, 1);
+      await atProgress(page, .83);
       assert(await check.isVisible() && await link.isVisible());
       assert.equal(await page.evaluate(() => document.elementFromPoint(771, 572).id), 'check');
       await page.mouse.click(771, 572);
@@ -221,7 +223,7 @@ async function main() {
       const length = await page.evaluate(() => history.length);
       const box = await page.locator('#check').boundingBox();
       await page.goBack();
-      await page.waitForTimeout(175);
+      await atProgress(page, .95, -1);
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       const held = await progress(page);
       assert(held >= .83 && held < 1 && await page.isVisible('#before'));
@@ -239,7 +241,7 @@ async function main() {
     await test('one coordinate click at 96% checks exactly once', async page => {
       await page.hover('#journal');
       await page.mouse.wheel(0, 960);
-      await page.waitForTimeout(1000);
+      await atProgress(page, .96);
       const hit = await page.evaluate(() => {
         const button = document.querySelector('#check');
         const rect = button.getBoundingClientRect();
@@ -282,6 +284,7 @@ async function main() {
 
     await test('small wheel movement keeps focus and selection', async page => {
       await enter(page);
+      await atProgress(page, 1);
       await page.focus('.desk-line a');
       const selected = await page.locator('#noteTitle').evaluate(el => {
         getSelection().selectAllChildren(el);
@@ -392,10 +395,64 @@ async function main() {
       await closed(page);
     }, reduced);
 
+    for (const lang of ['en', 'zh']) {
+      const root = new URL(lang === 'en' ? './' : 'zh/', base);
+      const lab = new URL('projects/repolens-rs/memory/', root);
+      await test(lang + ' notebook opens the experiment and Back preserves the revision', async page => {
+        await page.goto(root.href);
+        assert(await page.isVisible('#journal .study-book__caption'));
+        await enter(page);
+        assert(await page.isHidden('#experiment'));
+        await page.click('#check');
+        await page.click('#experiment');
+        await page.waitForURL(lab.href);
+        assert(await page.isVisible('#run-command'));
+        assert(await page.isChecked('#edited'));
+        await page.goBack();
+        await read(page);
+        assert(await page.isVisible('#experiment') && await page.isVisible('#after'));
+      }, reduced);
+
+      await test(lang + ' experiment works without scripts on a narrow screen', async page => {
+        await page.goto(lab.href);
+        const result = page.locator('.memory-result:visible');
+        for (const [id, seconds, changed] of [
+          ['saved', '3600', '[]'], ['edited', '86400', '["src/auth.rs"]'], ['restored', '3600', '[]']
+        ]) {
+          await page.click('label[for="' + id + '"]');
+          assert.equal(await result.locator('samp').innerText(), changed);
+          assert.equal(await result.locator('strong').innerText(), seconds);
+          assert.match(await result.innerText(), /CONFIRMED/);
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+        assert(await page.isHidden('[data-copy-target]'));
+      }, { viewport: { width: 320, height: 640 }, javaScriptEnabled: false });
+    }
+
+    await test('dark mobile experiment supports keyboard navigation and manual copy', async page => {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+      await page.tap('#fromPhone');
+      await read(page);
+      // A non-zero default transition on visibility can leave the folio hidden in WebKit.
+      assert.equal(await page.locator('#folio').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+      await page.tap('#check');
+      await page.tap('#experiment');
+      await page.waitForURL('**/zh/projects/repolens-rs/memory/');
+      await page.focus('#edited');
+      await page.keyboard.press('ArrowLeft');
+      assert(await page.isChecked('#saved') && await page.isVisible('.memory-result--saved'));
+      await page.keyboard.press('ArrowRight');
+      assert(await page.isChecked('#edited') && await page.isVisible('.memory-result--edited'));
+      await page.click('[data-copy-target="run-command"]');
+      assert.equal(await page.evaluate(() => getSelection().toString()), await page.textContent('#run-command'));
+      assert(await page.innerText('.install__status'));
+    }, { ...reduced, hasTouch: true, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
+
     await test('native disclosure without JavaScript', async page => {
       await page.click('#fromNotes');
       assert.match(await page.innerText('#handnote'), /src\/auth\.rs.*3600.*86400/s);
-      assert.equal(await page.locator('#handnote[open] a[href]:visible').count(), 2);
+      await page.click('#handnote[open] a[href="/zh/projects/repolens-rs/memory/"]');
+      assert(await page.isVisible('#run-command'));
     }, { javaScriptEnabled: false });
   } finally {
     await browser.close();

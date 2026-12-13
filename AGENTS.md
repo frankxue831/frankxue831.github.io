@@ -19,7 +19,7 @@ LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 ruby scripts/validate_site.rb
 ruby scripts/check_images.rb  # image budget check (also run by CI)
 ```
 
-For an optional notebook interaction check, run `node scripts/check_study.cjs` with the local preview running and Playwright Chromium available. Set `BASE_URL` for a different preview port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. This check runs separately from the site build and CI.
+For a local notebook and RepoLens interaction check, run `node scripts/check_study.cjs` with the preview running and Playwright Chromium available. Set `BASE_URL` for a different preview port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. The Site workflow also runs this check against the generated `_site/` after validation, keeping browser test dependencies outside the published site.
 
 No JS build and no unit-test or linter suite. The test harness is `scripts/validate_site.rb` — a post-build validator (metadata, hreflang/i18n parity, security headers, asset integrity) that CI runs after `jekyll doctor` and `jekyll build` on every push and PR (`.github/workflows/site.yml`), alongside `scripts/check_images.rb`. Deployment is automatic on push to `main`.
 
@@ -53,6 +53,8 @@ All four detail pages have six sections, enforced per page (both locales) by `sc
 `_data/projects.yml` is the source of truth for project facts. It drives the home Status panel on `index.html` / `zh/index.html` and the work-list rendering on `projects.html` / `zh/projects.html` via `{% for project in site.data.projects %}`. Schema per entry: `slug`, `title`, bilingual `years.{en,zh}`, bilingual `tags.{en,zh}`, `status` + bilingual `status_label.{en,zh}`, `release`, `release_source` (`public_tag` / `public_main` / `private_main` / `local_tag`), optional bilingual `release_label.{en,zh}` (renames the Release row, e.g. Explainer Engine's "Tag" for a tag-only release), bilingual `snapshot_label.{en,zh}` (every non-`public_tag` entry), `repo_url`, `crate_url`, `docs_url`, `detail_url`, `zh_detail_url`, `public_source` (boolean — controls whether templates may render a "Source" link; it does not imply a release). `project-summary.html` renders a **Release** row (or its `release_label`) only for `public_tag`; every main-branch, private, or local working state renders a **Snapshot** row from `snapshot_label`.
 
 The bilingual task index at `/agents/` and `/zh/agents/` also reads project intent, purpose, limits, guide/trial URLs and labels, evidence, and feedback from this data. `/projects.json` exports the same records for direct use. Keep the stored fields visitor-public, use null for unavailable entry points, and update `checked_on` only when verifying the public evidence. The two SM3 guides use `_data/sm3_demo.yml` for the pinned example and expected output. Long-form case studies live in the page templates.
+
+The bilingual RepoLens memory experiment uses `snapshot_commit`, `trial_url` and the first `evidence` link from the RepoLens record. When updating the snapshot, rerun the pinned test and check both locales against the observed `groundingStatus` and `changedAnchors` values.
 
 ### Design system
 
