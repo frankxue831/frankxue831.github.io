@@ -681,7 +681,8 @@
   });
 
   function setRevised(revised) {
-    byId('after').hidden = byId('test').hidden = ink.querySelector('ins').hidden = !revised;
+    byId('after').hidden = byId('test').hidden = byId('experiment').hidden = !revised;
+    ink.querySelector('ins').hidden = !revised;
     byId('before').hidden = revised;
     ink.querySelector('.desk-quote span').hidden = revised;
     ink.querySelector('.desk-quote del').hidden = !revised;

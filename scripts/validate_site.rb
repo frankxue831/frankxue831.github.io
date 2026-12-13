@@ -474,8 +474,27 @@ PROJECTS.select { |project| project["status"] == "private-local" }.each do |proj
 end
 
 sm3_demo = YAML.load_file(ROOT.join("_data/sm3_demo.yml"))
+repolens = PROJECTS.find { |item| item["slug"] == "repolens-rs" }
+commit = repolens.fetch("snapshot_commit")
+source_url = repolens.fetch("evidence").first.fetch("url")
+unless commit.match?(/\A[0-9a-f]{40}\z/) && source_url.include?("/blob/#{commit}/crates/repolens-cli/tests/memory_e2e_test.rs#L")
+  record(failures, "RepoLens: notebook test must match the full public snapshot")
+end
 %w[en zh].each do |lang|
   prefix = lang == "zh" ? "zh/" : ""
+  experiment = "/#{prefix}projects/repolens-rs/memory/"
+  experiment_html = read_file(SITE.join(experiment.delete_prefix("/"), "index.html"), failures)
+  unless repolens.dig("trial_url", lang) == experiment && repolens.dig("snapshot_label", lang).to_s.include?(commit[0, 7])
+    record(failures, "RepoLens: #{lang} snapshot or trial URL differs from experiment")
+  end
+  ["#{prefix}index.html", "#{prefix}projects/repolens-rs/index.html"].each do |from|
+    record(failures, "#{from}: missing #{experiment}") unless anchor_urls(read_file(SITE.join(from), failures)).include?(experiment)
+  end
+  commands = CGI.unescapeHTML(experiment_html[%r{<code id="run-command">(.*?)</code>}m, 1].to_s).lines.map(&:chomp)
+  expected = ["git clone #{repolens.fetch('repo_url')}.git", "cd repolens-kit", "git checkout --detach #{commit}",
+              "cargo test --locked -p repolens-cli --test memory_e2e_test edited_anchors_are_reported_per_memory_until_reverted -- --exact --nocapture"]
+  record(failures, "#{experiment}: check the pinned reproduction commands") unless commands == expected
+  record(failures, "#{experiment}: missing test source") unless anchor_urls(experiment_html).include?(source_url)
   guide_path = "#{prefix}projects/gm-crypto-rs/sm3/index.html"
   guide = read_file(SITE.join(guide_path), failures)
   commands, output = guide.scan(%r{<pre><code>(.*?)</code></pre>}m).flatten.map { |block| CGI.unescapeHTML(block) }
@@ -613,9 +632,9 @@ end
 global_scripts = %w[main.js theme.js reveal.js].freeze
 home_only_scripts = %w[study.js].freeze
 case_study_scripts = %w[contents.js].freeze
-gm_only_scripts = %w[copy.js].freeze
+command_scripts = %w[copy.js].freeze
 explainer_only_scripts = %w[video-captions.js].freeze
-known_scripts = global_scripts + home_only_scripts + case_study_scripts + gm_only_scripts + explainer_only_scripts
+known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts
 
 known_scripts.each do |script|
   record(failures, "Missing script asset: assets/js/#{script}") unless SITE.join("assets/js", script).exist?
@@ -628,7 +647,7 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   expected = global_scripts.dup
   expected.concat(home_only_scripts) if home_pages.include?(source)
   expected.concat(case_study_scripts) if project_pages.include?(source)
-  expected.concat(gm_only_scripts) if %w[projects/gm-crypto-rs/index.html zh/projects/gm-crypto-rs/index.html].include?(source)
+  expected.concat(command_scripts) if %w[projects/gm-crypto-rs/index.html projects/repolens-rs/memory/index.html].include?(source.delete_prefix("zh/"))
 
   expected.concat(explainer_only_scripts) if %w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].include?(source)
 

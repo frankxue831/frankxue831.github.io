@@ -11,6 +11,7 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
 ---
 
 {%- assign project = site.data.projects | where: 'slug', page.project_slug | first -%}
+{%- assign snapshot = project.repo_url | append: '/blob/' | append: project.snapshot_commit -%}
 {%- assign at = site.data.i18n[page.lang].atelier -%}
 <section class="atelier-stage" aria-labelledby="project-title">
     <img class="atelier-stage__room" src="{{ '/assets/img/atelier-room.webp' | relative_url }}" width="1491" height="1055" alt="" aria-hidden="true" fetchpriority="high">
@@ -24,7 +25,7 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
                 <span>代码库记忆与上下文。</span>
             </h1>
             <p class="page-header__lede">
-                给 AI 编程 Agent 用的仓库记忆与上下文层——让新会话能恢复对项目的理解，不必每次冷启动。
+                AI 编程 Agent 能在新会话里找回上次的决策。代码改过了，它怎么知道该重新核对哪些文件？
             </p>
         </div>
 
@@ -42,10 +43,13 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
             </div>
 
             <div class="atelier-actions">
-                <a class="atelier-btn" href="{{ project.repo_url }}" rel="noopener noreferrer">
-                    <span>{{ at.browse_repo | escape }}</span>
+                <a class="atelier-btn" href="{{ project.trial_url[page.lang] | relative_url }}">
+                    <span>{{ project.trial_label[page.lang] | escape }}</span>
                     <span aria-hidden="true">→</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ project.repo_url }}" rel="noopener noreferrer">{{ at.browse_repo | escape }}</a>
+                </div>
             </div>
 
             <div class="atelier-footer">
@@ -104,20 +108,26 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
         </p>
         <p>
             <strong>用具体任务评估 Agent 能否找回上下文。</strong>
-            <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/docs/superpowers/evals/first-agent-cases.json" rel="noopener noreferrer">六个评估用例</a>围绕 Agent 初次打开仓库时会遇到的问题，其中一个要求它找出应该从哪里动手修改代码。
+            <a href="{{ snapshot }}/docs/superpowers/evals/first-agent-cases.json" rel="noopener noreferrer">六个评估用例</a>围绕 Agent 初次打开仓库时会遇到的问题，其中一个要求它找出应该从哪里动手修改代码。
             <strong>代价：</strong>Agent 的回答仍要由人评阅。
         </p>
 
         <h2 id="evidence">证据</h2>
         <p>
-            <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md" rel="noopener noreferrer">提交 <code>4ed7f21</code> 的 README</a>
-            演示了如何从 Git 安装 CLI、扫描仓库，再调出先前保存的决策。以 ripgrep 为例，召回结果会显示记忆引用的文件是否还在。如果文件改过，重新扫描后再召回，结果就会提示这次改动。笔记的内容是否仍然成立，则由读者判断。
-            <a href="https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/CHANGELOG.md" rel="noopener noreferrer">更新日志</a>把这些改动列在 <em>Unreleased</em>（未发布）下。
+            在这项 <a href="{{ project.evidence.first.url }}" rel="noopener noreferrer">MCP 测试</a>里，令牌有效期从 3,600 秒改成了 86,400 秒。
+            重新扫描后，记忆引用的两个文件都还在，所以它仍标着 <code>CONFIRMED</code>。
+            <code>changedAnchors</code> 里只列出了 <code>src/auth.rs</code>。打开这个文件，就能看出原来「1 小时」的说法已经过时了。
+            <a href="{{ project.trial_url[page.lang] | relative_url }}">{{ project.trial_label[page.lang] | escape }}</a>。
+        </p>
+        <p>
+            <a href="{{ snapshot }}/README.md#limitations" rel="noopener noreferrer">提交 <code>{{ project.snapshot_commit | slice: 0, 7 }}</code> 的 README</a>
+            解释了为什么有些改动会漏掉。RepoLens 需要比对保存记忆时和扫描时的文件哈希，两边缺一不可。
+            <a href="{{ snapshot }}/CHANGELOG.md" rel="noopener noreferrer">更新日志</a>把 CLI 的文件改动提示列在 <em>Unreleased</em>（未发布）下。
         </p>
 
         <h2 id="next">下一步</h2>
         <p>
-            想在熟悉的仓库里试用，可以依次运行 <code>repolens scan --root .</code> 和
+            想在熟悉的仓库里试用，可以先看<a href="{{ project.guide_url[page.lang] }}" rel="noopener noreferrer"> CLI 入门指南（英文）</a>，依次运行 <code>repolens scan --root .</code> 和
             <code>repolens init</code>，再打开 <code>.repolens/known-constraints.md</code>，
             核实一条约束草案，把它的编号从 <code>D-NNN</code> 改为 <code>C-NNN</code>，就能用这条规则检查计划。
         </p>

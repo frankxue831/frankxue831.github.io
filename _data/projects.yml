@@ -61,11 +61,12 @@
   status_label:
     en: "Public source, pre-release"
     zh: "源码公开、预发布"
-  release: "main @ 4ed7f21"
+  release: "main @ 330db82"
   release_source: public_main
+  snapshot_commit: "330db820c121ddb96185e25ff3170fe215ea3f00"
   snapshot_label:
-    en: "main @ 4ed7f21"
-    zh: "main @ 4ed7f21"
+    en: "main @ 330db82"
+    zh: "main @ 330db82"
   repo_url: "https://github.com/frankxue831/repolens-kit"
   crate_url:
   docs_url:
@@ -79,20 +80,25 @@
     en: "Scan a repository and save decisions against its files. The CLI and MCP server let an agent retrieve those notes the next time it works on the code."
     zh: "扫描仓库，把开发决策关联到具体文件。下次处理同一份代码时，Agent 可以通过 CLI 或 MCP 服务端找回这些记录。"
   limits:
-    en: "The quick start installs from the default branch. Select the cited commit to reproduce this snapshot. There is no tagged release. Rescan changed files and check recalled notes against the code."
-    zh: "入门指南默认从开发分支安装。要复现这个快照，请选用所引的提交。目前没有发布 tag。文件变动后要重新扫描，找回的记录也需要对照代码核实。"
+    en: "There is no tagged release. The quick start installs from the default branch. Use the experiment’s pinned commit to reproduce it. Rescan after edits and check the code even when a note still reads CONFIRMED."
+    zh: "目前没有发布 tag。入门指南默认从开发分支安装，复现实验时请用实验页指定的提交。改动文件后要重新扫描，即使记忆仍标着 CONFIRMED，也要对照代码核实。"
   guide_url:
-    en: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#try-it-about-5-minutes"
-    zh: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#try-it-about-5-minutes"
+    en: "https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/README.md#try-it-about-5-minutes"
+    zh: "https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/README.md#try-it-about-5-minutes"
   guide_label: {en: "Follow the CLI quick start", zh: "阅读 CLI 入门指南（英文）"}
-  trial_url: null
+  trial_url:
+    en: "/projects/repolens-rs/memory/"
+    zh: "/zh/projects/repolens-rs/memory/"
+  trial_label: {en: "Reproduce the notebook experiment", zh: "复现手记实验"}
   evidence:
-    - url: "https://github.com/frankxue831/repolens-kit/blob/4ed7f21c46c4fe13cc659294c20668c7dcc94e16/README.md#limitations"
+    - url: "https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/crates/repolens-cli/tests/memory_e2e_test.rs#L383-L455"
+      label: {en: "MCP test for an edited file and its reversal", zh: "修改并还原文件的 MCP 测试"}
+    - url: "https://github.com/frankxue831/repolens-kit/blob/330db820c121ddb96185e25ff3170fe215ea3f00/README.md#limitations"
       label: {en: "Documented limits of this snapshot", zh: "该快照的已知限制"}
   feedback:
     - url: "https://github.com/frankxue831/repolens-kit/issues"
       label: {en: "RepoLens issues", zh: "RepoLens 问题反馈"}
-  checked_on: "2026-12-08"
+  checked_on: "2026-12-13"
 
 - slug: ghrunners
   title: ghrunners

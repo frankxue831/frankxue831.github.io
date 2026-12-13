@@ -145,7 +145,7 @@ en:
     # page's <h2> headings; this label is the rail heading + nav aria-label.
     label: "On this page"
   install:
-    # Copy-to-clipboard install command on the gm-crypto-rs detail page.
+    # Shared copy controls for installation and reproduction commands.
     label: "Install"
     copy: "Copy"
     copied: "Copied"
@@ -233,6 +233,22 @@ en:
       def: "A program that stays resident in the background between jobs. ghrunners is deliberately the opposite — one-shot: it runs, acts, and exits, holding no long-lived state."
   details:
     earlier_releases: "Earlier releases (v0.6.0 – v0.13.0)"
+  memory:
+    lead: "I asked my agent to remember that tokens expire after an hour. Then I changed one line of code. What would the agent recall after a fresh scan?"
+    run: "Run the test locally"
+    legend: "Compare three scans"
+    saved: "Original"
+    edited: "Edited"
+    restored: "Restored"
+    saved_note: "The file and the note agree. The token lasts one hour."
+    edited_note: "The token now lasts 24 hours. CONFIRMED means both files still exist. The one-hour note is out of date."
+    restored_note: "Restoring the original file clears the change flag on the next scan. The note matches the code again."
+    record: "Replay of a recorded test. The browser does not run Rust."
+    copy: "Copy the reproduction commands"
+    copied: "Reproduction commands copied"
+    compare: "Read the result"
+    test: "Read the test"
+    feedback: "Report a problem"
   study:
     region_aria: "Mountain study"
     alt_day: "A mountain study in daylight, with a desk beside an arched stone window and an archive cabinet set into the right wall."
@@ -264,6 +280,7 @@ en:
       check: "Check the line →"
       original_action: "← Read original"
       source: "View test"
+      experiment: "Try it"
       return: "Back to the study"
       continue: "Move closer"
       unfold: "Open fully"
@@ -298,7 +315,7 @@ en:
     local_summary: "Private/local · no public source"
     local_note: "ghrunners is a local prototype at local tag v0.5.0. Its repository is private today, so no public source link is published."
     prerelease_summary: "Pre-release · main snapshot"
-    prerelease_note: "Public source on GitHub at main @ 4ed7f21. Listed under Unreleased in its changelog; shipped boundaries are stated below."
+    prerelease_note: "This snapshot is from the public main branch. Its changes are listed under Unreleased in the changelog."
     tag_summary: "Pre-release · tag v0.2.0"
     tag_note: "Public source on GitHub at tag v0.2.0 (tag-only pre-release). Citation checks verify declared tokens against source, not semantic correctness."
 zh:
@@ -452,6 +469,22 @@ zh:
       def: "在任务之间常驻后台的程序。ghrunners 刻意反其道而行——单次运行：跑一次、做完动作就退出，不保留长期状态。"
   details:
     earlier_releases: "更早的版本（v0.6.0 – v0.13.0）"
+  memory:
+    lead: "我让 Agent 记住，令牌在 1 小时后过期。后来我改了一行代码。重新扫描后，Agent 找回的记忆还对吗？"
+    run: "在本地运行测试"
+    legend: "对照三次扫描"
+    saved: "修改前"
+    edited: "修改后"
+    restored: "还原后"
+    saved_note: "代码和记忆一致。令牌的有效期是 1 小时。"
+    edited_note: "令牌现在有效 24 小时。CONFIRMED 只说明引用的两个文件都还在。「1 小时」这条记忆已经过时。"
+    restored_note: "把文件还原后重新扫描，改动标记消失了。记忆又和代码对得上了。"
+    record: "这里展示的是测试记录，浏览器不会运行 Rust。"
+    copy: "复制复现实验的命令"
+    copied: "已复制复现实验的命令"
+    compare: "读懂测试结果"
+    test: "查看测试源码"
+    feedback: "反馈问题"
   study:
     region_aria: "山间书房"
     alt_day: "石拱窗外是日光里的山峦，窗边放着书桌，右侧墙上嵌着一只作品柜。"
@@ -483,6 +516,7 @@ zh:
       check: "核对那一行　→"
       original_action: "←　看原文"
       source: "查看测试"
+      experiment: "复现实验"
       return: "退回书房"
       continue: "继续靠近"
       unfold: "摊平左页"
@@ -517,6 +551,6 @@ zh:
     local_summary: "私有、本地 · 无公开源码"
     local_note: "ghrunners 目前为本地原型（本地 tag v0.5.0）。仓库目前私有，不提供公开源码链接。"
     prerelease_summary: "预发布 · main 分支快照"
-    prerelease_note: "源码公开在 GitHub（main @ 4ed7f21），更新日志中仍列在 Unreleased 下；各命令的当前边界均在下文如实说明。"
+    prerelease_note: "这份快照取自公开的 main 分支。相关改动在更新日志中列于 Unreleased（未发布）下。"
     tag_summary: "预发布 · tag v0.2.0"
     tag_note: "源码公开在 GitHub，当前为 tag v0.2.0（仅 tag 预发布）。引用校验门只核对声明的源码证据，不证明讲解语义正确。"

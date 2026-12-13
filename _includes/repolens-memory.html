@@ -1,0 +1,96 @@
+{%- assign project = site.data.projects | where: "slug", "repolens-rs" | first -%}
+{%- assign copy = site.data.i18n[page.lang].install -%}
+{%- assign lab = site.data.i18n[page.lang].memory -%}
+{%- assign note = site.data.i18n[page.lang].study.note -%}
+{%- assign detail = project.detail_url -%}
+{%- if page.lang == 'zh' -%}{%- assign detail = project.zh_detail_url -%}{%- endif -%}
+{%- assign states = 'saved,edited,restored' | split: ',' -%}
+{%- assign test_name = 'edited_anchors_are_reported_per_memory_until_reverted' -%}
+{%- assign fixture_url = project.evidence.first.url | split: '#' | first | append: '#L147-L151' -%}
+
+<article class="memory wrap">
+    <div class="memory-intro">
+        <header>
+            <div class="memory-byline">
+                <a class="atelier-back" href="{{ detail | relative_url }}"><span aria-hidden="true">←</span> {{ project.title }}</a>
+                <span>{{ note.kicker }}</span>
+            </div>
+            <h1>{{ page.title | escape }}</h1>
+            <p>{{ lab.lead }}</p>
+            <a class="memory-link" href="#run">{{ lab.run }} <span aria-hidden="true">↓</span></a>
+        </header>
+
+        <fieldset class="memory-replay">
+            <legend>{{ lab.legend }}</legend>
+            <div class="memory-scans">
+                {% for state in states %}
+                <input type="radio" name="scan" id="{{ state }}"{% if state == "edited" %} checked{% endif %}>
+                <label for="{{ state }}">{{ lab[state] }}</label>
+                {% endfor %}
+                <div class="memory-output" aria-live="polite" aria-atomic="true">
+                    {% for state in states %}
+                    {% assign explanation = state | append: "_note" %}
+                    <div class="memory-result memory-result--{{ state }}">
+                        <div class="memory-file">
+                            <span>src/auth.rs</span>
+                            <code>pub fn token_ttl_secs() -&gt; u64 { <strong>{% if state == 'edited' %}86400{% else %}3600{% endif %}</strong> }</code>
+                        </div>
+                        <dl>
+                            <div><dt>groundingStatus</dt><dd>CONFIRMED</dd></div>
+                            <div><dt>changedAnchors</dt><dd><samp>{% if state == 'edited' %}["src/auth.rs"]{% else %}[]{% endif %}</samp></dd></div>
+                        </dl>
+                        <p>{{ lab[explanation] }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <p class="memory-caption">{{ lab.record }} <a href="{{ project.evidence.first.url }}">{{ lab.test }} ↗</a></p>
+        </fieldset>
+    </div>
+
+    <section class="memory-run" aria-labelledby="run">
+        <header>
+            <h2 id="run" tabindex="-1">{{ lab.run }}</h2>
+            <a class="memory-ref" href="{{ project.repo_url }}/tree/{{ project.snapshot_commit }}">{{ project.snapshot_label[page.lang] }} ↗</a>
+            {% if page.lang == 'zh' %}
+            <p>准备好 Git、Rust 1.88 或更高版本和 Cargo，在空目录运行以下命令。首次下载源码和依赖需要联网。测试会创建一个临时仓库，无需安装 RepoLens。</p>
+            {% else %}
+            <p>Start in an empty directory with Git, Rust 1.88 or later, and Cargo. The first download needs network access for source and dependencies. The test creates a temporary repository. No RepoLens installation is needed.</p>
+            {% endif %}
+        </header>
+        <div class="install memory-commands">
+            <div class="memory-command-bar">
+                <span>repolens-kit</span>
+                <button type="button" class="install__copy" data-copy-target="run-command"
+                        data-label-copy="{{ copy.copy }}" data-label-done="{{ copy.copied }}" data-label-manual="{{ copy.manual }}"
+                        data-aria-copy="{{ lab.copy }}" data-aria-done="{{ lab.copied }}" data-aria-manual="{{ copy.manual_aria }}"
+                        aria-label="{{ lab.copy }}"><span class="install__copy-text">{{ copy.copy }}</span></button>
+                <span class="install__status" role="status"></span>
+            </div>
+<pre><code id="run-command">git clone {{ project.repo_url }}.git
+cd repolens-kit
+git checkout --detach {{ project.snapshot_commit }}
+cargo test --locked -p repolens-cli --test memory_e2e_test {{ test_name }} -- --exact --nocapture</code></pre>
+        </div>
+    </section>
+
+    <section class="memory-reading" aria-labelledby="compare">
+        <h2 id="compare">{{ lab.compare }}</h2>
+        <div class="prose">
+            {% if page.lang == 'zh' %}
+            <p>先看最后一行。应有 <code>1 passed</code> 和 <code>0 failed</code>。如果显示 <code>0 passed</code>，请核对提交号和完整的测试名。</p>
+            <p>在 <code>unchanged stdio envelope</code> 和 <code>edited stdio envelope</code> 的 <code>data.results</code> 里找到内容为 <code>auth tokens expire after one hour</code> 的那条记忆。两次都显示 <code>CONFIRMED</code>，因为引用的两个文件都在。只有第二次的 <code>changedAnchors</code> 列出了 <code>src/auth.rs</code>。</p>
+            <p><a href="{{ fixture_url }}">初始的 3600 秒</a>来自测试创建的文件。终端只打印前两次的记录，文件还原后的结果由测试断言核对。缺少可比较的文件哈希时，改动列表也可能为空，所以仍要看代码才能判断记忆是否准确。</p>
+            {% else %}
+            <p>Look for <code>1 passed</code> and <code>0 failed</code> in the summary. If you see <code>0 passed</code>, check the commit and the full test name.</p>
+            <p>In the <code>unchanged stdio envelope</code> and <code>edited stdio envelope</code> lines, find the entry in <code>data.results</code> with the content <code>auth tokens expire after one hour</code>. Both scans say <code>CONFIRMED</code> because both referenced files exist. Only the second lists <code>src/auth.rs</code> in <code>changedAnchors</code>.</p>
+            <p>The test creates a file with an <a href="{{ fixture_url }}">initial lifetime of 3,600 seconds</a>. It prints only the first two records and checks the restored file with assertions. The list can also be empty when file hashes are unavailable for comparison. Read the code to judge whether the note holds.</p>
+            {% endif %}
+            <p class="memory-links">
+                <a href="{{ project.evidence.first.url }}">{{ lab.test }} ↗</a>
+                <a href="{{ project.feedback.first.url }}">{{ lab.feedback }} ↗</a>
+                <a href="{{ detail | relative_url }}#evidence">{{ site.data.i18n[page.lang].atelier.jump_evidence }} →</a>
+            </p>
+        </div>
+    </section>
+</article>
