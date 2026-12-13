@@ -53,7 +53,7 @@
       const row = byId('cite-table').querySelector(`[data-span="${first}-${last}"]`);
       const result = row.dataset.result;
       const reason = result === 'missing' ? 'absent'
-        : result === 'loose' ? (first < 56 ? 'leading' : 'trailing')
+        : result === 'loose' ? (first < 56 ? 'leading' : last === 57 ? 'partial' : 'trailing')
         : first === last ? 'single' : 'wide';
       for (const line of citation.querySelectorAll('[data-line]')) {
         const n = Number(line.dataset.line);

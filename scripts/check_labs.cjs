@@ -86,7 +86,12 @@ async function citations(page, scripts) {
       assert.equal(await page.getAttribute('#cite-verdict', 'data-result'), expected, `lines ${start}–${end}`);
       assert.equal(await page.locator('.cite-line.in-range').count(), end - start + 1);
       assert(await page.innerText('#cite-verdict strong'));
-      assert.equal(await page.locator('#cite-verdict [data-reason]:visible').count(), 1);
+      const reason = expected === 'missing' ? 'absent'
+        : expected === 'loose' ? (start < 56 ? 'leading' : end === 57 ? 'partial' : 'trailing')
+        : start === end ? 'single' : 'wide';
+      const visibleReason = page.locator('#cite-verdict [data-reason]:visible');
+      assert.equal(await visibleReason.count(), 1);
+      assert.equal(await visibleReason.getAttribute('data-reason'), reason, `lines ${start}–${end}`);
       await fits(page);
     }
   }

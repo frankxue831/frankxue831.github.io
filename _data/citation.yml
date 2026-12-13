@@ -34,7 +34,8 @@ en:
   single: "Line 56 contains both pieces of evidence. The original storyboard cites only this line."
   wide: "The 2 on line 58 also counts. The first and last lines both have a match, even though the last one describes a different limit."
   leading: "Line 55 contains neither piece of evidence. Move the first line to 56."
-  trailing: "The last line needs a match. The 2 inside 24 does not count as a whole word. Try ending at 56 or 58."
+  partial: "The last line needs a match. The 2 inside 24 does not count as a whole word. Try ending at 56 or 58."
+  trailing: "Line 59 contains neither piece of evidence. Try ending at 56 or 58."
   absent: "The name TOKENS_PER_LINE is missing. Include line 56 to capture both pieces of evidence."
 zh:
   from: 起始行
@@ -47,5 +48,6 @@ zh:
   single: "第 56 行同时包含两个词。原分镜只引用了这一行。"
   wide: "第 58 行的 2 也算命中。首尾两行各有匹配，所以校验通过，尽管最后一行说的是另一个限制。"
   leading: "第 55 行里两个词都没出现。把起始行移到第 56 行试试。"
-  trailing: "末行也要有匹配。24 里面的 2 不能算一个完整的词。试试在第 56 行或第 58 行结束。"
+  partial: "末行也要有匹配。24 里面的 2 不能算一个完整的词。试试在第 56 行或第 58 行结束。"
+  trailing: "第 59 行里两个词都没出现。试试在第 56 行或第 58 行结束。"
   absent: "这个范围里没有 TOKENS_PER_LINE。把第 56 行选进来，就能找到两个词。"
