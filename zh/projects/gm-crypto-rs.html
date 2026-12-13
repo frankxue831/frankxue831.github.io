@@ -61,6 +61,9 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
                     <span>{{ at.open_tool | escape }}</span>
                     <span aria-hidden="true">→</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ project.zh_detail_url | append: project.lab.path | append: '/' | relative_url }}">{{ project.lab[page.lang] | escape }} →</a>
+                </div>
             </div>
 
             <div class="atelier-footer">

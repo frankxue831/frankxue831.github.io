@@ -1,0 +1,51 @@
+# First citation in examples/evidence-budget.story.yaml at v0.2.0.
+# Each row records a run of python -m explainer.cli verify with only its line range changed.
+commit: "4eb6f69a38ba27af10653427515f551bcc677567"
+lines:
+  - [55, BASE_TOKENS, 5]
+  - [56, TOKENS_PER_LINE, 2]
+  - [57, MAX_TOKENS, 24]
+  - [58, MIN_TOKENS, 2]
+  - [59, MIN_PHRASE_WORDS, 4]
+ranges:
+  - [55, 55, missing]
+  - [55, 56, loose]
+  - [55, 57, loose]
+  - [55, 58, loose]
+  - [55, 59, loose]
+  - [56, 56, pass]
+  - [56, 57, loose]
+  - [56, 58, pass]
+  - [56, 59, loose]
+  - [57, 57, missing]
+  - [57, 58, missing]
+  - [57, 59, missing]
+  - [58, 58, missing]
+  - [58, 59, missing]
+  - [59, 59, missing]
+en:
+  from: First line
+  to: Last line
+  selected: Selected lines
+  result: Result
+  pass: Passed
+  loose: Failed · Loose range
+  missing: Failed · Missing evidence
+  single: "Line 56 contains both pieces of evidence. The original storyboard cites only this line."
+  wide: "The 2 on line 58 also counts. The first and last lines both have a match, even though the last one describes a different limit."
+  leading: "Line 55 contains neither piece of evidence. Move the first line to 56."
+  trailing: "The last line needs a match. The 2 inside 24 does not count as a whole word. Try ending at 56 or 58."
+  absent: "The name TOKENS_PER_LINE is missing. Include line 56 to capture both pieces of evidence."
+zh:
+  from: 起始行
+  to: 结束行
+  selected: 引用行
+  result: 校验结果
+  pass: 通过
+  loose: 未通过 · 范围过宽
+  missing: 未通过 · 缺少证据
+  single: "第 56 行同时包含两个词。原分镜只引用了这一行。"
+  wide: "第 58 行的 2 也算命中。首尾两行各有匹配，所以校验通过，尽管最后一行说的是另一个限制。"
+  leading: "第 55 行里两个词都没出现。把起始行移到第 56 行试试。"
+  trailing: "末行也要有匹配。24 里面的 2 不能算一个完整的词。试试在第 56 行或第 58 行结束。"
+  absent: "这个范围里没有 TOKENS_PER_LINE。把第 56 行选进来，就能找到两个词。"

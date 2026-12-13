@@ -42,5 +42,8 @@
     {% if page.project_slug == 'gm-crypto-rs' or page.copy_commands %}
     <script src="{{ '/assets/js/copy.js' | relative_url }}" defer></script>
     {% endif %}
+    {% if page.lab_project == 'gm-crypto-rs' or page.lab_project == 'explainer-engine' %}
+    <script src="{{ '/assets/js/labs.js' | relative_url }}" defer></script>
+    {% endif %}
 </body>
 </html>

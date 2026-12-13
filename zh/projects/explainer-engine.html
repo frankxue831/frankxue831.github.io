@@ -44,6 +44,9 @@ summary_outcome: "已有三段实际视频；引用校验不代表讲解语义�
                     <span>{{ at.watch_examples | escape }}</span>
                     <span aria-hidden="true">↓</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ explainer_project.zh_detail_url | append: explainer_project.lab.path | append: '/' | relative_url }}">{{ explainer_project.lab[page.lang] | escape }} →</a>
+                </div>
             </div>
 
             <div class="atelier-footer">

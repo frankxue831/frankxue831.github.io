@@ -47,6 +47,9 @@ summary_outcome: "类型化 findings 与受控操作，都基于同一份权威�
                     <span>{{ at.read_case_study | escape }}</span>
                     <span aria-hidden="true">↓</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ project.zh_detail_url | append: project.lab.path | append: '/' | relative_url }}">{{ project.lab[page.lang] | escape }} →</a>
+                </div>
             </div>
 
             <div class="atelier-footer">

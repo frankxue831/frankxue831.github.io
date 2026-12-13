@@ -1,0 +1,95 @@
+labels:
+  en:
+    legend: "Choose a runner snapshot"
+    case: "Case"
+    clues: "Simulated observations"
+    question: "What can you tell from this snapshot?"
+    correct: "Correct."
+    retry: "Try again."
+    note: "These examples are fictional. This page shows no live CLI output and cannot inspect or control your Mac. ghrunners is a private, local prototype."
+    evidence: "Read the case study"
+  zh:
+    legend: "选择一份 runner 快照"
+    case: "案例"
+    clues: "模拟观测记录"
+    question: "根据这份快照，能确定什么？"
+    correct: "答对了。"
+    retry: "再试一次。"
+    note: "三组线索均为虚构。页面不显示真实命令输出，也不会读取或控制你的 Mac。ghrunners 是私有、本地原型。"
+    evidence: "阅读案例说明"
+
+choices:
+  - id: stopped
+    en: "The service is loaded but stopped"
+    zh: "服务已加载，当前没在运行"
+  - id: unreadable
+    en: "This user cannot read the configuration"
+    zh: "当前用户读不到配置"
+  - id: busy
+    en: "A job is in progress"
+    zh: "有任务正在执行"
+
+cases:
+  - correct: unreadable
+    clues:
+      - source: { en: "launchd", zh: "launchd" }
+        en: "The service is running."
+        zh: "服务正在运行。"
+      - source: { en: "Processes", zh: "进程树" }
+        en: "A listener is present. No Runner.Worker is visible."
+        zh: "有监听进程，未见 Runner.Worker。"
+      - source: { en: "Configuration", zh: "配置" }
+        en: "Access to .runner was denied. The repository is shown as “REPO ?”."
+        zh: "无权读取 .runner，仓库显示为「REPO ?」。"
+    feedback:
+      stopped:
+        en: "REPO ? means the repository is unknown. Check the service state in launchd."
+        zh: "REPO ? 只说明仓库未知。再看看 launchd 里的服务状态。"
+      unreadable:
+        en: "The permission error explains the missing repository name. launchd still reports a running service."
+        zh: "权限不足，所以看不到仓库名。launchd 仍能确认服务在运行。"
+      busy:
+        en: "A listener can wait for work. Look for a worker handling a job."
+        zh: "监听进程也可能在等任务。看看有没有执行任务的 Worker。"
+  - correct: busy
+    clues:
+      - source: { en: "launchd", zh: "launchd" }
+        en: "The service is running."
+        zh: "服务正在运行。"
+      - source: { en: "Processes", zh: "进程树" }
+        en: "A Runner.Worker process is active under this runner."
+        zh: "这个 runner 下有活跃的 Runner.Worker 进程。"
+      - source: { en: "Worker log", zh: "Worker 日志" }
+        en: "The latest entry shows the current build compiling."
+        zh: "最新记录显示，这次构建正在编译。"
+    feedback:
+      stopped:
+        en: "launchd reports a running service. Check which process is active under it."
+        zh: "launchd 显示服务正在运行。再看看它下面有哪些进程。"
+      unreadable:
+        en: "There is no access error here. Compare the worker process with the latest log entry."
+        zh: "这份快照里没有权限错误。对照一下 Worker 进程和最新日志。"
+      busy:
+        en: "The active worker and the compilation log agree. Restarting now could interrupt the build."
+        zh: "活跃的 Worker 和编译日志对得上。此时重启可能中断构建。"
+  - correct: stopped
+    clues:
+      - source: { en: "launchd", zh: "launchd" }
+        en: "The service is still loaded. Its current state is stopped."
+        zh: "服务仍在加载列表中，当前状态为已停止。"
+      - source: { en: "Processes", zh: "进程树" }
+        en: "No listener or worker is visible for this runner."
+        zh: "未见这个 runner 的监听进程或 Worker。"
+      - source: { en: "Worker log", zh: "Worker 日志" }
+        en: "The last entry records a successful build yesterday."
+        zh: "最后一条记录显示，昨天的构建成功了。"
+    feedback:
+      stopped:
+        en: "launchd gives the current state. The log tells you only how yesterday’s build ended."
+        zh: "当前状态以 launchd 为准。日志只说明昨天那次构建的结果。"
+      unreadable:
+        en: "No configuration read failed in the evidence shown. Check the current service state."
+        zh: "这几条线索里没有读取配置失败的记录。看看服务现在的状态。"
+      busy:
+        en: "Yesterday’s build finished. Look for a worker running now."
+        zh: "昨天的构建已经结束了。看看现在有没有活跃的 Worker。"

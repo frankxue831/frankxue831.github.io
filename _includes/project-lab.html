@@ -1,0 +1,20 @@
+{%- assign lang = page.lang -%}
+{%- assign project = site.data.projects | where: "slug", page.lab_project | first -%}
+{%- assign detail = project.detail_url -%}
+{%- if lang == 'zh' -%}{%- assign detail = project.zh_detail_url -%}{%- endif -%}
+<article class="lab wrap">
+    <header class="lab-heading">
+        <div class="memory-byline">
+            <a class="atelier-back" href="{{ detail | relative_url }}"><span aria-hidden="true">←</span> {{ project.title }}</a>
+            <span>{{ site.data.i18n[lang].labs.heading }} / {{ project.lab.number }}</span>
+        </div>
+        <h1>{{ page.title | escape }}</h1>
+        <p>{{ page.lead | escape }}</p>
+    </header>
+    {% case page.lab_project %}
+    {% when 'gm-crypto-rs' %}{% include lab-sm3.html %}
+    {% when 'ghrunners' %}{% include lab-runner.html %}
+    {% when 'explainer-engine' %}{% include lab-citation.html %}
+    {% endcase %}
+    {% include lab-nav.html %}
+</article>

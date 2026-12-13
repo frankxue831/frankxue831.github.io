@@ -1,0 +1,67 @@
+{%- assign sm3 = site.data.sm3_flips -%}
+{%- assign chars = sm3.input | split: "" -%}
+{%- assign bytes = "01100001,01100010,01100011" | split: "," -%}
+{%- assign zh = false -%}{% if lang == 'zh' %}{% assign zh = true %}{% endif %}
+<div class="lab-grid sm3-demo" id="bit-demo" hidden>
+    <fieldset class="bit-pick">
+        <legend class="lab-kicker">{% if zh %}输入 · 选择一位{% else %}Input · Pick one bit{% endif %}</legend>
+        {% for byte in bytes %}
+        {% assign row = forloop.index0 %}
+        {% assign offset = row | times: 8 %}
+        {% assign bits = byte | split: "" %}
+        <div class="bit-row">
+            <b aria-hidden="true">{{ chars[row] }}</b>
+            {% for bit in bits %}
+            {% assign index = forloop.index0 | plus: offset %}
+            <input type="radio" name="bit" class="sr-only" id="bit-{{ index }}" value="{{ index }}"{% if index == 2 %} checked{% endif %}>
+            <label for="bit-{{ index }}">
+                <span class="sr-only">{{ chars[row] }}{% if zh %} 的第 {{ forloop.index }} 位{% else %}, bit {{ forloop.index }}{% endif %}, {{ bit }} → {{ 1 | minus: bit }}</span>
+                <span aria-hidden="true">{{ bit }}</span><span aria-hidden="true">{{ 1 | minus: bit }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <p class="flip-input"><code>abc</code> → <code id="flip-text"></code></p>
+        <p class="flip-input"><span>HEX</span> <code>61 62 63</code> → <code id="flip-hex"></code></p>
+        <p class="lab-hint">{% if zh %}试试最后一行最右边的格子。{% else %}Try the bottom-right square next.{% endif %}</p>
+    </fieldset>
+    <div class="flip-result">
+        <div class="flip-summary" role="status" aria-atomic="true">
+            <span class="lab-kicker">{% if zh %}摘要中改变的位数{% else %}Changed digest bits{% endif %}</span>
+            <span><strong id="flip-count"></strong> / 256</span>
+        </div>
+        <div id="flip-map" aria-hidden="true"></div>
+        <p class="flip-key"><span>{% if zh %}有变化{% else %}Changed{% endif %}</span><span>{% if zh %}相同{% else %}Same{% endif %}</span></p>
+        <dl class="digest-pair">
+            <dt>abc</dt><dd><code id="base-digest">{{ sm3.digest }}</code></dd>
+            <dt>{% if zh %}翻转后{% else %}Flipped{% endif %}</dt><dd><code id="flip-digest"></code></dd>
+        </dl>
+    </div>
+</div>
+<div class="lab-notes">
+    {% if zh %}
+    <h2>每一格，都是一个比特</h2>
+    <p>把 <code>abc</code> 改成 <code>Abc</code>，输入只变一位，摘要有 {{ sm3.flips[2].changed }} 位不同。从左到右、从上到下，每个实心格都标出两份摘要中值不同的一位。无法直接显示的字节用 <code>\x</code> 加十六进制数表示。</p>
+    <p>这些摘要由 <code>{{ sm3.dependency }}</code> 预先算出。浏览器只比较固定的 24 组样本。这个例子不能证明安全性，密码库也未经独立安全审计。</p>
+    {% else %}
+    <h2>One square per bit</h2>
+    <p>Changing <code>abc</code> to <code>Abc</code> flips one input bit and changes {{ sm3.flips[2].changed }} bits of the digest. Read left to right, then top to bottom. Each filled square marks a difference. Bytes outside printable ASCII appear as <code>\x</code> followed by two hex digits.</p>
+    <p><code>{{ sm3.dependency }}</code> computed these digests in advance. The browser compares 24 fixed samples. This example cannot establish security, and the library has had no independent security audit.</p>
+    {% endif %}
+    <details class="lab-fallback">
+        <summary>{% if zh %}对照全部 24 组结果{% else %}Compare all 24 results{% endif %}</summary>
+        <p>{% if zh %}原始输入{% else %}Original input{% endif %} <code>61 62 63</code> · SM3 <code>{{ sm3.digest }}</code></p>
+        <table id="flip-table">
+            <thead><tr><th>{% if zh %}翻转位{% else %}Bit{% endif %}</th><th>HEX</th><th>{% if zh %}变化位数{% else %}Changed{% endif %}</th><th>SM3</th></tr></thead>
+            <tbody>
+                {% for flip in sm3.flips %}
+                <tr><th scope="row">{{ forloop.index }}</th><td>{{ flip.hex }}</td><td>{{ flip.changed }}</td><td>{{ flip.digest }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
+    <p class="lab-links">
+        <a href="{{ project.guide_url[lang] | relative_url }}">{{ project.guide_label[lang] }} →</a>
+        <a href="{{ project.trial_url[lang] }}">{{ project.trial_label[lang] }} ↗</a>
+    </p>
+</div>

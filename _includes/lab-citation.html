@@ -1,0 +1,81 @@
+{% assign sample = site.data.citation %}
+{% assign words = sample[lang] %}
+{% assign source = project.repo_url | append: '/blob/' | append: sample.commit %}
+<div class="lab-grid citation-demo" id="citation-demo">
+    <div>
+        <p class="lab-kicker">explainer/plan/evidence.py · {{ project.release }}</p>
+        <div class="cite-code">
+            {% for line in sample.lines %}
+            <div class="cite-line" data-line="{{ line[0] }}">
+                <span>{{ line[0] }}</span>
+                <code>{% if line[1] == 'TOKENS_PER_LINE' %}<mark>{{ line[1] }}</mark>{% else %}{{ line[1] }}{% endif %} = {% if line[2] == 2 %}<mark>2</mark>{% else %}{{ line[2] }}{% endif %}</code>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="lab-hint">
+            {% if lang == 'zh' %}找出完整的 <code>TOKENS_PER_LINE</code> 和 <code>2</code>。首行与末行都要至少命中一个词。{% else %}Find both <code>TOKENS_PER_LINE</code> and <code>2</code> as whole words. The first and last lines must each contain a match.{% endif %}
+        </p>
+    </div>
+    <div class="cite-picker" hidden>
+        <div class="cite-range">
+            {% for bound in (0..1) %}
+            {% if bound == 0 %}{% assign id = "cite-start" %}{% else %}{% assign id = "cite-end" %}{% endif %}
+            <label for="{{ id }}">{% if bound == 0 %}{{ words.from }}{% else %}{{ words.to }}{% endif %}
+                <select id="{{ id }}">
+                    {% for line in sample.lines %}<option{% if line[0] == 56 %} selected{% endif %}>{{ line[0] }}</option>{% endfor %}
+                </select>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="cite-presets">
+            {% for span in sample.ranges %}
+            {% if span[0] == 56 and span[1] <= 58 %}
+            <button type="button" data-end="{{ span[1] }}">56{% if span[1] != 56 %}–{{ span[1] }}{% endif %}</button>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <div id="cite-verdict" role="status" aria-atomic="true">
+            <strong></strong>
+            {% assign reasons = 'single,wide,leading,trailing,absent' | split: ',' %}
+            {% for key in reasons %}
+            <p data-reason="{{ key }}" hidden>{{ words[key] }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<div class="lab-notes">
+    {% if lang == 'zh' %}
+    <h2>再听听这句旁白</h2>
+    <blockquote>“一行引用只能放 2 个证据词。”</blockquote>
+    <details class="cite-twist">
+        <summary>只改这句旁白，原引用还能通过吗？</summary>
+        <p>能。我们换上这句旁白，保留原分镜第 56 行的引用，校验仍然通过。但旁白说错了。<a href="{{ source }}/explainer/plan/evidence.py#L205-L211">计算规则</a>把下限设为 5，所以一行引用实际有 5 个词的预算。引用校验没有判断讲解的含义。</p>
+    </details>
+    <p>页面展示 <code>{{ project.release }}</code> 公开分镜中第一处引用的实测结果。只改起止行，五行源码一共能选出 15 个范围。浏览器不运行 Python，也不渲染视频。</p>
+    {% else %}
+    <h2>Now consider the narration</h2>
+    <blockquote>“A one-line citation can have only two evidence tokens.”</blockquote>
+    <details class="cite-twist">
+        <summary>Would the original citation pass with this narration?</summary>
+        <p>Yes. We replaced the narration and kept the original citation to line 56. The check passed. The claim is wrong, though. The <a href="{{ source }}/explainer/plan/evidence.py#L205-L211">budget calculation</a> sets a floor of five tokens, so one line gets five. The citation check leaves the meaning of the narration to the reader.</p>
+    </details>
+    <p>These are recorded results for the first citation in the public <code>{{ project.release }}</code> storyboard. Varying just its boundaries gives 15 ranges across five lines. The browser runs no Python and renders no video.</p>
+    {% endif %}
+    <details class="lab-fallback">
+        <summary>{% if lang == 'zh' %}查看 15 个范围的校验结果{% else %}See all 15 verified ranges{% endif %}</summary>
+        <table id="cite-table">
+            <thead><tr><th>{{ words.selected }}</th><th>{{ words.result }}</th></tr></thead>
+            <tbody>
+                {% for span in sample.ranges %}
+                {% assign result = span[2] %}
+                <tr data-span="{{ span[0] }}-{{ span[1] }}" data-result="{{ result }}"><th scope="row">{{ span[0] }}–{{ span[1] }}</th><td>{{ words[result] }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
+    <p class="lab-links">
+        <a href="{{ source }}/examples/evidence-budget.story.yaml#L38-L42">{% if lang == 'zh' %}原分镜{% else %}Storyboard{% endif %} ↗</a>
+        <a href="{{ source }}/explainer/plan/evidence.py#L55-L59">{% if lang == 'zh' %}对照源码{% else %}Source lines{% endif %} ↗</a>
+        <a href="{{ project.trial_url[lang] | relative_url }}">{{ project.trial_label[lang] }} →</a>
+    </p>
+</div>

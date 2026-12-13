@@ -44,6 +44,9 @@ summary_outcome: "Three actual videos; citation checks do not establish semantic
                     <span>{{ at.watch_examples | escape }}</span>
                     <span aria-hidden="true">↓</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ explainer_project.detail_url | append: explainer_project.lab.path | append: '/' | relative_url }}">{{ explainer_project.lab[page.lang] | escape }} →</a>
+                </div>
             </div>
 
             <div class="atelier-footer">
