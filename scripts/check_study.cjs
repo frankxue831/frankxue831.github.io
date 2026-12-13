@@ -203,6 +203,17 @@ async function main() {
       await page.waitForURL('**/projects/repolens-rs/');
     }, { hasTouch: true });
 
+    await test('blur during an unheld Back exit finishes closing without reclaiming the note', async page => {
+      await enter(page);
+      await page.goBack();
+      await atProgress(page, .55, -1);
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await closed(page);
+      assert(await page.evaluate(() => !location.hash && !history.state?.notebook));
+      await page.goForward();
+      await read(page);
+    });
+
     await test('restoring the original during Back keeps the changed page still', async page => {
       await enter(page);
       await page.click('#check');

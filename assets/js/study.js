@@ -562,9 +562,8 @@
   window.addEventListener('popstate', e => {
     const action = traversal;
     traversal = null;
-    if (action === 'reclaim') {
+    if (action === 'reclaim' && e.state?.notebook) {
       // Reconcile the entry without restarting the camera or the drag.
-      if (!e.state?.notebook) return;
       if (!session) return leaveNote();
       ownEntry();
       if (e.state.revised !== byId('before').hidden || e.state.notebook !== session.origin.id) remember();
@@ -659,7 +658,7 @@
 
   function interrupt() {
     if (!session || session.direct || reduced.matches) return;
-    if (!session.ready) return finish();
+    if (!session.ready || (!drag && automatic && target === 0)) return finish();
     release();
     pause();
     if (!progress) finish();
@@ -695,7 +694,8 @@
   });
   notes?.classList.add('has-notebook-summary');
   notes?.setAttribute('aria-haspopup', 'dialog');
-  byId('fromCabinet').hidden = false;
+  const cabinetNote = byId('fromCabinet');
+  if (cabinetNote) cabinetNote.hidden = false;
   stage.classList.add('has-notebook');
   measure();
 })();

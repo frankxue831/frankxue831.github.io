@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Codex, Claude Code, Devin, Curs
 
 ## Repository
 
-Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is eight focused vanilla JavaScript files in `assets/js/` (approximately 1250 lines total: contents rail + glossary scroll-dismiss, install copy, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
+Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is eight focused vanilla JavaScript files in `assets/js/` (approximately 1310 lines total: contents rail + glossary scroll-dismiss, install copy, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
 
 ## Commands
 

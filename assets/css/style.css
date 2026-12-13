@@ -4243,13 +4243,9 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 :where(#closeup) #cover::before, :where(#closeup) #cover::after {
     position: absolute;
     content: "";
-    inset: 39px 37px 42px 75px;
-    border: 2px solid #d4aa6394;
-    border-radius: 12px;
 }
 :where(#closeup) #cover::before {
     inset: 0;
-    border: 0;
     border-radius: inherit;
     background: linear-gradient(145deg, #879cdb, #43537b 66%, #2c365e);
     opacity: calc(.71 * var(--sky));
@@ -4258,7 +4254,14 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     background: linear-gradient(145deg, #ecd6c7, #885f4b 75%);
     opacity: calc(.39 * var(--sky));
 }
-:where(#closeup) #cover::after { background: var(--study-grain); opacity: .55; mix-blend-mode: overlay; }
+:where(#closeup) #cover::after {
+    inset: 39px 37px 42px 75px;
+    border: 2px solid #d4aa6394;
+    border-radius: 12px;
+    background: var(--study-grain);
+    opacity: .55;
+    mix-blend-mode: overlay;
+}
 :where(#closeup) #cover i { font: italic 173px/.9 var(--serif); margin-bottom: 56px; }
 :where(#closeup) #cover span { position: absolute; bottom: 88px; font-size: 34px; }
 
