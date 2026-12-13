@@ -1,0 +1,51 @@
+{%- assign runner = site.data.runner_cases -%}
+{%- assign runner_text = runner.labels[page.lang] -%}
+<fieldset class="runner-cases">
+    <legend class="sr-only">{{ runner_text.legend }}</legend>
+    <div class="lab-switch">
+        {% for sample in runner.cases %}
+        <input type="radio" name="case" id="case-{{ forloop.index }}" value="{{ forloop.index }}"
+               aria-controls="case-panel-{{ forloop.index }}"{% if forloop.first %} checked{% endif %}>
+        <label for="case-{{ forloop.index }}">{{ runner_text.case }} {{ forloop.index | prepend: '0' }}</label>
+        {% endfor %}
+
+        {% for sample in runner.cases %}
+        {% assign case_number = forloop.index %}
+        <div class="runner-case" id="case-panel-{{ case_number }}">
+            <div class="lab-grid">
+                <div>
+                    <p class="lab-kicker">{{ runner_text.clues }}</p>
+                    <dl class="runner-clues">
+                        {% for clue in sample.clues %}
+                        <div>
+                            <dt>{{ clue.source[page.lang] }}</dt>
+                            <dd>{{ clue[page.lang] }}</dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+                <fieldset class="runner-answers">
+                    <legend>{{ runner_text.question }}</legend>
+                    <div class="runner-options">
+                        {% for choice in runner.choices %}
+                        <input type="radio" id="answer-{{ case_number }}-{{ choice.id }}"
+                               name="answer-{{ case_number }}" value="{{ choice.id }}">
+                        <label for="answer-{{ case_number }}-{{ choice.id }}">{{ choice[page.lang] }}</label>
+                        {% endfor %}
+                        <div class="runner-feedback" role="status" aria-atomic="true">
+                            {% for choice in runner.choices %}
+                            {% assign reply = sample.feedback[choice.id] %}
+                            <p data-choice="{{ choice.id }}" class="{% if sample.correct == choice.id %}runner-correct{% else %}runner-retry{% endif %}">
+                                <strong>{% if sample.correct == choice.id %}{{ runner_text.correct }}{% else %}{{ runner_text.retry }}{% endif %}</strong>
+                                {{ reply[page.lang] }}
+                            </p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</fieldset>
+<p class="runner-note">{{ runner_text.note }} <a href="{{ detail | relative_url }}#evidence">{{ runner_text.evidence }} <span aria-hidden="true">→</span></a></p>

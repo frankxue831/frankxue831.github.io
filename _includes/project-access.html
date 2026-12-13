@@ -33,6 +33,10 @@
             <h2 id="{{ project.slug }}-task">{{ project.intent[lang] | escape }}</h2>
             <p class="access-project__purpose">{{ project.purpose[lang] | escape }}</p>
             <ul class="access-links access-links--actions">
+                {% assign lab_path = detail | append: project.lab.path | append: '/' %}
+                {% if project.lab and lab_path != project.trial_url[lang] %}
+                <li><a href="{{ lab_path | relative_url }}">{{ project.lab[lang] | escape }}</a></li>
+                {% endif %}
                 {% if project.guide_url %}
                 <li><a href="{{ project.guide_url[lang] | relative_url | escape }}">{{ project.guide_label[lang] | escape }}</a></li>
                 {% endif %}

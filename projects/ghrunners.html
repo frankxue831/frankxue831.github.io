@@ -47,6 +47,9 @@ summary_outcome: "Typed findings and guarded control act on the same authoritati
                     <span>{{ at.read_case_study | escape }}</span>
                     <span aria-hidden="true">↓</span>
                 </a>
+                <div class="atelier-links">
+                    <a href="{{ project.detail_url | append: project.lab.path | append: '/' | relative_url }}">{{ project.lab[page.lang] | escape }} →</a>
+                </div>
             </div>
 
             <div class="atelier-footer">

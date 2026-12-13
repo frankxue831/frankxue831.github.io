@@ -59,8 +59,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/study" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.0
           "$RUNNER_TEMP/study/node_modules/.bin/playwright" install --with-deps --only-shell chromium
 
-      - name: Check notebook interactions
-        timeout-minutes: 4
+      - name: Check notebook and project experiments
+        timeout-minutes: 6
         env:
           PLAYWRIGHT: ${{ runner.temp }}/study/node_modules/playwright
           BASE_URL: http://127.0.0.1:4000/
@@ -71,3 +71,4 @@ jobs:
           curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 "${BASE_URL}zh/" --output /dev/null
           kill -0 "$server"
           node scripts/check_study.cjs
+          node scripts/check_labs.cjs

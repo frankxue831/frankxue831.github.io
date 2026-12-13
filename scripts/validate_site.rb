@@ -221,7 +221,10 @@ core_pages = {
 }
 
 sitemap = read_file(SITE.join("sitemap.xml"), failures)
-%w[agents projects/gm-crypto-rs/sm3].each do |route|
+lab_routes = PROJECTS.select { |item| item["lab"] }.map do |item|
+  "projects/#{item.fetch('slug')}/#{item.fetch('lab').fetch('path')}"
+end
+(%w[agents projects/gm-crypto-rs/sm3] + lab_routes).each do |route|
   en_url = "#{BASE_URL}/#{route}/"
   zh_url = "#{BASE_URL}/zh/#{route}/"
   alternates = [{ hreflang: "en", href: en_url }, { hreflang: "zh-CN", href: zh_url },
@@ -474,6 +477,21 @@ PROJECTS.select { |project| project["status"] == "private-local" }.each do |proj
 end
 
 sm3_demo = YAML.load_file(ROOT.join("_data/sm3_demo.yml"))
+flips = YAML.load_file(ROOT.join("_data/sm3_flips.yml"))
+base = flips.fetch("digest")
+unless flips.fetch("dependency") == sm3_demo.fetch("dependency_tree") &&
+       flips.fetch("input") == "abc" && sm3_demo.fetch("stdout").include?(%(sm3("abc") = #{base})) &&
+       flips.fetch("flips").size == 24
+  record(failures, "SM3 experiment: check the pinned dependency, test vector and sample count")
+end
+flips.fetch("flips").each_with_index do |row, bit|
+  digest = row.fetch("digest")
+  delta = (Integer(base, 16) ^ Integer(digest, 16)).to_s(2).count("1")
+  unless row.fetch("hex") == ("%06x" % (0x616263 ^ (1 << (23 - bit)))) &&
+         digest.match?(/\A[0-9a-f]{64}\z/) && row.fetch("changed") == delta
+    record(failures, "SM3 experiment: inconsistent input or digest difference for bit #{bit}")
+  end
+end
 repolens = PROJECTS.find { |item| item["slug"] == "repolens-rs" }
 commit = repolens.fetch("snapshot_commit")
 source_url = repolens.fetch("evidence").first.fetch("url")
@@ -510,6 +528,7 @@ end
     record(failures, "#{prefix}index.html: missing ordinary link to /#{prefix}agents/")
   end
   index_links = anchor_urls(index)
+  work_links = anchor_urls(read_file(SITE.join("#{prefix}projects/index.html"), failures))
   record(failures, "#{index_path}: missing catalog link") unless index_links.include?("/projects.json")
   index_links.each do |href|
     path, fragment = href.split("#", 2)
@@ -535,6 +554,14 @@ end
     record(failures, "#{index_path}##{slug}: missing version or snapshot #{version}") unless contents.include?(version.to_s)
     detail = project.fetch(lang == "zh" ? "zh_detail_url" : "detail_url")
     links = [detail, project.dig("guide_url", lang), project.dig("trial_url", lang)]
+    if project["lab"]
+      lab_url = "#{detail}#{project.dig('lab', 'path')}/"
+      links << lab_url
+      detail_links = anchor_urls(read_file(SITE.join(detail.delete_prefix("/"), "index.html"), failures))
+      unless work_links.include?(lab_url) && detail_links.include?(lab_url)
+        record(failures, "#{lab_url}: missing link from the project list or case study")
+      end
+    end
     links << project["repo_url"] if project["public_source"]
     links << "/#{prefix}projects/gm-crypto-rs/sm3/" if slug == "gm-crypto-rs"
     %w[evidence feedback].each do |field|
@@ -634,7 +661,8 @@ home_only_scripts = %w[study.js].freeze
 case_study_scripts = %w[contents.js].freeze
 command_scripts = %w[copy.js].freeze
 explainer_only_scripts = %w[video-captions.js].freeze
-known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts
+lab_scripts = %w[labs.js].freeze
+known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts + lab_scripts
 
 known_scripts.each do |script|
   record(failures, "Missing script asset: assets/js/#{script}") unless SITE.join("assets/js", script).exist?
@@ -648,6 +676,7 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   expected.concat(home_only_scripts) if home_pages.include?(source)
   expected.concat(case_study_scripts) if project_pages.include?(source)
   expected.concat(command_scripts) if %w[projects/gm-crypto-rs/index.html projects/repolens-rs/memory/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(lab_scripts) if %w[projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html].include?(source.delete_prefix("zh/"))
 
   expected.concat(explainer_only_scripts) if %w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].include?(source)
 

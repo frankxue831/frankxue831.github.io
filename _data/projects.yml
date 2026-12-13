@@ -1,4 +1,5 @@
 - slug: gm-crypto-rs
+  lab: {number: "02", path: bit-flip, en: "Flip one bit", zh: "翻转一个比特"}
   title: gm-crypto-rs
   years:
     en: "2026 — now"
@@ -50,6 +51,7 @@
   checked_on: "2026-12-08"
 
 - slug: repolens-rs
+  lab: {number: "01", path: memory, en: "Check a memory", zh: "核对一条记忆"}
   title: RepoLens
   years:
     en: "2025 — now"
@@ -101,6 +103,7 @@
   checked_on: "2026-12-13"
 
 - slug: ghrunners
+  lab: {number: "03", path: diagnosis, en: "Diagnose a runner", zh: "判断 runner 状态"}
   title: ghrunners
   years:
     en: "2026"
@@ -130,8 +133,8 @@
     en: "The case study shows how a local tool compares launchd state, processes and worker logs to explain why a GitHub Actions runner appears offline."
     zh: "这篇案例介绍一个本地工具如何对照 launchd 状态、运行进程和工作日志，排查 GitHub Actions runner 显示离线的原因。"
   limits:
-    en: "Only the case study is public. The source and installation instructions are private."
-    zh: "目前仅公开案例说明，源码和安装说明均未公开。"
+    en: "The exercise uses fictional snapshots. The CLI, source and installation instructions are private."
+    zh: "练习使用虚构的状态快照。命令行工具、源码和安装说明均未公开。"
   guide_url:
     en: "/projects/ghrunners/#evidence"
     zh: "/zh/projects/ghrunners/#evidence"
@@ -142,6 +145,7 @@
   checked_on: "2026-12-08"
 
 - slug: explainer-engine
+  lab: {number: "04", path: citations, en: "Check a citation", zh: "核对一处引用"}
   title: "Explainer Engine"
   years:
     en: "2026 — now"

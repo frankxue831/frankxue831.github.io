@@ -80,6 +80,9 @@ en:
   # rows keep their own, shorter `notes.read_more` in English.
   list:
     read_more: "Read more →"
+  labs:
+    heading: "Lab notebook"
+    directory: "Hands-on experiments"
   nav:
     home: "Home"
     about: "About"
@@ -328,6 +331,9 @@ zh:
   # rows alike (`notes.read_more` below carries the same string).
   list:
     read_more: "继续读 →"
+  labs:
+    heading: "实验手记"
+    directory: "动手实验"
   nav:
     home: "首页"
     about: "关于"

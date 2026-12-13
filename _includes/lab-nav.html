@@ -1,0 +1,18 @@
+{%- assign notebook = site.data.i18n[page.lang].labs -%}
+{%- assign experiments = site.data.projects | where_exp: "item", "item.lab" | sort: "lab.number" -%}
+<nav class="lab-nav" aria-label="{{ notebook.directory | escape }}">
+    <p class="lab-kicker">{{ notebook.directory | escape }}</p>
+    <ol>
+        {% for entry in experiments %}
+        {%- assign lab_base = entry.detail_url -%}
+        {%- if page.lang == 'zh' -%}{%- assign lab_base = entry.zh_detail_url -%}{%- endif -%}
+        {%- assign url = lab_base | append: entry.lab.path | append: '/' -%}
+        <li>
+            <a href="{{ url | relative_url }}"{% if page.url == url %} aria-current="page"{% endif %}>
+                <span>{{ entry.lab.number }} · {{ entry.title | escape }}</span>
+                {{ entry.lab[page.lang] | escape }}{% unless page.url == url %} <i aria-hidden="true">→</i>{% endunless %}
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+</nav>

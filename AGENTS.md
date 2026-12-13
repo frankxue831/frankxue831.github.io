@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Codex, Claude Code, Devin, Curs
 
 ## Repository
 
-Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is eight focused vanilla JavaScript files in `assets/js/` (approximately 1310 lines total: contents rail + glossary scroll-dismiss, install copy, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
+Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is nine focused vanilla JavaScript files in `assets/js/` (approximately 1390 lines total: contents rail + glossary scroll-dismiss, command copy, project experiments, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
 
 ## Commands
 
@@ -19,7 +19,7 @@ LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 ruby scripts/validate_site.rb
 ruby scripts/check_images.rb  # image budget check (also run by CI)
 ```
 
-For a local notebook and RepoLens interaction check, run `node scripts/check_study.cjs` with the preview running and Playwright Chromium available. Set `BASE_URL` for a different preview port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. The Site workflow also runs this check against the generated `_site/` after validation, keeping browser test dependencies outside the published site.
+For a local notebook and RepoLens interaction check, run `node scripts/check_study.cjs` and `node scripts/check_labs.cjs` with the preview running and Playwright Chromium available. Set `BASE_URL` for a different preview port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. The Site workflow also runs both checks against the generated `_site/` after validation, keeping browser test dependencies outside the published site.
 
 No JS build and no unit-test or linter suite. The test harness is `scripts/validate_site.rb` — a post-build validator (metadata, hreflang/i18n parity, security headers, asset integrity) that CI runs after `jekyll doctor` and `jekyll build` on every push and PR (`.github/workflows/site.yml`), alongside `scripts/check_images.rb`. Deployment is automatic on push to `main`.
 
@@ -72,7 +72,7 @@ When adding interactivity, reach for the lightest tool that fits, in this order:
 
 1. **CSS only** — hover/affordance states, transitions, reveals (all gated by `prefers-reduced-motion`).
 2. **Native HTML** — `<details>` (audit drawer and `.atelier-note` project disclosures), the Popover API (glossary, with scroll auto-dismiss progressively enhanced in `contents.js`), `@view-transition` (cross-document fade). Declarative, works with zero JS, no new CSP hash.
-3. **A small vanilla-JS IIFE** in `assets/js/` — only when 1–2 can't do it. The eight files are `contents.js` (contents rail + glossary scroll-dismiss), `copy.js` (install copy), `locale-404.js` (shared-404 locale handling), `main.js` (mobile nav), `reveal.js` (scroll reveal + instant hash/above-fold reveal), `study.js` (home Mountain Study stage: cabinet, day/night crossfade, header overlay, reversible notebook transition), `theme.js` (theme toggle), and `video-captions.js` (Explainer captions below the video). External `.js` is governed by `script-src 'self'` and needs no hash.
+3. **A small vanilla-JS IIFE** in `assets/js/` — only when 1–2 can't do it. The nine files are `contents.js` (contents rail + glossary scroll-dismiss), `copy.js` (command copy), `labs.js` (SM3 and citation experiments), `locale-404.js` (shared-404 locale handling), `main.js` (mobile nav), `reveal.js` (scroll reveal + instant hash/above-fold reveal), `study.js` (home Mountain Study stage: cabinet, day/night crossfade, header overlay, reversible notebook transition), `theme.js` (theme toggle), and `video-captions.js` (Explainer captions below the video). External `.js` is governed by `script-src 'self'` and needs no hash.
 4. **A new inline script** — last resort; add its sha256 to the CSP in `head.html` (the validator pins it).
 
 External CDNs, web fonts, and analytics are out — fonts are self-hosted and `connect-src` is `'self'`.
