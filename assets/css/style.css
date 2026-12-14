@@ -4573,6 +4573,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
         animation: turn-paper .48s cubic-bezier(.42,.04,.28,1) both;
         pointer-events: none;
     }
+    /* A second tap must not reach an answer or link under the moving page. */
+    .desk-ink .lifting ~ [data-leaf] { pointer-events: none; }
     .desk-ink .lifting.returning { animation-direction: reverse; }
     .lifting::before, .lifting::after {
         content: "";

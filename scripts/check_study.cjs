@@ -188,6 +188,24 @@ async function main() {
       assert(await check.isHidden() && await link.isHidden() && await page.isHidden('#test'));
     });
 
+    await test('the turning sheet shields controls underneath from a second click', async page => {
+      await enter(page);
+      await atProgress(page, 1);
+      for (const [number, selector] of [[3, '[data-case="unreadable"]'], [4, '[data-leaf="4"] .full-lab']]) {
+        // Hit-test during the first frame so this also works on a slow runner.
+        const covered = await page.locator(`.folio-row[data-go="${number}"]`).evaluate((row, target) => {
+          row.click();
+          const rect = document.querySelector(target).getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return !hit.closest('button, a');
+        }, selector);
+        assert(covered, 'can click through the sheet to ' + selector);
+        await page.locator(selector).click({ trial: true });
+        await page.click(`[data-leaf="${number}"] [data-go="0"]`);
+        await page.locator('.lifting').waitFor({ state: 'detached' });
+      }
+    });
+
     await test('cancel during Back keeps the note and its forward project entry', async page => {
       const cdp = await page.context().newCDPSession(page);
       await enter(page);
@@ -291,11 +309,21 @@ async function main() {
       assert(await page.isVisible('#before'));
     });
 
-    await test('failed images leave fallback scrolling native', async page => {
+    await test('failed images leave native scrolling and a visible keyboard target on each page', async page => {
       await enter(page, '#fromNotes');
+      const checkFocus = async number => {
+        const box = await page.locator(`[data-leaf="${number}"] button:focus`).boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, JSON.stringify(box));
+      };
+      await checkFocus(1);
       const down = await wheel(page, 180);
       const up = await wheel(page, -1);
       assert(down.scroll > 0 && up.open && up.scroll < down.scroll, JSON.stringify({ down, up }));
+      await page.setViewportSize({ width: 320, height: 568 });
+      for (const number of [2, 3, 4]) {
+        await page.keyboard.press('ArrowRight');
+        await checkFocus(number);
+      }
     }, { failImages: true, viewport: { width: 1280, height: 350 } });
 
     for (const trigger of ['#journal', '#fromNotes']) {
@@ -420,6 +448,13 @@ async function main() {
       assert(['studyShutter', 'studyPlaque', 'fromCabinet', 'journal'].includes(focus), 'unusable focus: ' + focus);
     }, reduced);
 
+    await test('a saved entry from the original notebook restores the RepoLens page', async page => {
+      await page.evaluate(() => history.pushState({ notebook: 'journal', y: 0, revised: true }, '', '#handnote'));
+      await page.reload();
+      await read(page);
+      assert(await page.isVisible('#after') && await page.isVisible('[data-plate="1"].checked'));
+    }, reduced);
+
     await test('Back from project without BFCache restores the checked note once', async page => {
       await enter(page, '#fromNotes');
       await page.click('#check');
@@ -459,6 +494,9 @@ async function main() {
         await chapter(page);
         await page.click('#check');
         assert(await page.isVisible('[data-plate="1"] [data-legend="checked"]'));
+        // WebKit returns focus to the dialog after a pointer click on a button.
+        await page.focus('#closeup');
+        assert(await page.isVisible('#closeup:focus'));
         await page.keyboard.press('ArrowRight');
         assert(await page.isVisible('#flipBit:focus'));
         await page.keyboard.press('Enter');

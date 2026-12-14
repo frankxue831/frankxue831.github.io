@@ -346,8 +346,9 @@
       desk.dataset.step = step;
       ink.inert = !reading;
       further.textContent = reading ? further.dataset.unfold : approachLabel;
-      (reading ? readingFocus() : back).focus({ preventScroll: true });
-    } else if (moveFocus) readingFocus().focus({ preventScroll: true });
+      if (reading) focusPage();
+      else back.focus({ preventScroll: true });
+    } else if (moveFocus) focusPage();
   }
 
   function schedule() {
@@ -536,7 +537,15 @@
   }
   further.addEventListener('click', () => play(1));
   back.addEventListener('click', () => play(0));
-  desk.addEventListener('keydown', () => desk.classList.remove('by-pointer'));
+  desk.addEventListener('keydown', event => {
+    desk.classList.remove('by-pointer');
+    // In WebKit a pointer click on a button can return focus to the dialog.
+    if (desk.dataset.step !== 'read' || event.defaultPrevented) return;
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turnTo(leaf + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
   desk.addEventListener('cancel', e => {
     e.preventDefault();
     play(0);
@@ -702,7 +711,7 @@
     revealPlate(false);
     desk.classList.toggle('single-page', !spread.matches);
     (spread.matches ? byId('turn') : ink).append(gallery);
-    if (returnFocus && session) readingFocus().focus({ preventScroll: true });
+    if (returnFocus && session) focusPage();
   }
 
   function legend(index, active) {
@@ -806,8 +815,13 @@
     reply.textContent = copy;
   }
 
-  function readingFocus() {
-    return pages[leaf].querySelector('.folio-row, #check, #flipBit, [data-case], [data-end]');
+  function focusPage() {
+    // The text fallback scrolls. Start it at the first control so the question
+    // stays in view even when its answer buttons are below the fold.
+    const plain = desk.classList.contains('plain');
+    if (plain) desk.scrollTop = 0;
+    const selector = plain ? 'button' : '.folio-row, #check, #flipBit, [data-case], [data-end]';
+    pages[leaf].querySelector(selector).focus({ preventScroll: !plain });
   }
 
   function selectLeaf(next, animate) {
@@ -841,7 +855,15 @@
     }
     const last = backwards || !left ? over : left;
     finishFold = event => {
+      // The right page becomes clickable as soon as its cover lifts away,
+      // even while the illustration is still landing on the opposite page.
+      if (event?.target === over && last !== over) {
+        over.hidden = true;
+        over.classList.remove('lifting');
+        return;
+      }
       if (event && event.target !== last) return;
+      over.removeEventListener('animationend', finishFold);
       last.removeEventListener('animationend', finishFold);
       left?.classList.remove('laying', 'returning');
       if (previous) plates[previous].hidden = true;
@@ -849,11 +871,13 @@
       old.hidden = true;
       finishFold = null;
     };
+    if (last !== over) over.addEventListener('animationend', finishFold);
     last.addEventListener('animationend', finishFold);
   }
 
   function openBook(origin, restore) {
-    const start = origin === journal || origin === phone ? 0 : 1;
+    // History entries from the original single-page notebook all mean RepoLens.
+    const start = !restore && (origin === journal || origin === phone) ? 0 : 1;
     const savedLeaf = restore?.leaf;
     selectLeaf(Number.isInteger(savedLeaf) && pages[savedLeaf] ? savedLeaf : start, false);
     const saved = restore?.answers || {};
@@ -867,7 +891,7 @@
     if (!pages[next] || next === leaf) return;
     if (target < progress) pause();
     selectLeaf(next, true);
-    readingFocus().focus({ preventScroll: true });
+    focusPage();
     remember();
   }
   ink.addEventListener('click', event => {
@@ -884,12 +908,6 @@
     if (button.dataset.case) answer('case', button.dataset.case);
     if (button.dataset.end) answer('end', button.dataset.end);
     remember();
-  });
-  ink.addEventListener('keydown', event => {
-    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    turnTo(leaf + (event.key === 'ArrowLeft' ? -1 : 1));
   });
 
   function setRevised(revised) {
