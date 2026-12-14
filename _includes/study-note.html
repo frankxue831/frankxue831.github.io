@@ -13,8 +13,10 @@
     <a href="{{ repo.trial_url[page.lang] | relative_url }}">{{ repo.trial_label[page.lang] | escape }}</a> ·
     <a href="{{ test_source }}" rel="noopener noreferrer">{{ note.source }} ↗</a>
 </details>
+<noscript>{% include lab-nav.html %}</noscript>
 {% else %}
-<dialog id="closeup" aria-labelledby="noteTitle" hidden>
+{%- assign chapters = site.data.projects | where_exp: "item", "item.lab" | sort: "lab.number" -%}
+<dialog id="closeup" aria-label="{{ book.title | escape }}" hidden>
     <div class="desk-layer" id="wood"><img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/wood.webp' | relative_url }}"></div>
     <div class="desk-layer" id="books"></div>
     <div class="desk-layer" id="mug"></div>
@@ -24,21 +26,7 @@
     <div class="desk-layer" id="folio">
         <img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/folio.webp' | relative_url }}">
         <article class="desk-ink">
-            <div class="desk-line"><a href="{{ destination | relative_url }}">{{ repo.title }} ↗</a><span>{{ note.kicker }}</span></div>
-            <h2 id="noteTitle">{{ note.line1 | escape }}<br>{{ note.line2 | escape }}</h2>
-            <p class="desk-quote">{{ note.prefix }}<span>{{ note.old }}</span><del hidden>{{ note.old }}</del><ins hidden>{{ note.new }}</ins>{{ note.suffix }}</p>
-            <div aria-live="polite">
-                <div id="before"><p>{{ note.before | escape }}</p><p>{{ note.changed | escape }}</p></div>
-                <div id="after" hidden>
-                    <div class="desk-diff"><span>src/auth.rs</span><code><del>3600</del> → <strong>86400</strong> {{ note.seconds }}</code></div>
-                    <p>{{ note.after | escape }}</p>
-                </div>
-            </div>
-            <div class="desk-actions">
-                <button type="button" id="check" data-original="{{ note.original_action }}" data-check="{{ note.check }}">{{ note.check }}</button>
-                <a id="test" href="{{ test_source }}" rel="noopener noreferrer" hidden>{{ note.source }} ↗</a>
-                <a id="experiment" href="{{ repo.trial_url[page.lang] | relative_url }}" hidden>{{ note.experiment }} →</a>
-            </div>
+            {% include study-notebook.html %}
         </article>
         <div id="pen"><img width="1254" height="1254" alt="" data-src="{{ '/assets/img/desk/mug-and-pen.webp' | relative_url }}"></div>
         <div id="leafShadow"></div>
@@ -46,6 +34,7 @@
     <div class="desk-layer" id="turn">
         <img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/folio.webp' | relative_url }}">
         <span id="watch" aria-hidden="true"></span>
+        {% include plates.html %}
     </div>
     <div class="desk-layer" id="cover" aria-hidden="true">
         <i>f</i> F R A N K X U E <span>IV</span>

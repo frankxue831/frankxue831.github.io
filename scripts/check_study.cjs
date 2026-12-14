@@ -8,11 +8,20 @@ const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:4000/');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)) throw Error('Use a local preview');
 const read = page => page.locator('#closeup[open][data-step="read"]').waitFor();
 const reduced = { reducedMotion: 'reduce' };
+const firstRow = '.folio-row[data-go="1"]';
+const projectLink = '[data-leaf="1"] .folio-line a';
+const labs = ['repolens-rs/memory', 'gm-crypto-rs/bit-flip', 'ghrunners/diagnosis', 'explainer-engine/citations'];
 
 async function enter(page, trigger = '#journal') {
   await page.click(trigger);
   await read(page);
   await page.mouse.move(510, 220);
+}
+
+async function chapter(page, number = 1) {
+  await page.click(`.folio-row[data-go="${number}"]`);
+  await page.locator('[data-leaf="0"]').waitFor({ state: 'hidden' });
+  assert(await page.isVisible(`[data-leaf="${number}"]`));
 }
 
 const progress = page => page.locator('#closeup').evaluate(el => Number(el.style.getPropertyValue('--progress')));
@@ -150,19 +159,26 @@ async function main() {
     });
 
     await test('page actions appear only when usable and survive slight reversals', async page => {
+      const entry = page.locator(firstRow);
       const check = page.locator('#check');
-      const link = page.locator('.desk-line a');
+      const link = page.locator(projectLink);
       await page.hover('#journal');
       await page.mouse.wheel(0, 829);
       await atProgress(page, .829);
-      assert(await check.isHidden() && await link.isHidden());
-      await page.mouse.click(771, 572);
-      assert(await page.isHidden('#after'));
+      assert(await entry.isHidden());
+      const { x, y } = await entry.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      });
+      await page.mouse.click(x, y);
+      assert(await check.isHidden());
       await page.mouse.wheel(0, 1);
       await atProgress(page, .83);
+      assert(await entry.isVisible());
+      await page.mouse.click(x, y);
+      await entry.waitFor({ state: 'hidden' });
       assert(await check.isVisible() && await link.isVisible());
-      assert.equal(await page.evaluate(() => document.elementFromPoint(771, 572).id), 'check');
-      await page.mouse.click(771, 572);
+      await check.click();
       assert(await page.isVisible('#after') && await page.isVisible('#test'));
       await page.focus('#test');
       const retreat = await wheel(page, -1);
@@ -175,8 +191,9 @@ async function main() {
     await test('cancel during Back keeps the note and its forward project entry', async page => {
       const cdp = await page.context().newCDPSession(page);
       await enter(page);
+      await chapter(page);
       await page.click('#check');
-      await page.click('.desk-line a');
+      await page.click(projectLink);
       await page.waitForURL('**/projects/repolens-rs/');
       await page.goBack();
       await read(page);
@@ -216,32 +233,45 @@ async function main() {
       await read(page);
     });
 
-    await test('restoring the original during Back keeps the changed page still', async page => {
-      await enter(page);
-      await page.click('#check');
-      await atProgress(page, 1);
-      const length = await page.evaluate(() => history.length);
-      const box = await page.locator('#check').boundingBox();
-      await page.goBack();
-      await atProgress(page, .95, -1);
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      const held = await progress(page);
-      assert(held >= .83 && held < 1 && await page.isVisible('#before'));
-      await page.waitForTimeout(600);
-      assert.equal(await progress(page), held);
-      assert.equal(await page.evaluate(() => history.length), length);
-      assert(await page.evaluate(() => location.hash === '#handnote' && history.state?.revised === false));
-      await page.goBack();
-      await closed(page);
-      await page.goForward();
-      await read(page);
-      assert(await page.isVisible('#before'));
-    });
+    for (const [number, button] of [
+      [1, '#check'], [2, '#flipBit'], [3, '[data-case="unreadable"]'], [4, '[data-end="58"]']
+    ]) {
+      await test(`chapter ${number} saves an answer made during Back without restarting the trip`, async page => {
+        await enter(page);
+        await chapter(page, number);
+        if (number === 1) await page.click(button); // Restore the original during Back.
+        await atProgress(page, 1);
+        const length = await page.evaluate(() => history.length);
+        const box = await page.locator(button).boundingBox();
+        const result = number === 1 ? '#before' : button + '[aria-pressed="true"]';
+        await page.goBack();
+        await atProgress(page, .95, -1);
+        if (number === 2) await page.keyboard.press('Enter');
+        else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        const held = await progress(page);
+        assert(held >= .83 && held < 1 && await page.isVisible(result));
+        await page.waitForURL('**/#handnote');
+        await page.waitForTimeout(600);
+        assert.equal(await progress(page), held);
+        assert.equal(await page.evaluate(() => history.length), length);
+        if (number === 1) {
+          assert.equal(await page.evaluate(() => history.state.revised), false);
+          await page.goBack();
+          await closed(page);
+          await page.goForward();
+        } else {
+          await page.reload();
+        }
+        await read(page);
+        assert(await page.isVisible(result), 'answer lost after restoring notebook');
+      });
+    }
 
     await test('one coordinate click at 96% checks exactly once', async page => {
       await page.hover('#journal');
       await page.mouse.wheel(0, 960);
       await atProgress(page, .96);
+      await chapter(page);
       const hit = await page.evaluate(() => {
         const button = document.querySelector('#check');
         const rect = button.getBoundingClientRect();
@@ -284,15 +314,16 @@ async function main() {
 
     await test('small wheel movement keeps focus and selection', async page => {
       await enter(page);
+      await chapter(page);
       await atProgress(page, 1);
-      await page.focus('.desk-line a');
+      await page.focus(projectLink);
       const selected = await page.locator('#noteTitle').evaluate(el => {
         getSelection().selectAllChildren(el);
         return getSelection().toString();
       });
-      assert(selected && await page.locator('.desk-line a:focus').count());
+      assert(selected && await page.isVisible(projectLink + ':focus'));
       const after = await wheel(page, -15);
-      assert(after.selection === selected && await page.locator('.desk-line a:focus').count(), JSON.stringify(after));
+      assert(after.selection === selected && await page.isVisible(projectLink + ':focus'), JSON.stringify(after));
     });
 
     await test('deliberate reverse scrubs, then exits', async page => {
@@ -309,6 +340,23 @@ async function main() {
       const box = await page.locator('#check').boundingBox();
       assert(box.y > 0 && box.y + box.height <= 350, JSON.stringify(box));
     }, { ...reduced, viewport: { width: 1280, height: 550 } });
+
+    await test('the plate moves to the left page at exactly 106:100 without losing the answer', async page => {
+      await enter(page, '#fromNotes');
+      await page.click('.folio-tabs [data-go="4"]');
+      await page.click('[data-end="58"]');
+      const toggle = page.locator('[data-leaf="4"] .plate-switch');
+      await toggle.click();
+      assert(await page.isVisible('.desk-ink [data-frame="58"].at-end'));
+      await toggle.click();
+      assert(await page.isVisible('[data-end="58"][aria-pressed="true"]'));
+      await toggle.click();
+      for (const width of [1060, 1061]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.locator('#turn [data-frame="58"].at-end').waitFor();
+        assert(await toggle.isHidden() && await page.isVisible('[data-end="58"][aria-pressed="true"]'));
+      }
+    }, { ...reduced, viewport: { width: 1059, height: 1000 } });
 
     for (const colorScheme of ['light', 'dark']) {
       await test(colorScheme + ' cabinet contrast and target size', async page => {
@@ -328,6 +376,7 @@ async function main() {
 
     await test('same-frame reopen survives the pending history traversal', async page => {
       await enter(page);
+      await chapter(page);
       await page.click('#check');
       const length = await page.evaluate(() => {
         const dialog = document.querySelector('#closeup');
@@ -343,7 +392,9 @@ async function main() {
       await read(page);
       await page.waitForURL('**/#handnote');
       assert.equal(await page.evaluate(() => history.length), length);
-      assert(await page.isVisible('.desk-quote del'));
+      assert(await page.isVisible(firstRow));
+      await chapter(page);
+      assert(await page.isVisible('#before'));
       await page.goBack();
       await closed(page);
     }, reduced);
@@ -372,7 +423,7 @@ async function main() {
     await test('Back from project without BFCache restores the checked note once', async page => {
       await enter(page, '#fromNotes');
       await page.click('#check');
-      await page.click('.desk-line a');
+      await page.click(projectLink);
       await page.waitForURL('**/projects/repolens-rs/');
       await page.goBack();
       await read(page);
@@ -398,10 +449,47 @@ async function main() {
     for (const lang of ['en', 'zh']) {
       const root = new URL(lang === 'en' ? './' : 'zh/', base);
       const lab = new URL('projects/repolens-rs/memory/', root);
+      const destinations = labs.map(path => new URL(`projects/${path}/`, root).href);
+      await test(lang + ' actions update each plate and survive navigating the book', async page => {
+        await page.goto(root.href);
+        await enter(page);
+        const length = await page.evaluate(() => history.length);
+        assert.equal(await page.locator('.folio-row:visible').count(), 4);
+        assert.equal(await page.locator('[data-plate]:visible').count(), 0);
+        await chapter(page);
+        await page.click('#check');
+        assert(await page.isVisible('[data-plate="1"] [data-legend="checked"]'));
+        await page.keyboard.press('ArrowRight');
+        assert(await page.isVisible('#flipBit:focus'));
+        await page.keyboard.press('Enter');
+        assert.equal(await page.innerText('#deltaCount'), '115');
+        assert.equal(await page.locator('.bit-grid .marked').count(), 115);
+        assert.equal(await page.locator('[data-plate="2"].flipped #sm3Tracks .diff').count(), 115);
+        await page.click('.folio-tabs [data-go="3"]');
+        await page.click('[data-case="unreadable"]');
+        assert(await page.isVisible('[data-plate="3"] [data-part="config"].selected'));
+        await page.keyboard.press('ArrowRight');
+        await page.click('[data-end="58"]');
+        assert(await page.isVisible('[data-plate="4"] [data-frame="58"].at-end'));
+        assert.deepEqual(await page.locator('.full-lab').evaluateAll(links => links.map(a => a.href)), destinations);
+        await page.keyboard.press('ArrowLeft');
+        await page.reload(); // Restore the other answers before opening the digest again.
+        await read(page);
+        assert(await page.isVisible('[data-case="unreadable"][aria-pressed="true"]'));
+        await page.click('[data-leaf="3"] [data-go="0"]');
+        assert(await page.isVisible(firstRow + ':focus'));
+        assert.equal(await page.locator('[data-plate]:visible').count(), 0);
+        await chapter(page, 2);
+        assert.equal(await page.innerText('#deltaCount'), '115');
+        assert.equal(await page.locator('.bit-grid .marked').count(), 115);
+        assert.equal(await page.evaluate(() => history.length), length);
+      }, reduced);
+
       await test(lang + ' notebook opens the experiment and Back preserves the revision', async page => {
         await page.goto(root.href);
         assert(await page.isVisible('#journal .study-book__caption'));
         await enter(page);
+        await chapter(page);
         assert(await page.isHidden('#experiment'));
         await page.click('#check');
         await page.click('#experiment');
@@ -413,7 +501,10 @@ async function main() {
         assert(await page.isVisible('#experiment') && await page.isVisible('#after'));
       }, reduced);
 
-      await test(lang + ' experiment works without scripts on a narrow screen', async page => {
+      await test(lang + ' all four links and the memory experiment work without scripts on a narrow screen', async page => {
+        await page.goto(root.href);
+        const links = page.locator('.lab-nav a:visible');
+        assert.deepEqual(await links.evaluateAll(items => items.map(a => a.href)), destinations);
         await page.goto(lab.href);
         const result = page.locator('.memory-result:visible');
         for (const [id, seconds, changed] of [
@@ -435,6 +526,7 @@ async function main() {
       await read(page);
       // A non-zero default transition on visibility can leave the folio hidden in WebKit.
       assert.equal(await page.locator('#folio').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+      await page.tap(firstRow);
       await page.tap('#check');
       await page.tap('#experiment');
       await page.waitForURL('**/zh/projects/repolens-rs/memory/');

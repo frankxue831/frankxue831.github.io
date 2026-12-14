@@ -1,0 +1,90 @@
+zh:
+  title: 实验手记
+  caption: 翻开实验手记
+  open: 翻开实验手记，共四篇
+  volume: 实验手记 · 全四篇
+  invite: 选个问题，动手试试
+  index: 目录
+  tabs: 章节书签
+  seal: 四篇
+  full: 完整实验
+  questions:
+    memory: 这条记忆还准吗？
+    bit-flip: 改一位，变多少？
+    diagnosis: 服务真的停了吗？
+    citations: 引用能证明什么？
+  sm3:
+    title: 只改一位，<br>摘要会变多少？
+    label: SM3 摘要
+    change: 个比特改变
+    flip: 翻转一个比特
+    undo: 还原
+    detail: 小写 a 和大写 A 只差一个比特。
+    hint: 每格代表摘要的一位。翻转后，变化的格子会着色。
+    result: 这次变了近一半。去完整实验里换个比特试试。
+  runner:
+    title: 看不到仓库，<br>服务停了吗？
+    sample: 模拟快照
+    running: 运行中
+    denied: 无权读取
+    choose: 根据这份快照，能确定什么？
+    stopped: 服务已停止
+    unreadable: 配置读不了
+    busy: 有任务在跑
+    replies:
+      unreadable: 答对了。权限不足，仓库名才没有显示。服务还在运行。
+      stopped: 看看第一行。服务还在运行，问号只表示仓库名未知。
+      busy: 服务在运行。要判断有没有任务，还得看工作进程。
+  citation:
+    title: 引用通过了，<br>讲解就对吗？
+    select: 从第 56 行开始，点选引用的末行。
+    initial: 找出 TOKENS_PER_LINE 和 2。首尾两行都要有完整的词匹配。
+    replies: # Lines 56, 57 and 58 in citation.yml
+      - 通过。第 56 行同时给出了变量名和数值，这一行就够了。
+      - 未通过。末行的 24 里虽然有 2，却没有独立的 2。
+      - 通过。末行的 2 指另一个限制。词匹配了，讲解未必对。
+en:
+  title: Lab notebook
+  caption: Open lab notebook
+  open: Open the lab notebook, four experiments
+  volume: Lab notebook · Four experiments
+  invite: Pick a question to try
+  index: Contents
+  tabs: Chapter bookmarks
+  seal: IV
+  full: Full experiment
+  questions:
+    memory: Is the note still true?
+    bit-flip: What can one bit do?
+    diagnosis: Is the service down?
+    citations: Is a citation proof?
+  sm3:
+    title: What changes<br>with one bit?
+    label: SM3 digest
+    change: bits changed
+    flip: Flip one bit
+    undo: Restore
+    detail: Lowercase a and uppercase A differ by one bit.
+    hint: Each square is a digest bit. Flip one input bit to reveal the changes.
+    result: Nearly half changed. Try another bit in the full experiment.
+  runner:
+    title: No repository name.<br>Is the service down?
+    sample: Simulation
+    running: Running
+    denied: Access denied
+    choose: What does this snapshot tell you?
+    stopped: Stopped
+    unreadable: No read access
+    busy: Job running
+    replies:
+      unreadable: Right. The missing permission hides the repository name. The service is running.
+      stopped: Check the first line. The service is running. Only the repository name is unknown.
+      busy: The service is running. Look for a worker process to check for a job.
+  citation:
+    title: Does the citation<br>prove it?
+    select: Start at line 56. Choose the last line.
+    initial: Find TOKENS_PER_LINE and 2 as whole words. Both ends need a match.
+    replies: # Lines 56, 57 and 58 in citation.yml
+      - Passed. Line 56 gives both the name and its value. This line alone is enough.
+      - Failed. The 2 in 24 is part of a larger number. The last line has no match.
+      - Passed. The other 2 is a different limit. The check cannot tell if the explanation is true.
