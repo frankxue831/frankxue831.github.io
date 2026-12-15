@@ -699,7 +699,6 @@
   function revealPlate(show) {
     ink.classList.toggle('viewing-plate', show);
     for (const button of switches) {
-      button.setAttribute('aria-pressed', String(show));
       button.firstElementChild.hidden = show;
       button.lastElementChild.hidden = !show;
     }
@@ -791,7 +790,6 @@
     if (flipped && !changed.length) engraveDigest();
     drawDigest(flipped);
     answers.flipped = flipped;
-    flip.setAttribute('aria-pressed', String(flipped));
     flip.textContent = flipped ? flip.dataset.undo : flip.dataset.flip;
     byId('bitOperator').textContent = flipped ? '→' : '=';
     byId('inputWord').textContent = flipped ? 'Abc' : 'abc';
@@ -816,6 +814,10 @@
   }
 
   function focusPage() {
+    if (ink.classList.contains('viewing-plate')) {
+      pages[leaf].querySelector('.plate-switch').focus({ preventScroll: true });
+      return;
+    }
     // The text fallback scrolls. Start it at the first control so the question
     // stays in view even when its answer buttons are below the fold.
     const plain = desk.classList.contains('plain');
@@ -825,7 +827,11 @@
   }
 
   function selectLeaf(next, animate) {
-    finishFold?.();
+    if (finishFold) {
+      finishFold();
+      // Flush the removed animation classes before a reversal reuses either face.
+      void desk.offsetWidth;
+    }
     revealPlate(false);
     if (next === 2 && !changed.length) engraveDigest();
     const previous = leaf;
@@ -897,12 +903,13 @@
   ink.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.classList.contains('plate-switch')) {
-      finishFold?.();
-      return revealPlate(!ink.classList.contains('viewing-plate'));
-    }
     if (button.hasAttribute('data-go')) return turnTo(Number(button.dataset.go));
     if (target < progress) pause();
+    if (button.classList.contains('plate-switch')) {
+      finishFold?.();
+      if (session.distance) remember();
+      return revealPlate(!ink.classList.contains('viewing-plate'));
+    }
     if (button === check) setRevised(byId('after').hidden);
     if (button === flip) showBit(!answers.flipped);
     if (button.dataset.case) answer('case', button.dataset.case);

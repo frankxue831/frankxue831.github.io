@@ -1,25 +1,27 @@
+{%- assign book = include.book -%}
+{%- assign note = include.note -%}
 <section data-leaf="0" aria-labelledby="contentsTitle">
     <header class="folio-heading">
         <h2 id="contentsTitle">{{ book.title }}</h2>
         <span>{{ book.seal }}</span>
         <i aria-hidden="true">Frank Xue</i>
     </header>
-    {% for entry in chapters %}
+    {% for entry in include.chapters %}
     <button class="folio-row" type="button" data-go="{{ entry.lab.number | plus: 0 }}">
         {% include emblem.html number=entry.lab.number %}
-        <span><i>{{ entry.title | escape }}</i>{{ book.questions[entry.lab.path] | escape }}</span>
+        <span><i>{{ entry.title | escape }}</i> {{ book.questions[entry.lab.path] | escape }}</span>
         <b aria-hidden="true">→</b>
     </button>
     {% endfor %}
 </section>
-{% for entry in chapters %}
+{% for entry in include.chapters %}
 {% assign project_path = entry.detail_url %}
 {% if page.lang == 'zh' %}{% assign project_path = entry.zh_detail_url %}{% endif %}
 {% assign full_path = project_path | append: entry.lab.path | append: '/' %}
 <section data-leaf="{{ entry.lab.number | plus: 0 }}" aria-label="{{ entry.title | escape }}" hidden>
     <header class="folio-line">
         <button type="button" data-go="0">← {{ book.index }}</button>
-        <button class="plate-switch" type="button" aria-controls="studyPlates" aria-pressed="false">
+        <button class="plate-switch" type="button" aria-controls="studyPlates">
             <span>{{ site.data.plates[page.lang].show }}</span><span hidden>{{ site.data.plates[page.lang].hide }}</span>
         </button>
         <a href="{{ project_path | relative_url }}">{{ entry.title | escape }} ↗</a>
@@ -36,9 +38,9 @@
             </div>
         </div>
         <div class="desk-actions">
-            <button type="button" id="check" data-original="{{ note.original_action }}" data-check="{{ note.check }}">{{ note.check }}</button>
-            <a id="test" href="{{ test_source }}" rel="noopener noreferrer" hidden>{{ note.source }} ↗</a>
-            <a id="experiment" class="full-lab" href="{{ repo.trial_url[page.lang] | relative_url }}" hidden>{{ note.experiment }} →</a>
+            <button type="button" id="check" data-original="{{ note.original_action | escape }}" data-check="{{ note.check | escape }}">{{ note.check | escape }}</button>
+            <a id="test" href="{{ entry.evidence.first.url | escape }}" rel="noopener noreferrer" hidden>{{ note.source }} ↗</a>
+            <a id="experiment" class="full-lab" href="{{ entry.trial_url[page.lang] | relative_url }}" hidden>{{ note.experiment }} →</a>
         </div>
     {% when "bit-flip" %}
         {% assign demo = book.sm3 %}
@@ -58,7 +60,7 @@
         </div>
         <p class="folio-answer" id="bitResult" data-idle="{{ demo.hint | escape }}" data-changed="{{ demo.result | escape }}">{{ demo.hint }}</p>
         <div class="desk-actions">
-            <button type="button" id="flipBit" data-flip="{{ demo.flip }}" data-undo="{{ demo.undo }}" aria-pressed="false">{{ demo.flip }}</button>
+            <button type="button" id="flipBit" data-flip="{{ demo.flip | escape }}" data-undo="{{ demo.undo | escape }}">{{ demo.flip | escape }}</button>
             <a class="full-lab" href="{{ full_path | relative_url }}">{{ book.full }} →</a>
         </div>
     {% when "diagnosis" %}
@@ -72,11 +74,11 @@
         <div class="case-options" role="group" aria-label="{{ demo.choose | escape }}">
             {% for choice in site.data.runner_cases.choices %}
             {% assign key = choice.id %}
-            <button type="button" data-case="{{ key }}" aria-pressed="false"
+            <button type="button" data-case="{{ key | escape }}" aria-pressed="false"
                 data-reply="{{ demo.replies[key] | escape }}">{{ demo[key] }}</button>
             {% endfor %}
         </div>
-        <p class="folio-answer" id="caseResult" data-idle="{{ demo.choose }}" aria-live="polite">{{ demo.choose }}</p>
+        <p class="folio-answer" id="caseResult" data-idle="{{ demo.choose | escape }}" aria-live="polite">{{ demo.choose | escape }}</p>
         <div class="desk-actions">
             <i>{{ demo.sample }}</i>
             <a class="full-lab" href="{{ full_path | relative_url }}">{{ book.full }} →</a>
@@ -85,7 +87,7 @@
         {% assign demo = book.citation %}
         <h2>{{ demo.title }}</h2>
         <p class="folio-description">{{ demo.select }}</p>
-        <div class="cite-options" role="group" aria-label="{{ demo.select }}">
+        <div class="cite-options" role="group" aria-label="{{ demo.select | escape }}">
             {% for line in site.data.citation.lines offset:1 limit:3 %}
             <button type="button" data-end="{{ line[0] }}" aria-pressed="false"
                 data-reply="{{ demo.replies[forloop.index0] | escape }}">
@@ -93,7 +95,7 @@
             </button>
             {% endfor %}
         </div>
-        <p class="folio-answer" id="citeResult" data-idle="{{ demo.initial }}" aria-live="polite">{{ demo.initial }}</p>
+        <p class="folio-answer" id="citeResult" data-idle="{{ demo.initial | escape }}" aria-live="polite">{{ demo.initial | escape }}</p>
         <div class="desk-actions">
             <i>evidence.py</i>
             <a class="full-lab" href="{{ full_path | relative_url }}">{{ book.full }} →</a>
@@ -101,8 +103,8 @@
     {% endcase %}
 </section>
 {% endfor %}
-<nav aria-label="{{ book.tabs }}" class="folio-tabs">
-    {% for entry in chapters %}
-    <button type="button" data-go="{{ entry.lab.number | plus: 0 }}" aria-label="{{ entry.lab.number }} · {{ entry.title | escape }}">{{ entry.lab.number }}</button>
+<nav aria-label="{{ book.tabs | escape }}" class="folio-tabs">
+    {% for entry in include.chapters %}
+    <button type="button" data-go="{{ entry.lab.number | plus: 0 }}" aria-label="{{ entry.lab.number | escape }} · {{ entry.title | escape }}">{{ entry.lab.number }}</button>
     {% endfor %}
 </nav>

@@ -4036,6 +4036,7 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 .study-note summary { cursor: pointer; color: var(--accent); }
 .study-note p { margin: var(--space-3) 0; }
 .study-note a { text-decoration: underline; }
+.has-notebook ~ .section .study-note + .lab-nav { display: none; }
 .has-notebook-summary { list-style: none; }
 .has-notebook-summary::before { content: "↗"; margin-inline-end: .55em; color: var(--accent); }
 .has-notebook-summary::-webkit-details-marker { display: none; }
@@ -4606,7 +4607,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 #closeup.plain .folio-row span { flex: 1; }
 #closeup.plain .folio-emblem { width: 2.2rem; }
 #closeup.plain .case-options, #closeup.plain .bit-sample { gap: .5rem; }
-#closeup.plain .cite-options button { gap: .6rem; font-size: clamp(.75rem, 3.1vw, 1rem); padding: .6rem 0; }
+#closeup.plain .case-options button { padding-inline: .6rem; }
+#closeup.plain .cite-options button { gap: .6rem; font-size: clamp(.75rem, 3.1vw, 1rem); padding-block: .6rem; }
 #closeup.plain .bit-grid { width: 9rem; height: 9rem; }
 #closeup.plain #deltaCount { font-size: 1.5em; }
 

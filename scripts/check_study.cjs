@@ -24,6 +24,18 @@ async function chapter(page, number = 1) {
   assert(await page.isVisible(`[data-leaf="${number}"]`));
 }
 
+async function narrowBook(page) {
+  // Start on the desk, since opening directly on a phone skips the cover motion.
+  await page.hover('#journal');
+  await page.mouse.wheel(0, 1000);
+  await atProgress(page, 1);
+  await chapter(page, 2);
+  await page.setViewportSize({ width: 640, height: 840 });
+  const toggle = page.locator('[data-leaf="2"] .plate-switch');
+  await toggle.click({ trial: true });
+  return toggle;
+}
+
 const progress = page => page.locator('#closeup').evaluate(el => Number(el.style.getPropertyValue('--progress')));
 
 async function atProgress(page, threshold, direction = 1) {
@@ -206,6 +218,53 @@ async function main() {
       }
     });
 
+    await test('reversing a page turn restarts both faces of the sheet', async page => {
+      await enter(page, '#fromNotes');
+      const starts = await page.evaluate(() => {
+        let previous = [];
+        return [3, 1, 3].map(number => {
+          document.querySelector(`.folio-tabs [data-go="${number}"]`).click();
+          const faces = Array.from(document.querySelectorAll('.lifting, .laying'), el => el.getAnimations()[0]);
+          const fresh = faces.filter(a => a?.playState === 'running' && !previous.includes(a));
+          // Seek to the second half without racing a timer on slow machines.
+          for (const animation of faces) animation.currentTime = 420;
+          previous = faces;
+          return fresh.length;
+        });
+      });
+      assert.deepEqual(starts, [2, 2, 2]);
+      await page.locator('.lifting, .laying').first().waitFor({ state: 'detached' });
+      assert(await page.isVisible('[data-plate="3"]') && await page.isVisible('[data-leaf="3"]'));
+    });
+
+    await test('scrubbing and reopening keep keyboard focus on the visible figure control', async page => {
+      const toggle = await narrowBook(page);
+      await toggle.click();
+      assert.equal((await wheel(page, -200)).step, 'travel');
+      assert.equal((await wheel(page, 70)).step, 'read');
+      assert(await toggle.evaluate(el => el === document.activeElement));
+      await page.click('#further');
+      await atProgress(page, 1);
+      assert(await toggle.evaluate(el => el === document.activeElement));
+      await page.keyboard.press('ArrowRight');
+      assert(await page.isVisible('[data-leaf="3"]'));
+    });
+
+    await test('showing a figure during Back pauses closing and reclaims the notebook', async page => {
+      const toggle = await narrowBook(page);
+      const box = await toggle.boundingBox();
+      const length = await page.evaluate(() => history.length);
+      await page.goBack();
+      await atProgress(page, .95, -1);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      const held = await progress(page);
+      assert(held >= .83 && held < 1 && await page.isVisible('.viewing-plate [data-plate="2"]'));
+      await page.waitForURL('**/#handnote');
+      await page.waitForTimeout(400);
+      assert.equal(await progress(page), held);
+      assert.equal(await page.evaluate(() => history.length), length);
+    });
+
     await test('cancel during Back keeps the note and its forward project entry', async page => {
       const cdp = await page.context().newCDPSession(page);
       await enter(page);
@@ -261,7 +320,7 @@ async function main() {
         await atProgress(page, 1);
         const length = await page.evaluate(() => history.length);
         const box = await page.locator(button).boundingBox();
-        const result = number === 1 ? '#before' : button + '[aria-pressed="true"]';
+        const result = number === 1 ? '#before' : number === 2 ? '#deltaCount:text-is("115")' : button + '[aria-pressed="true"]';
         await page.goBack();
         await atProgress(page, .95, -1);
         if (number === 2) await page.keyboard.press('Enter');
@@ -374,7 +433,10 @@ async function main() {
       await page.click('.folio-tabs [data-go="4"]');
       await page.click('[data-end="58"]');
       const toggle = page.locator('[data-leaf="4"] .plate-switch');
+      const label = await toggle.innerText();
       await toggle.click();
+      assert.notEqual(await toggle.innerText(), label);
+      assert.equal(await toggle.getAttribute('aria-pressed'), null);
       assert(await page.isVisible('.desk-ink [data-frame="58"].at-end'));
       await toggle.click();
       assert(await page.isVisible('[data-end="58"][aria-pressed="true"]'));
@@ -500,6 +562,8 @@ async function main() {
         await page.keyboard.press('ArrowRight');
         assert(await page.isVisible('#flipBit:focus'));
         await page.keyboard.press('Enter');
+        assert.equal(await page.innerText('#flipBit'), await page.getAttribute('#flipBit', 'data-undo'));
+        assert.equal(await page.getAttribute('#flipBit', 'aria-pressed'), null);
         assert.equal(await page.innerText('#deltaCount'), '115');
         assert.equal(await page.locator('.bit-grid .marked').count(), 115);
         assert.equal(await page.locator('[data-plate="2"].flipped #sm3Tracks .diff').count(), 115);
@@ -538,6 +602,15 @@ async function main() {
         await read(page);
         assert(await page.isVisible('#experiment') && await page.isVisible('#after'));
       }, reduced);
+
+      await test(lang + ' the four fallback links remain available if study.js fails to load', async page => {
+        await page.goto(root.href);
+        const links = page.locator('.lab-nav a:visible');
+        assert.equal(await links.count(), 0);
+        await page.route('**/assets/js/study.js', route => route.abort());
+        await page.reload();
+        assert.deepEqual(await links.evaluateAll(items => items.map(a => a.href)), destinations);
+      });
 
       await test(lang + ' all four links and the memory experiment work without scripts on a narrow screen', async page => {
         await page.goto(root.href);

@@ -2,7 +2,7 @@
 {%- assign changed_count = site.data.sm3_flips.flips[2].changed -%}
 {%- assign same_count = 256 | minus: changed_count -%}
 <div id="studyPlates">
-    {% for entry in chapters %}
+    {% for entry in include.chapters %}
     {%- assign plate = gallery.plates[entry.lab.path] -%}
     <div class="study-plate" data-plate="{{ entry.lab.number | plus: 0 }}" hidden>
         <figure class="plate-print">
