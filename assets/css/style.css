@@ -4036,6 +4036,7 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 .study-note summary { cursor: pointer; color: var(--accent); }
 .study-note p { margin: var(--space-3) 0; }
 .study-note a { text-decoration: underline; }
+.has-notebook ~ .section .study-note + .lab-nav { display: none; }
 .has-notebook-summary { list-style: none; }
 .has-notebook-summary::before { content: "↗"; margin-inline-end: .55em; color: var(--accent); }
 .has-notebook-summary::-webkit-details-marker { display: none; }
@@ -4068,7 +4069,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     max-height: none;
     width: 100%;
     height: 100%;
-    overflow: hidden;
+    overflow: clip; /* Keep focus scrolling from displacing the projected desk. */
     background: transparent;
     border: 0;
     user-select: none;
@@ -4205,8 +4206,8 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 }
 :where(#closeup) #pen img { width: 114.8%; left: -7.5%; bottom: -72%; }
 :where(#closeup) #folio, :where(#closeup) #turn { width: 1536px; height: 1024px; }
-:where(#closeup) #folio { clip-path: inset(0 0 0 49.97%); }
-:where(#closeup) #turn { clip-path: inset(0 50% 0 0); }
+:where(#closeup) #folio { clip-path: inset(-110px 0 -80px 49.97%); }
+:where(#closeup) #turn { clip-path: inset(-110px 50% -80px 0); }
 :where(#closeup) #turn::after, :where(#closeup) #leafShadow {
     position: absolute;
     content: "";
@@ -4216,6 +4217,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
     border-radius: 28px;
 }
 :where(#closeup) #turn::after {
+    z-index: 3;
     left: 24px;
     background: linear-gradient(90deg, #421e09ad, #30140433);
     opacity: var(--shade);
@@ -4324,14 +4326,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 /* Reserve the line boxes while the cover still prevents activation. */
 .desk-ink[inert] :is(a, button) { visibility: hidden; }
 .desk-ink a:hover, .desk-ink button:hover { color: var(--paper-ink); }
-.desk-line, .desk-actions, .desk-diff { display: flex; align-items: center; justify-content: space-between; }
-.desk-line {
-    font-size: 27px;
-    color: var(--paper-accent);
-    border-bottom: 2px solid #92582280;
-    padding-bottom: 14px;
-}
-.desk-line a { font-size: 34px; font-style: italic; }
+.desk-actions, .desk-diff { display: flex; align-items: center; justify-content: space-between; }
 .desk-ink h2 { margin: 31px 0 24px; font: 500 54px/1.33 var(--serif); letter-spacing: .02em; }
 .desk-ink p + p { margin-top: 20px; }
 .desk-quote {
@@ -4366,7 +4361,7 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 .desk-actions { margin-top: auto; gap: 12px; }
 .desk-actions > * { padding: 9px 0; font-size: 31px; border-bottom: 2px solid #78451bb0; }
 .desk-actions:has(#experiment:not([hidden])) > * { font-size: 28px; }
-#experiment { font-weight: 600; }
+.desk-ink .full-lab { font-weight: 600; }
 .lang-en .desk-ink { font-size: 36px; line-height: 1.28; }
 .lang-en .desk-ink h2 { font-size: 56px; line-height: 1.08; letter-spacing: 0; }
 .lang-en .desk-quote { font-size: 32px; }
@@ -4382,6 +4377,379 @@ html.at-desk, .at-desk body { overflow: hidden; overscroll-behavior: none; scrol
 @keyframes desk-seconds { from { transform: rotate(222deg); } to { transform: rotate(582deg); } }
 @keyframes desk-ink { from { opacity: 0; } }
 @keyframes desk-strike { from { transform: rotate(-8deg) scaleX(0); } }
+
+/* Typeset in the coordinates of the original illustrated right leaf. */
+.desk-ink {
+    --faint: color-mix(in srgb, var(--paper-accent) 35%, transparent);
+    --wash: color-mix(in srgb, var(--paper-accent) 10%, transparent);
+    --pressed: color-mix(in srgb, var(--paper-mark) 15%, transparent);
+    --crease: color-mix(in srgb, var(--paper-ink) 48%, transparent);
+    --trim: color-mix(in srgb, var(--study-brass-bright) 65%, transparent);
+}
+.desk-ink [data-leaf] {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+}
+.desk-ink :focus-visible { outline: 3px solid var(--paper-mark); outline-offset: 4px; }
+.folio-heading, .folio-line {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: var(--paper-accent);
+    border-bottom: 2px solid var(--faint);
+}
+.folio-heading {
+    height: 122px;
+    padding-bottom: 19px;
+    border-bottom: 5px double var(--faint);
+}
+.desk-ink .folio-heading h2 {
+    font: 500 65px/1.15 var(--serif);
+    margin: 0;
+    letter-spacing: .055em;
+    color: var(--paper-ink);
+}
+.lang-en .desk-ink .folio-heading h2 { font-size: 51px; letter-spacing: -.02em; white-space: nowrap; }
+.folio-heading span {
+    display: grid;
+    place-items: center;
+    font: 600 21px/1.05 var(--serif);
+    writing-mode: vertical-rl;
+    letter-spacing: .08em;
+    border: 3px double currentColor;
+    color: var(--paper-mark);
+    transform: rotate(4deg);
+    padding: 5px 2px;
+    border-radius: 4px 2px 6px;
+    background: var(--pressed);
+}
+.lang-en .folio-heading { gap: 12px; }
+.lang-en .folio-heading span { writing-mode: horizontal-tb; padding: 5px 7px; }
+.folio-heading i { margin: 0 6px 0 auto; white-space: nowrap; font: italic 31px/1 var(--serif); transform: rotate(-5deg); }
+.folio-row {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    flex: 1;
+    gap: 20px;
+    width: 100%;
+    border-bottom: 1.5px solid var(--faint);
+}
+.folio-row:last-child { border-bottom: 0; }
+.folio-row .folio-emblem { width: 76px; flex: none; }
+.folio-row span { display: grid; gap: 6px; font: 500 34px/1.38 var(--serif); color: var(--paper-ink); }
+.lang-en .folio-row span { font-size: 35px; line-height: 1.19; }
+.folio-row i { font: italic 31px/1.15 var(--serif); color: var(--paper-accent); }
+.folio-row b { font: 34px/1 var(--serif); margin-left: auto; }
+.folio-row:is(:hover,:focus-visible) :is(i,b,svg) { color: var(--paper-mark); }
+.folio-row:is(:hover,:focus-visible) b { transform: translateX(7px); }
+.folio-row:is(:hover,:focus-visible) svg { transform: rotate(-6deg); }
+.folio-line { min-height: 61px; justify-content: space-between; padding-bottom: 12px; }
+.folio-line button { font: 30px/1.4 var(--serif); }
+.folio-line a { font: italic 35px/1.2 var(--serif); }
+.folio-line :is(button,a):hover, .desk-actions > button:hover { text-decoration: underline; text-underline-offset: .22em; }
+.folio-tabs {
+    position: absolute;
+    left: 569px;
+    top: 122px;
+    width: 92px;
+    display: grid;
+    grid-template-rows: repeat(4, 148px);
+    align-items: center;
+    z-index: 3;
+}
+.folio-tabs button {
+    --cloth: var(--paper-mark);
+    position: relative;
+    color: var(--study-ivory);
+    background: var(--study-grain), linear-gradient(90deg, var(--crease), transparent 25%, var(--stone-hover) 78%, var(--wash)), var(--cloth);
+    background-blend-mode: soft-light, normal, normal;
+    padding-left: 6px;
+    height: 86px;
+    width: 100%;
+    font: 500 32px/1 var(--mono);
+    border-radius: 1px 8px 8px 1px;
+    box-shadow: 0 5px 7px -2px var(--crease), inset 7px 0 6px -5px var(--paper-ink), inset 0 2px var(--trim);
+}
+.folio-tabs button:nth-child(2) { --cloth: var(--olive); }
+.folio-tabs button:nth-child(3) { --cloth: color-mix(in srgb, var(--study-muted), var(--stone-bg-solid) 58%); }
+.folio-tabs button:nth-child(4) { --cloth: var(--paper-accent); }
+.folio-tabs button::after {
+    content: "";
+    position: absolute;
+    inset: 7px 6px 7px 0;
+    border-block: 1.5px dashed var(--trim);
+    border-right: 1.5px dashed var(--trim);
+    border-radius: 0 5px 5px 0;
+}
+.folio-tabs button:is(:hover,:focus-visible,[aria-current]) {
+    color: var(--study-ivory);
+    filter: brightness(1.15);
+    transform: translateX(-16px);
+    box-shadow: 0 6px 9px -1px var(--crease), inset 6px 0 var(--study-brass-bright);
+}
+.single-page .folio-tabs { left: 542px; width: 71px; }
+.single-page .folio-tabs button { font-size: 29px; height: 96px; padding-left: 1px; }
+.single-page .folio-tabs button:is(:hover,:focus-visible,[aria-current]) { transform: translateX(-4px); }
+.single-page .desk-ink [data-leaf] { right: 12px; }
+.single-page .folio-row { gap: 16px; }
+.desk-ink [data-leaf]:not([data-leaf="1"]) h2:not(#contentsTitle) {
+    margin: 24px 0;
+    font-size: 52px;
+    line-height: 1.23;
+    letter-spacing: 0;
+}
+.desk-ink :is(.folio-description,.folio-answer) { font: 31px/1.46 var(--serif); }
+.lang-en .desk-ink :is(.folio-description,.folio-answer) { font: 33px/1.2 var(--serif); }
+.desk-ink .folio-answer { color: var(--paper-accent); }
+.desk-ink .desk-actions > i { border: 0; font: italic 26px/1.25 var(--serif); color: var(--paper-accent); }
+.bit-sample {
+    display: flex;
+    gap: 46px;
+    align-items: center;
+    margin-block: 20px;
+    font: 26px/1.2 var(--serif);
+}
+.bit-grid {
+    width: 210px;
+    height: 210px;
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+}
+.bit-grid i { background: var(--wash); box-shadow: inset 0 0 0 1px var(--faint); }
+.bit-grid i.marked { background: var(--paper-mark); }
+.bit-string { font: 35px/1.2 var(--mono); margin-bottom: 13px; }
+.bit-string b, #deltaCount { color: var(--paper-mark); font-weight: 500; }
+.bit-sample p + p { margin: 0; }
+#deltaCount { font: 500 53px/1.1 var(--mono); }
+.case-clues { padding: 6px 0; border-block: 2px solid var(--faint); }
+.case-clues p { display: flex; justify-content: space-between; align-items: center; }
+.case-clues p + p { margin: 0; }
+.case-clues i, .case-clues b { font: 30px/1.55 var(--mono); }
+.case-clues b { font-family: var(--serif); color: var(--paper-accent); }
+.case-options { display: flex; gap: 10px; margin: 24px 0; }
+.case-options button { padding: 13px 0; flex: auto; font: 27px/1.5 var(--serif); border: 2px solid var(--faint); }
+.case-options button:is(:hover,:focus-visible), .cite-options button:is(:hover,:focus-visible) { background: var(--wash); }
+.case-options [aria-pressed="true"] { background: var(--pressed); border-color: var(--paper-mark); }
+.cite-options { margin-block: 20px; display: grid; }
+.cite-options button {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font: 28px/2.15 var(--mono);
+    border-bottom: 1px solid var(--faint);
+    border-left: 4px solid transparent;
+    text-align: left;
+    padding-left: 12px;
+    color: var(--paper-ink);
+}
+.cite-options i { font-style: normal; color: var(--paper-accent); }
+.cite-options button.in-range { background: var(--pressed); border-left-color: var(--paper-mark); }
+.cite-options button::after {
+    content: "";
+    margin-left: auto;
+    margin-right: 10px;
+    width: .62em;
+    height: .62em;
+    border-radius: 50%;
+    border: 2px solid var(--faint);
+}
+.cite-options button[aria-pressed="true"]::after {
+    background: var(--paper-mark);
+    border-color: var(--paper-mark);
+    box-shadow: inset 0 0 0 3px var(--study-brass-bright);
+}
+
+/* Keep the brass pen above the turning paper. The centre seam is x = 768. */
+#folio #pen, #folio #leafShadow { z-index: 4; }
+@media (prefers-reduced-motion: no-preference) {
+    .folio-row :is(b,svg), .folio-tabs button { transition: transform .22s, filter .22s; }
+    .bit-grid i { transition: background .25s; }
+    .desk-ink .lifting {
+        z-index: 2;
+        transform-origin: -88px 400px;
+        animation: turn-paper .48s cubic-bezier(.42,.04,.28,1) both;
+        pointer-events: none;
+    }
+    /* A second tap must not reach an answer or link under the moving page. */
+    .desk-ink .lifting ~ [data-leaf] { pointer-events: none; }
+    .desk-ink .lifting.returning { animation-direction: reverse; }
+    .lifting::before, .lifting::after {
+        content: "";
+        z-index: -1;
+        position: absolute;
+        left: -88px;
+        top: -74px;
+        height: 869px;
+        width: 703px;
+        border-radius: 0 19px 19px 0;
+        background: url("/assets/img/desk/folio.webp") -768px -38px / 1536px 1024px no-repeat;
+        box-shadow: 15px 2px 30px -9px var(--crease);
+    }
+    .lifting::after {
+        z-index: 1;
+        background: linear-gradient(90deg,var(--wash),transparent 28%,var(--stone-hover) 73%,var(--crease));
+        box-shadow: none;
+        pointer-events: none;
+    }
+    @keyframes turn-paper {
+        from { transform: perspective(4850px) rotateY(0); }
+        to { transform: perspective(4850px) rotateY(-90deg); }
+    }
+}
+#closeup.plain .desk-ink [data-leaf] { position: static; gap: 1rem; }
+#closeup.plain .folio-heading { height: auto; }
+#closeup.plain .folio-tabs, #closeup.plain .folio-heading i { display: none; }
+#closeup.plain .folio-row { min-height: 5.4rem; gap: .65rem; }
+#closeup.plain .folio-row span { flex: 1; }
+#closeup.plain .folio-emblem { width: 2.2rem; }
+#closeup.plain .case-options, #closeup.plain .bit-sample { gap: .5rem; }
+#closeup.plain .case-options button { padding-inline: .6rem; }
+#closeup.plain .cite-options button { gap: .6rem; font-size: clamp(.75rem, 3.1vw, 1rem); padding-block: .6rem; }
+#closeup.plain .bit-grid { width: 9rem; height: 9rem; }
+#closeup.plain #deltaCount { font-size: 1.5em; }
+
+/* The new sheets pivot around the same seam as the cover. Keep the original
+   watch and mountains underneath, so they are uncovered on the return trip. */
+#studyPlates {
+    --vellum: color-mix(in srgb, var(--study-ivory) 72%, var(--study-brass-bright));
+    --brass: color-mix(in srgb, var(--study-brass) 78%, var(--paper-accent));
+    --rouge: var(--paper-mark);
+    color: color-mix(in srgb, var(--paper-ink) 66%, var(--paper-accent));
+    font: 30px/1.3 var(--serif);
+    pointer-events: none;
+}
+.plate-switch, #closeup.plain #studyPlates { display: none; }
+.study-plate {
+    position: absolute;
+    left: 66px;
+    top: 38px;
+    width: 702px;
+    height: 869px;
+    isolation: isolate;
+}
+#turn .study-plate::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 0 21px 21px 0;
+    transform: scaleX(-1);
+    background: url("/assets/img/desk/folio.webp") -768px -38px / 1536px 1024px no-repeat;
+}
+.plate-print {
+    margin: 0;
+    position: absolute;
+    left: 54px;
+    top: 60px;
+    width: 600px;
+    text-align: center;
+    mix-blend-mode: multiply;
+}
+.plate-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 21px;
+    height: 59px;
+    font: italic 35px/1 var(--serif);
+    color: var(--paper-accent);
+}
+.plate-number::before, .plate-number::after {
+    content: "";
+    width: 121px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, currentColor);
+}
+.plate-number::after { transform: scaleX(-1); }
+.plate-number span { display: flex; align-items: center; gap: 19px; }
+.plate-number span::before, .plate-number span::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+    transform: rotate(45deg);
+    background: currentColor;
+}
+.plate-art { width: 100%; height: 520px; margin-block: 16px 23px; }
+.plate-art text { font-family: var(--serif); }
+.plate-art text[font-family="monospace"] { font-family: var(--mono); }
+.plate-print figcaption { display: grid; justify-items: center; gap: 11px; }
+.plate-print figcaption strong { font: 500 37px/1.25 var(--serif); letter-spacing: .04em; }
+.plate-print figcaption span { font: 26px/1.36 var(--serif); color: var(--paper-accent); }
+.lang-en .plate-print figcaption strong { font-style: italic; letter-spacing: 0; }
+.lang-en .plate-print figcaption span { font-size: 28px; }
+.mem-after, .checked .mem-before { opacity: 0; }
+.checked .mem-after { opacity: 1; }
+.digest-word { font: italic 77px var(--serif); }
+.plate-art .digest-byte { font: 500 21px var(--mono); letter-spacing: .6px; }
+#sm3Tracks path { stroke-opacity: .66; }
+#sm3Tracks .one { fill: currentColor; fill-opacity: .7; }
+.flipped #sm3Tracks path { stroke-opacity: .4; fill-opacity: .23; }
+.flipped #sm3Tracks .diff { fill: var(--rouge); fill-opacity: 1; stroke: var(--rouge); stroke-opacity: 1; }
+.flipped .digest-word, .flipped .digest-byte { fill: var(--rouge); }
+.runner-ring { opacity: 0; }
+[data-part].selected { color: var(--rouge); }
+.selected .runner-ring { opacity: 1; }
+.film-cell.in-range {
+    fill: color-mix(in srgb, var(--study-brass-bright) 62%, var(--brass));
+    stroke: var(--rouge);
+}
+.film-cell.at-end { fill: var(--brass); stroke: var(--rouge); stroke-width: 6px; }
+.film-reel { transform-origin: 0 0; }
+[data-reel="56"] .film-reel { transform: rotate(32deg); }
+[data-reel="57"] .film-reel { transform: rotate(73deg); }
+[data-reel="58"] .film-reel { transform: rotate(114deg); }
+@media (prefers-reduced-motion: no-preference) {
+    .mem-after, .mem-before, .runner-ring { transition: opacity .25s; }
+    [data-part] { transition: color .25s; }
+    #sm3Tracks path, .film-cell { transition: fill .24s, fill-opacity .24s; }
+    .film-reel { transition: transform .48s cubic-bezier(.37,.06,.18,1); }
+}
+/* At the seam the outgoing face is edge-on before its reverse comes down. */
+@media (prefers-reduced-motion: no-preference) {
+    #closeup:not(.single-page) .lifting {
+        animation: turn-paper .31s cubic-bezier(.4,0,.65,.55) both;
+    }
+    #closeup:not(.single-page) .lifting.returning { animation-delay: .31s; animation-direction: reverse; }
+    .study-plate.laying {
+        z-index: 2;
+        transform-origin: right 474px;
+        animation: close-plate .31s .31s cubic-bezier(.4,0,.65,.55) reverse both;
+    }
+    .study-plate.laying.returning { animation-delay: 0s; animation-direction: normal; }
+    @keyframes close-plate {
+        from { transform: perspective(4850px) rotateY(0); }
+        to { transform: perspective(4850px) rotateY(90deg); }
+    }
+    .laying::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 21px 0 0 21px;
+        background: linear-gradient(90deg, var(--paper-accent), transparent 18%, var(--stone-hover) 70%, var(--paper-ink));
+        opacity: .25;
+        box-shadow: -12px 0 22px var(--paper-ink);
+    }
+}
+/* A single visible leaf can be turned over without losing the answer. */
+#closeup.single-page:not(.plain) .plate-switch {
+    display: block;
+    color: var(--paper-mark);
+    border-bottom: 1px solid currentColor;
+    font: 28px/1.45 var(--serif);
+}
+.single-page .folio-line { gap: 8px; }
+.single-page .folio-line a { font-size: 31px; }
+.single-page .folio-line button { font-size: 28px; }
+.single-page .desk-ink:not(.viewing-plate) #studyPlates { display: none; }
+.single-page .desk-ink.viewing-plate [data-leaf] > :not(.folio-line) { visibility: hidden; }
+.single-page .desk-ink .study-plate { inset: 73px auto auto 4px; width: 600px; height: 742px; transform: scale(.86); transform-origin: top left; }
+.single-page .desk-ink .plate-print { inset: 0 auto auto 0; }
 
 /* =========================================================
    Mountain Atelier — Project detail stage (.atelier-stage)

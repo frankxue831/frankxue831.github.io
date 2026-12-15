@@ -1,0 +1,66 @@
+en:
+  show: Figure
+  hide: Back
+  figure: Fig.
+  plates:
+    memory:
+      title: Token lifetime
+      alt: A magnifying glass shows the token lifetime in seconds in src/auth.rs.
+      notes:
+        origin: Original note · 3,600 seconds is 1 hour
+        checked: Source checked · 86,400 seconds is 24 hours
+    bit-flip:
+      title: SM3 digest
+      alt: Read the four rings from the outside in, starting at the top and moving clockwise. The center shows the first input byte.
+      notes:
+        origin: 64 bits per ring · dark is 1, light is 0
+        flipped: "%changed% bits changed (red) · %same% stayed the same"
+    diagnosis:
+      title: Service, access and jobs
+      alt: A machine with a gear on the left, a lock on the lower right and a gauge above it.
+      notes:
+        origin: Gear for service · lock for access · gauge for jobs
+        stopped: Gear · the service is running
+        unreadable: Lock · this user cannot read the configuration
+        busy: Gauge · job activity is unknown
+    citations:
+      title: Citation range
+      alt: Three frames below the projector represent lines 56, 57 and 58. A heavy border marks the selected last line.
+      notes:
+        origin: One frame per line, starting at line 56
+        line56: Line 56 · both name and value are here
+        line57: Lines 56–57 · no standalone 2 on the last line
+        line58: Lines 56–58 · the last 2 sets a different limit
+zh:
+  show: 看插图
+  hide: 回实验
+  figure: 图
+  plates:
+    memory:
+      title: 令牌有效期
+      alt: 放大镜下是 src/auth.rs 中以秒为单位的令牌有效期。
+      notes:
+        origin: 原始记录 · 3,600 秒等于 1 小时
+        checked: 核对源码 · 86,400 秒等于 24 小时
+    bit-flip:
+      title: SM3 摘要
+      alt: 从外到内读四圈，每圈从正上方开始顺时针读。表盘中央显示输入的第一个字节。
+      notes:
+        origin: 每圈 64 位，深色为 1，浅色为 0
+        flipped: 朱红标出变化的 %changed% 位，其余 %same% 位不变
+    diagnosis:
+      title: 服务、权限与任务
+      alt: 机器左侧是齿轮，右下方有一把锁，锁的上方是仪表。
+      notes:
+        origin: 齿轮看服务，锁看权限，仪表看任务
+        stopped: 看齿轮 · 服务仍在运行
+        unreadable: 看锁 · 当前用户读不到配置
+        busy: 看仪表 · 无法判断有没有任务在运行
+    citations:
+      title: 引用范围
+      alt: 放映机下的三帧胶片对应第 56、57、58 行。粗边框标出所选的末行。
+      notes:
+        origin: 每帧对应一行代码，从第 56 行开始
+        line56: 第 56 行 · 名称和数值都在这一行
+        line57: 第 56 至 57 行 · 末行缺少独立的 2
+        line58: 第 56 至 58 行 · 末行的 2 属于另一个限制

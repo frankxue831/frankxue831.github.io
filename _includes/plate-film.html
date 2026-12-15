@@ -1,0 +1,195 @@
+<g stroke-width="1.5">
+  <defs>
+    <pattern id="film-hatch" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M-1 1 1-1 M0 4 4 0 M3 5 5 3" stroke-width="1.05"/>
+    </pattern>
+    <pattern id="film-shade" patternUnits="userSpaceOnUse" width="5" height="5">
+      <path d="M0 1H5 M0 3H5" stroke-width=".8"/>
+      <path d="M0 0 5 5" stroke-width=".6"/>
+    </pattern>
+    <linearGradient id="film-steel" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="var(--brass)"/>
+      <stop offset=".28" stop-color="var(--vellum)"/>
+      <stop offset=".62" stop-color="var(--vellum)"/>
+      <stop offset="1" stop-color="var(--brass)"/>
+    </linearGradient>
+    <linearGradient id="film-brass" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="currentColor"/>
+      <stop offset=".12" stop-color="var(--brass)"/>
+      <stop offset=".27" stop-color="var(--vellum)"/>
+      <stop offset=".43" stop-color="var(--brass)"/>
+      <stop offset=".81" stop-color="currentColor"/>
+      <stop offset=".95" stop-color="var(--brass)"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+    <linearGradient id="film-light">
+      <stop stop-color="var(--brass)" stop-opacity=".55"/>
+      <stop offset="1" stop-color="var(--brass)" stop-opacity="0"/>
+    </linearGradient>
+    <g id="film-screw">
+      <circle r="4.5" fill="url(#film-steel)" stroke-width="1.8"/>
+      <path d="M-2.5 2 2.5-2"/>
+    </g>
+    <g id="film-hole">
+      <circle cy="-50" r="21.5" stroke-width=".9" fill="var(--brass)"/>
+      <circle cy="-50" r="19" stroke-width="2.5" fill="currentColor"/>
+      <path d="M-11-35Q-20-53-6-62Q3-68 15-60A18 18 0 0 1-11-35Z" fill="var(--vellum)" stroke="none"/>
+      <path d="M-16-43Q-15-61 0-65M-15-53Q-10-65 0-67" stroke="var(--brass)" stroke-width="1"/>
+      <path d="M-18-44Q-14-55 1-54T18-58Q24-40 4-32Q-10-30-18-44Z" fill="url(#film-shade)" stroke-width="1"/>
+      <path d="M-15-42Q-4-47 4-45L17-49M-10-37L10-39M-13-39L13-43" stroke-width=".8"/>
+      <path d="M15-29Q26-39 24-54M6-75Q18-73 23-65" stroke-width="1"/>
+      <path d="M13-24 33-63 24-21Z" fill="url(#film-hatch)" stroke-width=".7"/>
+      <circle cx="30" cy="-52" r="3.5" fill="currentColor"/>
+    </g>
+    <g id="film-rim">
+      <circle cx="13" cy="-3" r="87" fill="var(--brass)" stroke-width="3"/>
+      <circle cx="9" cy="-2" r="86" fill="currentColor"/>
+      <circle cx="6" cy="-1" r="86" fill="url(#film-shade)" stroke="var(--brass)"/>
+      <circle r="88" fill="url(#film-steel)" stroke-width="3"/>
+      <circle r="84" stroke-width="1"/>
+      <circle r="80.5" stroke-width="3.5"/>
+      <circle r="77" stroke-width="1"/>
+      <path d="M-79 27A83 83 0 0 1 28-79" stroke-width="2" stroke="var(--vellum)"/>
+      <path d="M-72 45A85 85 0 0 0 81 27" stroke-width="2.5"/>
+    </g>
+    <g id="film-wheel">
+      <g stroke-width="1.1">
+        {% for hole in (0..5) %}
+        <use href="#film-hole" transform="rotate({{ hole | times: 60 }})"/>
+        {% endfor %}
+      </g>
+      <circle r="23" fill="var(--brass)" stroke-width="2.5"/>
+      <circle r="20" fill="url(#film-shade)"/>
+      <circle r="16" fill="url(#film-steel)" stroke-width="2.5"/>
+      <circle r="12"/>
+      <path d="M-5-8H5L10 0 5 8H-5L-10 0Z" fill="var(--brass)"/>
+      <use href="#film-screw"/>
+    </g>
+    <g id="film-vent">
+      <path d="M0 0H53L48 8H-4Z" fill="currentColor"/>
+      <path d="M-3 5 0-1H53L47 2H1Z" fill="url(#film-steel)" stroke-width=".8"/>
+      <path d="M-3 10H48" stroke="var(--vellum)"/>
+    </g>
+    <pattern id="film-perf" width="18" height="12" patternUnits="userSpaceOnUse">
+      <rect x="4" y="2.5" width="10" height="7" rx="1.75" fill="var(--vellum)" stroke="none"/>
+    </pattern>
+  </defs>
+
+  <!-- Optical axis and drafting marks -->
+  <g stroke-width="1" opacity=".56">
+    <path d="M25 110H443M146 20V374M340 16V372M23 249H580M35 374H557" stroke-dasharray="18 4 3 4"/>
+    <path d="M39 61V347M28 185H98M28 331H125M57 365V382M523 364V382M473 84V350M458 117H540M456 330H557" stroke-width=".8"/>
+    <path d="M32 192 46 178M32 338 46 324M466 124 480 110M466 337 480 323M51 380 63 368M517 380 529 368"/>
+    <circle cx="146" cy="110" r="96" stroke-dasharray="3 6"/>
+    <circle cx="340" cy="104" r="92" stroke-dasharray="3 6"/>
+    <path d="M475 161A164 164 0 0 1 497 309M538 141A212 212 0 0 1 546 330" stroke-dasharray="8 5"/>
+  </g>
+  <path d="M455 223 579 146V348L455 275Z" fill="url(#film-light)" stroke="none"/>
+  <g stroke="var(--brass)">
+    <path d="M457 222 574 148M454 273 574 347" stroke-width="2"/>
+    <path d="M460 230 565 181M465 234 555 207M463 240 572 222M463 256 577 272M462 262 549 290M460 268 560 314" stroke-width=".95"/>
+  </g>
+  <path d="M412 249H578" stroke-dasharray="18 4 3 4" stroke="var(--rouge)"/>
+  <path d="M563 239V259M553 249H573" stroke="var(--rouge)" stroke-width="2"/>
+
+  <!-- Cast base and paired spool carriers -->
+  <path d="M47 371 178 344 496 353 521 360 363 380 145 376Z" fill="url(#film-hatch)" stroke="none"/>
+  <path d="M94 370 176 352 454 354 399 370 313 375Z" fill="url(#film-shade)"/>
+  <g fill="url(#film-brass)" stroke-width="2.5">
+    <path d="M116 356V366Q130 375 151 368V356ZM322 358V370Q337 378 355 372V358ZM387 340V354Q406 360 414 353V340Z"/>
+    <path d="M105 343 171 323 413 329V344L356 365 105 358Z"/>
+    <path d="M125 315Q132 340 109 343L355 351Q331 345 346 313Z"/>
+    <path d="M148 113 168 103 251 196 214 215ZM342 106 358 112 298 215 260 208Z"/>
+    <path d="M343 97Q433 124 389 207L384 204Q422 125 344 104Z" fill="url(#film-hatch)"/>
+  </g>
+  <path d="M105 343 171 323 413 329 355 351Z" fill="url(#film-steel)" stroke-width="2"/>
+  <path d="M356 352 413 329V344L356 365Z" fill="url(#film-shade)"/>
+  <path d="M110 351 351 358M122 347 338 353" stroke="var(--vellum)" stroke-width="1"/>
+  <path d="M138 313Q144 336 125 342L337 349 388 331 377 293Z" fill="var(--brass)" stroke-width="2.5"/>
+  <path d="M139 322 327 326 337 348 126 342Z" fill="url(#film-shade)"/>
+  <path d="M332 332 383 317M337 341 385 324" stroke-width="2.5"/>
+  <g transform="translate(146 110) scale(.94 1)">
+    <use href="#film-rim"/>
+    <g class="film-reel"><use href="#film-wheel"/></g>
+  </g>
+  <g transform="translate(340 104) scale(.9 .95)">
+    <use href="#film-rim"/>
+    <g class="film-reel"><use href="#film-wheel" transform="rotate(23)"/></g>
+  </g>
+
+  <!-- Nickel-plated housing, cooling louvres and winding crank -->
+  <path d="M112 202 160 179 368 184Q383 185 384 201V302Q384 312 374 315L330 334 112 321Z" fill="url(#film-steel)" stroke-width="3"/>
+  <path d="M120 199 160 182 369 187 321 204Z" fill="url(#film-hatch)" stroke-width="1"/>
+  <path d="M325 206 375 187Q384 190 384 201V301Q385 310 376 314L329 334Z" fill="var(--brass)" stroke-width="2"/>
+  <path d="M330 212 378 193 379 309 331 329Z" fill="url(#film-shade)"/>
+  <path d="M346 206V321M370 196V311" stroke-width="4"/>
+  <path d="M350 205V318M373 198V308" stroke="var(--vellum)" stroke-width="1.2"/>
+  <g transform="matrix(1 .035 0 1 0 -5)">
+    <rect x="104" y="197" width="233" height="132" rx="13" fill="url(#film-brass)" stroke-width="3"/>
+    <rect x="110" y="203" width="220" height="119" rx="9" fill="url(#film-steel)" stroke-width="2"/>
+    <rect x="115" y="208" width="210" height="109" rx="7"/>
+    <path d="M115 277Q202 338 325 232V310Q325 317 318 317H123Q115 317 115 309Z" fill="url(#film-hatch)" stroke="none" opacity=".68"/>
+    <path d="M118 310H321M318 213V307" stroke-width="1"/>
+    <use href="#film-screw" x="125" y="218"/><use href="#film-screw" x="314" y="218"/>
+    <use href="#film-screw" x="125" y="306"/><use href="#film-screw" x="314" y="306"/>
+    <path d="M101 222H113V244H101ZM101 279H113V301H101Z" fill="url(#film-brass)" stroke-width="2.5"/>
+    <rect x="134" y="218" width="73" height="87" rx="6" fill="var(--brass)" stroke-width="2"/>
+    <rect x="137" y="221" width="67" height="81" rx="4" fill="url(#film-hatch)"/>
+    {% for vent in (0..4) %}
+    <use href="#film-vent" x="146" y="{{ vent | times: 14 | plus: 227 }}"/>
+    {% endfor %}
+    <g transform="translate(264 260)">
+      <circle r="43" fill="url(#film-steel)" stroke-width="2.5"/>
+      <circle r="38" fill="url(#film-hatch)" stroke-width="2.5"/>
+      <circle r="33" stroke-dasharray="3 5.64" stroke-width="7" stroke-linecap="butt"/>
+      <circle r="28" fill="var(--brass)" stroke-width="3"/>
+      <circle r="23" fill="url(#film-shade)"/>
+      <path d="M-26-35 -35-45M26-35 35-45M33 29 40 35" stroke-width="2"/>
+      <path d="M-9-7Q-2-17 10-8L45 32Q53 45 38 49Q32 49 25 38L-10 8Z" fill="url(#film-steel)" stroke-width="3"/>
+      <path d="M5 10 29 38Q36 49 43 45" stroke-width="2.5"/>
+      <circle r="10" fill="var(--brass)" stroke-width="2.5"/>
+      <use href="#film-screw"/>
+      <path d="M42 30Q49 35 45 43L8 56Q1 54 2 39Z" fill="url(#film-brass)" stroke-width="2.5"/>
+      <ellipse cx="5" cy="48" rx="6" ry="9" fill="var(--brass)" stroke-width="2"/>
+      <path d="M12 39Q17 44 14 54M29 34Q34 40 32 47"/>
+    </g>
+    <rect x="328" y="235" width="14" height="44" rx="3" fill="url(#film-brass)" stroke-width="2"/>
+    <use href="#film-screw" x="335" y="244"/><use href="#film-screw" x="335" y="270"/>
+  </g>
+  <path d="M102 293C72 299 78 321 58 340S42 357 29 356M102 289C67 294 74 318 54 337S40 353 29 352" stroke-width="2"/>
+
+  <!-- Focusing rack, knurled lens barrel and polished glass -->
+  <g stroke-width="2.4">
+    <path d="M374 277H449V287H373Z" fill="url(#film-brass)"/>
+    <path d="M388 287H441" stroke-width="4" stroke-dasharray="1 4"/>
+    <circle cx="405" cy="292" r="11" fill="url(#film-steel)"/>
+    <circle cx="405" cy="292" r="8" stroke-dasharray="1 3"/>
+    <use href="#film-screw" x="405" y="292"/>
+    <path d="M386 215Q362 249 386 283H399V215Z" fill="url(#film-brass)"/>
+    <ellipse cx="399" cy="249" rx="12" ry="34" fill="url(#film-shade)"/>
+    <path d="M395 223Q377 249 395 275H450V223Z" fill="url(#film-brass)"/>
+    <path d="M403 224Q387 249 403 274M410 224Q394 249 410 274M415 224Q399 249 415 274M436 224Q420 249 436 274"/>
+    <path d="M415 232H429M414 236H427M413 269H425" stroke="var(--vellum)" stroke-width="1"/>
+    <path d="M448 217Q426 249 448 281H462V217Z" fill="url(#film-brass)"/>
+    <path d="M452 218Q429 249 452 280" stroke-width="1.3"/>
+    <ellipse cx="462" cy="249" rx="13" ry="32" fill="url(#film-steel)"/>
+    <ellipse cx="463" cy="249" rx="9" ry="27" fill="currentColor"/>
+    <ellipse cx="465" cy="249" rx="6" ry="22" fill="var(--brass)"/>
+    <path d="M462 238Q464 229 466 236M464 243V249" stroke="var(--vellum)" stroke-width="3"/>
+  </g>
+
+  <!-- The three numbered frames are independent paper surfaces. -->
+  <rect x="27" y="393" width="546" height="106" rx="3" fill="currentColor" stroke-width="2"/>
+  <path d="M30 396H570V408H30ZM30 480H570V492H30Z" fill="url(#film-perf)" stroke="none"/>
+  <path d="M29 411H571M29 477H571M29 495H571" stroke="var(--brass)" stroke-width="1.2"/>
+  {% for line in site.data.citation.lines offset:1 limit:3 %}
+  <g transform="translate({{ forloop.index0 | times: 180 | plus: 120 }} 444)">
+    <rect class="film-cell" data-frame="{{ line[0] }}" x="-82" y="-30" width="164" height="60" rx="3" fill="var(--vellum)" stroke-width="2.5"/>
+    <g opacity=".55" stroke-width="1.2">
+      <path d="M-74 0H-40M40 0H74" stroke-dasharray="9 4 2 4"/>
+      <circle r="26"/>
+    </g>
+    <text y="12" fill="currentColor" stroke="none" font-size="38" font-weight="600" text-anchor="middle">{{ line[0] }}</text>
+  </g>
+  {% endfor %}
+</g>

@@ -228,7 +228,7 @@
 
   function draw(t) {
     const { w, h, left, top, scale } = size;
-    const narrow = w / h < 1.06;
+    const narrow = !spread.matches;
     const dolly = ease(0, .49, t);
     const lookDown = ease(.355, .625, t);
     const open = ease(.66, 1, t);
@@ -346,8 +346,9 @@
       desk.dataset.step = step;
       ink.inert = !reading;
       further.textContent = reading ? further.dataset.unfold : approachLabel;
-      (reading ? check : back).focus({ preventScroll: true });
-    } else if (moveFocus) check.focus({ preventScroll: true });
+      if (reading) focusPage();
+      else back.focus({ preventScroll: true });
+    } else if (moveFocus) focusPage();
   }
 
   function schedule() {
@@ -385,7 +386,7 @@
       history.go(session.distance);
       return;
     }
-    const state = { notebook: session.origin.id, y: session.y, revised: byId('before').hidden };
+    const state = { notebook: session.origin.id, y: session.y, leaf, answers, revised: byId('before').hidden };
     try {
       if (session.history) history.replaceState(state, '', '#handnote');
       else history.pushState(state, '', '#handnote');
@@ -468,10 +469,8 @@
     desk.style.setProperty('--room-scene', getComputedStyle(scene).backgroundImage);
     document.body.style.setProperty('--room-ui', 1);
     root.classList.add('at-desk');
-    if (restore) {
-      setRevised(!!restore.revised);
-      window.scrollTo(0, y);
-    }
+    openBook(origin, restore);
+    if (restore) window.scrollTo(0, y);
     desk.hidden = false;
     desk.dataset.step = 'loading';
     desk.style.setProperty('--progress', 0);
@@ -502,6 +501,7 @@
   function finish() {
     if (!session) return;
     const old = session;
+    finishFold?.();
     session = null;
     cancelAnimationFrame(frame);
     clearTimeout(settle);
@@ -537,7 +537,15 @@
   }
   further.addEventListener('click', () => play(1));
   back.addEventListener('click', () => play(0));
-  desk.addEventListener('keydown', () => desk.classList.remove('by-pointer'));
+  desk.addEventListener('keydown', event => {
+    desk.classList.remove('by-pointer');
+    // In WebKit a pointer click on a button can return focus to the dialog.
+    if (desk.dataset.step !== 'read' || event.defaultPrevented) return;
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turnTo(leaf + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
   desk.addEventListener('cancel', e => {
     e.preventDefault();
     play(0);
@@ -563,10 +571,11 @@
     const action = traversal;
     traversal = null;
     if (action === 'reclaim' && e.state?.notebook) {
-      // Reconcile the entry without restarting the camera or the drag.
+      // Answers can change while history.go is pending. Replace the reclaimed
+      // entry with the whole live book, preserving Forward and the camera.
       if (!session) return leaveNote();
       ownEntry();
-      if (e.state.revised !== byId('before').hidden || e.state.notebook !== session.origin.id) remember();
+      remember();
     } else if (action === 'close') {
       // A click can reopen the book while our own history.back() is in flight.
       if (session && target) remember();
@@ -673,6 +682,7 @@
     else if (progress !== target) schedule();
   });
   reduced.addEventListener('change', () => {
+    if (reduced.matches) finishFold?.();
     if (session && reduced.matches) play(target ? 1 : 0);
   });
   stage.addEventListener('studyfit', () => {
@@ -680,7 +690,235 @@
     if (session?.ready) render();
   });
 
+  const gallery = byId('studyPlates');
+  const plates = [null, ...gallery.querySelectorAll('[data-plate]')];
+  // The camera, page animation and illustration switch use the same boundary.
+  const spread = matchMedia('(min-aspect-ratio: 106/100)');
+  const switches = ink.querySelectorAll('.plate-switch');
+
+  function revealPlate(show) {
+    ink.classList.toggle('viewing-plate', show);
+    for (const button of switches) {
+      button.firstElementChild.hidden = show;
+      button.lastElementChild.hidden = !show;
+    }
+  }
+
+  function fitPlates() {
+    const returnFocus = document.activeElement?.matches('.plate-switch');
+    finishFold?.();
+    revealPlate(false);
+    desk.classList.toggle('single-page', !spread.matches);
+    (spread.matches ? byId('turn') : ink).append(gallery);
+    if (returnFocus && session) focusPage();
+  }
+
+  function legend(index, active) {
+    for (const line of plates[index].querySelectorAll('[data-legend]')) {
+      line.hidden = line.dataset.legend !== active;
+    }
+  }
+
+  function drawMemory(revised) {
+    plates[1].classList.toggle('checked', revised);
+    legend(1, revised ? 'checked' : 'origin');
+  }
+
+  // Map the same two digests as the right-hand grid, MSB first. Read the
+  // instrument clockwise from twelve, completing the outermost track first.
+  function engraveDigest() {
+    const grid = ink.querySelector('.bit-grid');
+    const { before, after } = grid.dataset;
+    const tracks = byId('sm3Tracks');
+    const point = (radius, index) => {
+      const theta = index * Math.PI / 32;
+      return [radius * Math.sin(theta), -radius * Math.cos(theta)].map(n => n.toFixed(2)).join(' ');
+    };
+    const bits = hex => Array.from(hex, digit => parseInt(digit, 16).toString(2).padStart(4, '0')).join('');
+    const a = bits(before), b = bits(after);
+    for (let i = 0; i < a.length; i++) {
+      const outer = 208 - 29 * Math.floor(i / 64);
+      const start = i + .065, end = i + .935;
+      const cell = document.createElementNS(tracks.namespaceURI, 'path');
+      cell.setAttribute('d', 'M' + [point(outer, start), point(outer, end),
+        point(outer - 23, end), point(outer - 23, start)].join('L') + 'Z');
+      cell.classList.toggle('one', a[i] === '1');
+      cell.classList.toggle('diff', a[i] !== b[i]);
+      tracks.append(cell);
+      const square = grid.appendChild(document.createElement('i'));
+      if (a[i] !== b[i]) changed.push(square);
+    }
+  }
+
+  function drawDigest(flipped) {
+    plates[2].classList.toggle('flipped', flipped);
+    const letter = flipped ? 'A' : 'a';
+    plates[2].querySelector('.digest-word').textContent = letter;
+    plates[2].querySelector('.digest-byte').textContent = letter.charCodeAt(0).toString(2).padStart(8, '0');
+    legend(2, flipped ? 'flipped' : 'origin');
+  }
+
+  function drawEvidence(group, value) {
+    if (group === 'case') {
+      const part = {stopped: 'service', unreadable: 'config', busy: 'job'}[value];
+      for (const piece of plates[3].querySelectorAll('[data-part]')) {
+        piece.classList.toggle('selected', piece.dataset.part === part);
+      }
+      legend(3, value || 'origin');
+    } else {
+      for (const frame of plates[4].querySelectorAll('[data-frame]')) {
+        frame.classList.toggle('in-range', Number(frame.dataset.frame) <= Number(value));
+        frame.classList.toggle('at-end', frame.dataset.frame === value);
+      }
+      plates[4].dataset.reel = value || '';
+      legend(4, value ? 'line' + value : 'origin');
+    }
+  }
+
+  // One history entry for the entire book. Keep the reader's work between leaves.
+  const pages = Array.from(ink.querySelectorAll('[data-leaf]'));
+  const tabs = ink.querySelectorAll('.folio-tabs button');
+  const flip = byId('flipBit');
+  const changed = [];
+  const answers = {};
+  let leaf = 0, finishFold;
+  fitPlates();
+  spread.addEventListener('change', fitPlates);
+
+  function showBit(flipped) {
+    // A reload can restore a previous flip while another page is open.
+    if (flipped && !changed.length) engraveDigest();
+    drawDigest(flipped);
+    answers.flipped = flipped;
+    flip.textContent = flipped ? flip.dataset.undo : flip.dataset.flip;
+    byId('bitOperator').textContent = flipped ? '→' : '=';
+    byId('inputWord').textContent = flipped ? 'Abc' : 'abc';
+    byId('deltaCount').textContent = flipped ? changed.length : '0';
+    const result = byId('bitResult');
+    result.textContent = flipped ? result.dataset.changed : result.dataset.idle;
+    for (const square of changed) square.classList.toggle('marked', flipped);
+  }
+
+  function answer(group, value) {
+    drawEvidence(group, value);
+    answers[group] = value;
+    const reply = byId(group === 'end' ? 'citeResult' : 'caseResult');
+    let copy = reply.dataset.idle;
+    for (const button of ink.querySelectorAll('[data-' + group + ']')) {
+      const active = button.dataset[group] === value;
+      button.setAttribute('aria-pressed', String(active));
+      if (group === 'end') button.classList.toggle('in-range', Number(button.dataset.end) <= Number(value));
+      if (active) copy = button.dataset.reply;
+    }
+    reply.textContent = copy;
+  }
+
+  function focusPage() {
+    if (ink.classList.contains('viewing-plate')) {
+      pages[leaf].querySelector('.plate-switch').focus({ preventScroll: true });
+      return;
+    }
+    // The text fallback scrolls. Start it at the first control so the question
+    // stays in view even when its answer buttons are below the fold.
+    const plain = desk.classList.contains('plain');
+    if (plain) desk.scrollTop = 0;
+    const selector = plain ? 'button' : '.folio-row, #check, #flipBit, [data-case], [data-end]';
+    pages[leaf].querySelector(selector).focus({ preventScroll: !plain });
+  }
+
+  function selectLeaf(next, animate) {
+    if (finishFold) {
+      finishFold();
+      // Flush the removed animation classes before a reversal reuses either face.
+      void desk.offsetWidth;
+    }
+    revealPlate(false);
+    if (next === 2 && !changed.length) engraveDigest();
+    const previous = leaf;
+    leaf = next;
+    pages.forEach((page, i) => {
+      page.hidden = page.inert = i !== next;
+      if (plates[i]) plates[i].hidden = plates[i].inert = i !== next;
+    });
+    tabs.forEach((tab, i) => {
+      if (i + 1 === next) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+    if (!animate || previous === next || reduced.matches || desk.classList.contains('plain')) return;
+
+    // The paper texture travels with its own ink, pivoting at the existing seam.
+    const backwards = next < previous;
+    const left = spread.matches ? plates[Math.max(previous, next)] : null;
+    const over = pages[Math.min(previous, next)];
+    const old = pages[previous];
+    old.hidden = false;
+    over.classList.add('lifting');
+    over.classList.toggle('returning', backwards);
+    if (left) {
+      if (previous) plates[previous].hidden = false;
+      left.classList.add('laying');
+      left.classList.toggle('returning', backwards);
+    }
+    const last = backwards || !left ? over : left;
+    finishFold = event => {
+      // The right page becomes clickable as soon as its cover lifts away,
+      // even while the illustration is still landing on the opposite page.
+      if (event?.target === over && last !== over) {
+        over.hidden = true;
+        over.classList.remove('lifting');
+        return;
+      }
+      if (event && event.target !== last) return;
+      over.removeEventListener('animationend', finishFold);
+      last.removeEventListener('animationend', finishFold);
+      left?.classList.remove('laying', 'returning');
+      if (previous) plates[previous].hidden = true;
+      over.classList.remove('lifting', 'returning');
+      old.hidden = true;
+      finishFold = null;
+    };
+    if (last !== over) over.addEventListener('animationend', finishFold);
+    last.addEventListener('animationend', finishFold);
+  }
+
+  function openBook(origin, restore) {
+    // History entries from the original single-page notebook all mean RepoLens.
+    const start = !restore && (origin === journal || origin === phone) ? 0 : 1;
+    const savedLeaf = restore?.leaf;
+    selectLeaf(Number.isInteger(savedLeaf) && pages[savedLeaf] ? savedLeaf : start, false);
+    const saved = restore?.answers || {};
+    setRevised(!!restore?.revised);
+    showBit(!!saved.flipped);
+    answer('case', saved.case);
+    answer('end', saved.end);
+  }
+
+  function turnTo(next) {
+    if (!pages[next] || next === leaf) return;
+    if (target < progress) pause();
+    selectLeaf(next, true);
+    focusPage();
+    remember();
+  }
+  ink.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-go')) return turnTo(Number(button.dataset.go));
+    if (target < progress) pause();
+    if (button.classList.contains('plate-switch')) {
+      finishFold?.();
+      if (session.distance) remember();
+      return revealPlate(!ink.classList.contains('viewing-plate'));
+    }
+    if (button === check) setRevised(byId('after').hidden);
+    if (button === flip) showBit(!answers.flipped);
+    if (button.dataset.case) answer('case', button.dataset.case);
+    if (button.dataset.end) answer('end', button.dataset.end);
+    remember();
+  });
+
   function setRevised(revised) {
+    drawMemory(revised);
     byId('after').hidden = byId('test').hidden = byId('experiment').hidden = !revised;
     ink.querySelector('ins').hidden = !revised;
     byId('before').hidden = revised;
@@ -688,11 +926,7 @@
     ink.querySelector('.desk-quote del').hidden = !revised;
     check.textContent = revised ? check.dataset.original : check.dataset.check;
   }
-  check.addEventListener('click', () => {
-    if (target < progress) pause();
-    setRevised(byId('after').hidden);
-    remember();
-  });
+
   notes?.classList.add('has-notebook-summary');
   notes?.setAttribute('aria-haspopup', 'dialog');
   const cabinetNote = byId('fromCabinet');

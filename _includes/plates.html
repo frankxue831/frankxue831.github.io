@@ -1,0 +1,29 @@
+{%- assign gallery = site.data.plates[page.lang] -%}
+{%- assign changed_count = site.data.sm3_flips.flips[2].changed -%}
+{%- assign same_count = 256 | minus: changed_count -%}
+<div id="studyPlates">
+    {% for entry in include.chapters %}
+    {%- assign plate = gallery.plates[entry.lab.path] -%}
+    <div class="study-plate" data-plate="{{ entry.lab.number | plus: 0 }}" hidden>
+        <figure class="plate-print">
+            <div class="plate-number" aria-hidden="true"><span>{{ gallery.figure }} {{ entry.lab.number }}</span></div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="plate-art" viewBox="0 0 600 520" role="img"
+                 aria-label="{{ plate.alt | escape }}" focusable="false"
+                 fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                {% case entry.lab.path %}
+                {% when "memory" %}{% include plate-memory.html %}
+                {% when "bit-flip" %}{% include plate-digest.html %}
+                {% when "diagnosis" %}{% include plate-runner.html %}
+                {% when "citations" %}{% include plate-film.html %}
+                {% endcase %}
+            </svg>
+            <figcaption>
+                <strong>{{ plate.title | escape }}</strong>
+                {% for note in plate.notes %}
+                <span data-legend="{{ note[0] }}"{% unless note[0] == "origin" %} hidden{% endunless %}>{{ note[1] | replace: "%changed%", changed_count | replace: "%same%", same_count | escape }}</span>
+                {% endfor %}
+            </figcaption>
+        </figure>
+    </div>
+    {% endfor %}
+</div>

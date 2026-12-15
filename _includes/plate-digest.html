@@ -1,0 +1,72 @@
+<g transform="translate(300 260)">
+    <defs>
+        <linearGradient id="sm3-metal" x1="15%" y1="4%" x2="95%" y2="96%">
+            <stop stop-color="var(--vellum)"/>
+            <stop offset=".21" stop-color="var(--brass)"/>
+            <stop offset=".37" stop-color="var(--vellum)"/>
+            <stop offset=".69" stop-color="var(--brass)"/>
+            <stop offset=".91" stop-color="currentColor" stop-opacity=".55"/>
+            <stop offset="1" stop-color="var(--brass)"/>
+        </linearGradient>
+        <pattern id="sm3-shade" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(30)">
+            <path d="M1 0V5" stroke-width="1.1"/>
+        </pattern>
+        <pattern id="sm3-silk" patternUnits="userSpaceOnUse" width="3" height="3">
+            <path d="M0 1H3" stroke-width=".8"/>
+        </pattern>
+        <g id="sm3-bolt">
+            <circle r="9" fill="url(#sm3-metal)" stroke-width="1.6"/>
+            <circle r="6.5" stroke-width=".8"/>
+            <path d="M-4.5 4.5 4.5-4.5" stroke-width="2.4"/>
+        </g>
+        <g id="sm3-division">
+            <path d="M0-216v-16" stroke-width="2"/>
+            {% for i in (1..7) %}
+            <path d="M0-216v{% if i == 4 %}-12{% else %}-7{% endif %}" transform="rotate({{ i | times: 1.40625 }})"/>
+            {% endfor %}
+        </g>
+        <g id="sm3-support">
+            <path d="M-179-166Q-137-186-109-152Q-79-131-121-87Q-158-70-188-96Q-202-118-186-169Z" fill="url(#sm3-metal)" stroke-width="2" transform="translate(-26 -40)"/>
+            <path d="M-217-210Q-191-228-157-209L-162-202Q-190-213-213-202Z" fill="url(#sm3-shade)"/>
+            <path d="M-218-206Q-236-169-204-135M-216-202Q-233-170-206-140"/>
+            <use href="#sm3-bolt" x="-199" y="-194"/>
+        </g>
+    </defs>
+    <!-- The drafting grid stays fixed while the bit values change. -->
+    <g stroke-width="1" opacity=".46">
+        <circle r="251" stroke-dasharray="3 5"/>
+        <path d="M-281 0H281M0-259V259M-243-243 243 243M243-243-243 243M-268-228H268M-268 228H268M-228-250V250M228-250V250"/>
+        <path d="M-236-233h16m-8-5v18m448-13h16m-8-5v18M-236 233h16m-8-12v18m448-6h16m-8-12v18"/>
+    </g>
+    <circle cx="9" cy="12" r="240" fill="url(#sm3-shade)" opacity=".45" stroke="none"/>
+    <use href="#sm3-support"/>
+    <use href="#sm3-support" transform="scale(-1 1)"/>
+    <use href="#sm3-support" transform="scale(1 -1)"/>
+    <use href="#sm3-support" transform="scale(-1 -1)"/>
+    <circle r="242" fill="url(#sm3-metal)" stroke-width="2.8"/>
+    <circle r="238" stroke-width="1.5"/>
+    <circle r="235" fill="url(#sm3-shade)"/>
+    <circle r="232" fill="var(--vellum)" stroke-width="1.4"/>
+    {% for k in (1..32) %}<use href="#sm3-division" transform="rotate({{ k | times: 11.25 }})"/>{% endfor %}
+    <circle r="216" fill="url(#sm3-metal)" stroke-width="1.8"/>
+    <circle r="211" fill="var(--vellum)" stroke-width="2.3"/>
+    <g id="sm3Tracks" stroke-width="1.2"></g>
+    {% for radius in (1..4) %}
+        <circle r="{{ radius | times: -29 | plus: 211 }}" stroke-width="2"/>
+    {% endfor %}
+    <circle r="92" fill="url(#sm3-metal)" stroke-width="1.8"/>
+    <circle r="87" fill="url(#sm3-silk)"/>
+    <circle r="82" stroke-width="1.3" fill="var(--vellum)"/>
+    <circle r="78" stroke-width="1" stroke-dasharray="1 5"/>
+    <path d="M-51 24H51M-48-43H48" opacity=".8"/>
+    <path d="M0-51 5-56 0-61-5-56Z M0 58 4 62 0 66-4 62Z" fill="currentColor"/>
+    <g text-anchor="middle" fill="currentColor" stroke="none">
+        <text y="13" class="digest-word">a</text>
+        <text y="49" class="digest-byte">01100001</text>
+    </g>
+    <g fill="var(--rouge)" stroke="var(--rouge)">
+        <path d="M-9-249H9L0-231Z"/>
+        <path d="M-8-249-3-256H3L8-249Z"/>
+    </g>
+    <path d="M-270-4v8m-4-4h8m532 0h8m-4-4v8M0 241v10" stroke-width="2"/>
+</g>

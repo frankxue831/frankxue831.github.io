@@ -1,6 +1,7 @@
 {%- assign lang = page.lang | default: 'en' -%}
 {%- assign s = site.data.i18n[lang].study -%}
 {%- assign base = '' -%}{% if lang == 'zh' %}{% assign base = '/zh' %}{% endif %}
+{%- assign book = site.data.study_notebook[lang] -%}
 {%- assign cabinet_projects = site.data.projects | where: "public_source", true -%}
 <section class="study" id="studyStage" aria-label="{{ s.region_aria | escape }}">
     <div class="study__world" id="studyWorld">
@@ -17,12 +18,12 @@
         <div class="study__daylight" aria-hidden="true"></div>
         <div class="study__lamp-glow" aria-hidden="true"></div>
 
-        <button class="study-book" type="button" id="journal" hidden aria-haspopup="dialog" aria-label="04 · {{ s.note.short | escape }} — {{ s.note.title | escape }} — {{ s.note.hint }}">
+        <button class="study-book" type="button" id="journal" hidden aria-haspopup="dialog" aria-label="04 · {{ book.open | escape }} — {{ s.note.hint | escape }}">
             <span class="study-book__ribbon" aria-hidden="true">04</span>
-            <span class="study-book__caption" aria-hidden="true">{{ s.note.short | escape }}</span>
+            <span class="study-book__caption" aria-hidden="true">{{ book.caption | escape }}</span>
             <span class="study-book__hint" aria-hidden="true">
-                <em>04 · RepoLens</em>
-                {{ s.note.title | escape }}
+                <em>{{ book.volume | escape }}</em>
+                {{ book.invite | escape }}
                 <small>{{ s.note.hint }}</small>
             </span>
         </button>

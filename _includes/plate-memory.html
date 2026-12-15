@@ -1,0 +1,129 @@
+<g>
+    <defs>
+        <pattern id="mem-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+            <path d="M1 0v5" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+        <pattern id="mem-grain" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+            <path d="M1 0v4" stroke="currentColor" stroke-width=".9"/>
+        </pattern>
+        <linearGradient id="mem-edge" x1="8%" y1="10%" x2="92%" y2="90%">
+            <stop stop-color="var(--brass)"/>
+            <stop offset=".12" stop-color="var(--vellum)"/>
+            <stop offset=".26" stop-color="var(--brass)"/>
+            <stop offset=".45" stop-color="currentColor"/>
+            <stop offset=".61" stop-color="var(--brass)"/>
+            <stop offset=".79" stop-color="var(--vellum)"/>
+            <stop offset=".94" stop-color="var(--brass)"/>
+            <stop offset="1" stop-color="currentColor"/>
+        </linearGradient>
+        <linearGradient id="mem-lathe" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="currentColor"/>
+            <stop offset=".12" stop-color="var(--brass)"/>
+            <stop offset=".27" stop-color="var(--vellum)"/>
+            <stop offset=".42" stop-color="var(--brass)"/>
+            <stop offset=".8" stop-color="currentColor"/>
+            <stop offset=".95" stop-color="var(--brass)"/>
+            <stop offset="1" stop-color="currentColor"/>
+        </linearGradient>
+        <radialGradient id="mem-glass" cx="42%" cy="45%" r="61%">
+            <stop offset=".52" stop-color="var(--vellum)"/>
+            <stop offset=".85" stop-color="var(--brass)" stop-opacity=".33"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity=".8"/>
+        </radialGradient>
+    </defs>
+
+    <!-- Construction lines and the shadow of the loose sheets. -->
+    <g stroke-width="1.2" opacity=".66">
+        <path stroke-dasharray="22 5 3 5" d="M22 220H546M470 20V434M42 426H571M56 38 564 480"/>
+        <path d="M470 134a225 225 0 0 1-16 212M42 380v90m-20-24h72M440 50h61M464 44l12 12m0-12-12 12M446 136l56-10m-41 100 18-12M35 433l14-14"/>
+        <circle cx="470" cy="220" r="9"/>
+        <circle cx="42" cy="446" r="5"/>
+    </g>
+    <path d="M39 110 350 38l66 58 26 345-16 29-325 21-9-37Z" fill="url(#mem-hatch)" stroke="none"/>
+    <g stroke-width="2.4" fill="var(--vellum)">
+        <path d="M27 110 360 30l85 361-329 86Z"/>
+        <path d="M69 67 416 59l13 398-346 12Z"/>
+    </g>
+    <g stroke-width="1.2">
+        <path d="m34 114 53 229m-51-224 39 157M88 463l335-10-12-378M160 459l189-5"/>
+        <path d="M42 114 341 45l64 22 17 381-328 13Z" fill="url(#mem-hatch)" stroke="none"/>
+    </g>
+    <g transform="rotate(-8 237 240)">
+        <path fill="var(--vellum)" stroke-width="2.8" d="M65 45Q209 50 351 45l53 57-2 334q-162-5-337 1 4-194 0-392Z"/>
+        <path stroke-width="1.25" d="M73 52q112 4 270 0M72 76l2 180-2 173q137-5 322-1l2-306M80 423q52-3 87-2"/>
+        <path d="M346 46q6 30-4 70l62-14-44-5Z" fill="url(#mem-grain)" stroke="none"/>
+        <path d="M351 45q5 17-1 60 34-6 54-3Z" stroke-width="2.2" fill="var(--vellum)"/>
+        <path d="m357 59 1 39 32-2m-31-31 3 12" stroke-width="1.1"/>
+        <path stroke="var(--rouge)" d="M108 63v350m5-351v351" opacity=".65"/>
+        <g stroke-width="1.25" opacity=".72">
+            <path d="M85 115h249M85 148h290M85 181h290M85 214h290M85 247h290M85 280h290M85 313h290M85 346h290M85 379h290M85 412h290"/>
+            <path stroke-width="3.4" d="M126 102h45m-45 34h22m-22 32h27m-27 33h18m-18 33h11m-11 33h19m-19 33h23m-23 33h18m9 0h39m-66 33h30m11 0h21m13 0h46m11 0h9m13 0h49m-183 34h19m10 0h53m13 0h16m10 0h32m18 0h14"/>
+            <path stroke-dasharray="6 4 10 3 2 4" stroke-width="2.2" d="M126 107h90m-90 32h23m-23 33h21m-21 33h16m-16 33h20m-20 33h14m-14 33h31m-31 34h71m-71 32h191m-172 34h174"/>
+        </g>
+        <path stroke-width="1.6" d="M92 99h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8m-8 33h8"/>
+    </g>
+
+    <!-- Engraved cast shadows follow the ferrule and the turned grip. -->
+    <g transform="translate(267 220)">
+        <g transform="translate(-8 17)" fill="url(#mem-hatch)" stroke="none">
+            <circle r="156"/>
+            <circle r="152" cy="5" fill="url(#mem-grain)" opacity=".72"/>
+            <path transform="rotate(41)" d="M123-20h71l13-10h40q71-13 111-6c43 12 43 61-2 72q-53 4-111-6h-41l-15-8h-66Z"/>
+        </g>
+        <g transform="rotate(41)" stroke-width="2.4" fill="url(#mem-lathe)">
+            <path d="M225-22q41 0 78-10c42-10 83-5 84 32-1 37-42 42-84 32q-37-10-78-10Z"/>
+            <path d="M225-22q41 0 78-10c42-10 83-5 84 32-1 37-42 42-84 32q-37-10-78-10Z" stroke="none" fill="var(--rouge)" opacity=".5"/>
+            <g fill="none" stroke-width="1.45">
+                <path d="M238-17c44 2 65-16 104-16q18 0 30 11M245-13q37-4 80-14t55 18M241-8c42-3 68-21 104-12 9 3 12 9 9 12-8 8-32-2-48-1q-23 0-59 6M320-16q33-3 30 6-12-5-30-6Z"/>
+                <path d="M245 1c34-2 62-9 80-5 22 4 41 7 36-6m1-9q24 21-8 26-30-8-51-7t-54 5M249 9c52-9 64-6 94 0q25 6 37-13M242 15c53-12 88-1 109 1q24 1 30-16m-141 18q39-7 68 0t51 2M291 22q53 18 83-5"/>
+                <path stroke="var(--vellum)" opacity=".75" d="M249-11q42-6 61-12m23-2q23-1 27 11m-75 32q55 21 77 9"/>
+            </g>
+            <path d="M349-35c31 14 32 57 0 70l11-2c28-15 28-51 0-66Z"/>
+            <path d="M142-28q15-2 23 9v38q-10 10-23 9Z"/>
+            <rect x="161" y="-22" width="7" height="44" rx="3"/>
+            <path d="M168-17q13 10 29-2v38q-16-12-29-2Z"/>
+            <rect x="194" y="-22" width="7" height="44" rx="3"/>
+            <path d="M201-21q16-2 33-6v54q-15-4-33-6Z"/>
+            <rect x="229" y="-28" width="8" height="56" rx="3"/>
+            <rect x="238" y="-25" width="5" height="50" rx="2"/>
+            <path stroke-width="1.2" fill="none" d="M206-21v42m19-45v48m-10-45v42m-6-39 13 6-13 6 13 6-13 6 13 6-13 6"/>
+        </g>
+
+        <!-- Stepped bezel, milled edge, and a pale polished inner lip. -->
+        <circle cy="4" r="154" stroke-width="3" fill="currentColor"/>
+        <circle r="154" stroke-width="3.4" fill="url(#mem-edge)"/>
+        <circle r="149.5" stroke-width="2"/>
+        <circle r="145" stroke-width="6.3" stroke-dasharray="1.5 3.9"/>
+        <circle r="140" stroke-width="2.5" fill="url(#mem-edge)" transform="rotate(96)"/>
+        <circle r="136" stroke-width="1.8"/>
+        <circle r="131" stroke-width="3" fill="var(--vellum)"/>
+        <circle r="130" fill="url(#mem-glass)"/>
+        <path stroke="var(--vellum)" stroke-width="2.2" d="M-149-25A151 151 0 0 1-26-149M-131-29a134 134 0 0 1 57-83M-65-117l7-4M120 92a151 151 0 0 1-97 57"/>
+        <g fill="var(--brass)" stroke-width="1.7">
+            <circle cx="-102" cy="-102" r="5.5"/>
+            <circle cx="139" cy="-37" r="5.5"/>
+            <circle cx="-37" cy="139" r="5.5"/>
+            <path d="M-106-104l8 4M136-34l6-6M-39 135l4 8"/>
+        </g>
+
+        <!-- The inspected line. The lens magnifies the line but keeps its angle. -->
+        <g transform="rotate(-8)">
+            <g opacity=".62" stroke-width="1.45">
+                <path d="M-76-93q72-7 152 0M-112-46q104-5 224 0M-111 47q113 5 222 0M-74 96q71 8 148 0"/>
+                <path stroke-width="3.8" d="M-85 70h21m11 0h34m14 0h10m16 0h45m10 0h9"/>
+                <path stroke-width="2.1" stroke-dasharray="3 5 10 4 7 3" d="M-85 76H85M-46-107H49M-34 110h66"/>
+            </g>
+            <text y="-60" stroke="none" fill="currentColor" font-family="monospace" font-size="22" text-anchor="middle">src/auth.rs</text>
+            <g font-weight="bold" font-size="75" text-anchor="middle" stroke="none" fill="currentColor">
+                <text class="mem-before" y="24">3600</text>
+                <text class="mem-after" y="24" fill="var(--rouge)">86400</text>
+            </g>
+            <path d="M-104-29h-8v58h8m208-58h8v58h-8M-92 38q85-5 186 1" stroke="var(--rouge)" stroke-width="2.9"/>
+        </g>
+        <g stroke="var(--vellum)">
+            <path fill="var(--vellum)" stroke="none" opacity=".55" d="M-113-37Q-91-115-13-114q-60 10-100 77Z"/>
+            <path opacity=".85" stroke-width="5" d="M-116-38a122 122 0 0 1 72-76m15-4 12-2"/>
+            <path stroke-width="1.8" d="M-113-28q3-27 24-47M-78-86q14-15 31-20M119 31q-8 42-57 75M103 54q-10 18-21 27"/>
+        </g>
+    </g>
+</g>
