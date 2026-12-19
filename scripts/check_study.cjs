@@ -657,6 +657,71 @@ async function main() {
       await page.click('#handnote[open] a[href="/zh/projects/repolens-rs/memory/"]');
       assert(await page.isVisible('#run-command'));
     }, { javaScriptEnabled: false });
+
+    await test('pre-paint study layout matches settled frame before study.js executes', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      await page.addInitScript(() => {
+        window.__clsShifts = [];
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) {
+            if (!e.hadRecentInput) window.__clsShifts.push(e.value);
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyStage');
+      await page.waitForTimeout(200);
+      const before = await page.evaluate(() => ({
+        headerPos: getComputedStyle(document.querySelector('.site-header')).position,
+        mainTop: Math.round(document.getElementById('main').getBoundingClientRect().top),
+        worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+        worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+      }));
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(200);
+      const after = await page.evaluate(() => ({
+        headerPos: getComputedStyle(document.querySelector('.site-header')).position,
+        mainTop: Math.round(document.getElementById('main').getBoundingClientRect().top),
+        worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+        worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        totalShift: window.__clsShifts.reduce((a, b) => a + b, 0),
+      }));
+      assert.equal(before.headerPos, 'fixed');
+      assert.equal(before.mainTop, 0);
+      assert.equal(after.mainTop, 0);
+      assert(Math.abs(before.worldLeft - after.worldLeft) <= 1, `worldLeft drifted: ${before.worldLeft} -> ${after.worldLeft}`);
+      assert(Math.abs(before.worldWidth - after.worldWidth) <= 1, `worldWidth drifted: ${before.worldWidth} -> ${after.worldWidth}`);
+      assert(after.totalShift < 0.01, `unexpected layout shift: ${after.totalShift}`);
+    }, { viewport: { width: 1350, height: 940 } });
+
+    await test('theme-aware study preload requests only the active scene', async page => {
+      const checkScene = async (colorScheme, storedTheme, expected, forbidden) => {
+        const ctx = await browser.newContext({ viewport: { width: 412, height: 823 }, colorScheme });
+        const p = await ctx.newPage();
+        const requested = [];
+        p.on('request', req => {
+          if (req.url().includes('/assets/img/study-')) requested.push(new URL(req.url()).pathname);
+        });
+        if (storedTheme) {
+          await p.addInitScript(t => { localStorage.setItem('frankxue.theme', t); }, storedTheme);
+        }
+        await p.goto(new URL('', base).href, { waitUntil: 'networkidle' });
+        const preloadHref = await p.evaluate(() => {
+          const el = document.querySelector('link[rel="preload"][as="image"]');
+          return el ? { href: el.getAttribute('href'), fp: el.fetchPriority } : null;
+        });
+        await ctx.close();
+        assert.deepEqual(preloadHref, { href: expected, fp: 'high' });
+        assert(requested.includes(expected), `missing ${expected} in ${requested}`);
+        assert(!requested.includes(forbidden), `unexpectedly requested ${forbidden} in ${requested}`);
+      };
+      await checkScene('light', null, '/assets/img/study-day.webp', '/assets/img/study-night.webp');
+      await checkScene('dark', null, '/assets/img/study-night.webp', '/assets/img/study-day.webp');
+      await checkScene('light', 'dark', '/assets/img/study-night.webp', '/assets/img/study-day.webp');
+    });
   } finally {
     await browser.close();
   }
