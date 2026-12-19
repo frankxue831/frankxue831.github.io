@@ -722,6 +722,87 @@ async function main() {
       await checkScene('dark', null, '/assets/img/study-night.webp', '/assets/img/study-day.webp');
       await checkScene('light', 'dark', '/assets/img/study-night.webp', '/assets/img/study-day.webp');
     });
+
+    await test('delayed study.js hides closed archive from focus and replays early cabinet click', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyShutter');
+      await page.waitForTimeout(150);
+      const archiveVis = await page.locator('#studyArchive').evaluate(el => getComputedStyle(el).visibility);
+      assert.equal(archiveVis, 'hidden', 'closed archive must be non-focusable while study.js is pending');
+      await page.click('#studyShutter');
+      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(200);
+      assert.equal(await page.locator('#studyCabinet').evaluate(el => el.classList.contains('is-open')), true);
+      assert.equal(await page.locator('#studyArchive').evaluate(el => el.inert), false);
+    }, { viewport: { width: 1350, height: 940 } });
+
+    await test('study.js arriving after 3s watchdog stays stably in flow fallback', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyStage');
+      await page.waitForTimeout(3300);
+      const afterTimeout = await page.evaluate(() => ({
+        timedOut: document.documentElement.getAttribute('data-study-timed-out'),
+        htmlHasStudy: document.documentElement.classList.contains('has-study'),
+        bodyHasStudy: document.body.classList.contains('has-study'),
+      }));
+      assert.equal(afterTimeout.timedOut, 'true');
+      assert.equal(afterTimeout.htmlHasStudy, false);
+      assert.equal(afterTimeout.bodyHasStudy, false);
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(250);
+      const afterLateLoad = await page.evaluate(() => ({
+        htmlHasStudy: document.documentElement.classList.contains('has-study'),
+        bodyHasStudy: document.body.classList.contains('has-study'),
+        shutterDisplay: getComputedStyle(document.getElementById('studyShutter')).display,
+      }));
+      assert.equal(afterLateLoad.htmlHasStudy, false, 'late study.js must not re-enable enhanced layout after timeout');
+      assert.equal(afterLateLoad.bodyHasStudy, false);
+      assert.equal(afterLateLoad.shutterDisplay, 'none');
+    }, { viewport: { width: 1350, height: 940 } });
+
+    await test('container-width crop breakpoint matches study.js around 700px with scrollbar', async page => {
+      for (const vpWidth of [700, 710, 720]) {
+        const ctx = await browser.newContext({ viewport: { width: vpWidth, height: 720 } });
+        const p = await ctx.newPage();
+        // Force a 15px gutter on #studyStage at 710px to emulate classic scrollbar reducing clientWidth to 695px
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyStage');
+        if (vpWidth === 710) {
+          await p.evaluate(() => { document.getElementById('studyStage').style.width = '695px'; });
+        }
+        await p.waitForTimeout(150);
+        const before = await p.evaluate(() => ({
+          stageW: document.getElementById('studyStage').clientWidth,
+          worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+          worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        }));
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(150);
+        const after = await p.evaluate(() => ({
+          stageW: document.getElementById('studyStage').clientWidth,
+          worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+          worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        }));
+        await ctx.close();
+        assert(Math.abs(before.worldLeft - after.worldLeft) <= 1,
+          `vp=${vpWidth} (stageW=${before.stageW}): worldLeft drifted ${before.worldLeft} -> ${after.worldLeft}`);
+        assert(Math.abs(before.worldWidth - after.worldWidth) <= 1,
+          `vp=${vpWidth} (stageW=${before.stageW}): worldWidth drifted ${before.worldWidth} -> ${after.worldWidth}`);
+      }
+    });
   } finally {
     await browser.close();
   }

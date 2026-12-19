@@ -16,7 +16,7 @@
         Header-only protections (X-Frame-Options, frame-ancestors, HSTS,
         X-Content-Type-Options, Permissions-Policy, COOP/COEP) are not
         achievable on GitHub Pages. {%- endcomment -%}
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZxxgnGJ7Qx+3QBxwfDghlqEhUO3YeUW9CCHOxotnYUA=' 'sha256-zylkJO+XS94Mjx6qne/wf7HzYDOfXGN9afEu0l1Fw9k='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZxxgnGJ7Qx+3QBxwfDghlqEhUO3YeUW9CCHOxotnYUA=' 'sha256-jPIgYbFqkdiFVgOeOp45IAUX2JCwALdh6gpfguoL/T0='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
   /* Theme gate — runs before paint, no external deps.
      Resolves the reader's preference (localStorage > prefers-color-scheme),
@@ -76,8 +76,21 @@
         el.classList.add('has-study');
         var hasBook = 'HTMLDialogElement' in window && 'showModal' in HTMLDialogElement.prototype;
         if (hasBook) el.classList.add('has-study-book');
+        var onEarlyClick = function (ev) {
+          if (el.getAttribute('data-study-ready') === 'true' ||
+              el.getAttribute('data-study-timed-out') === 'true') {
+            document.removeEventListener('click', onEarlyClick, true);
+            return;
+          }
+          var t = ev.target && ev.target.closest && ev.target.closest('#studyShutter, #studyPlaque');
+          if (t) el.setAttribute('data-study-open', '1');
+        };
+        document.addEventListener('click', onEarlyClick, true);
         window.setTimeout(function () {
+          document.removeEventListener('click', onEarlyClick, true);
           if (el.getAttribute('data-study-ready') !== 'true') {
+            el.setAttribute('data-study-timed-out', 'true');
+            el.removeAttribute('data-study-open');
             el.classList.remove('has-study', 'has-study-book');
           }
         }, 3000);

@@ -3272,7 +3272,7 @@ body.has-study .study__world {
     );
     top: calc((100cqh - var(--scene-h)) / 2);
 }
-@media (max-width: 700px) {
+@container (width < 701px) {
     html.has-study .study__world,
     body.has-study .study__world {
         --scene-desired-left: calc(50cqw - var(--scene-w) * 0.822);
@@ -3980,13 +3980,17 @@ html:not(.has-study) body:not(.has-study) .study-archive__item { opacity: 1; tra
 .study__world { transform-origin: 0 0; }
 .page--home :is(#journal, #fromPhone, #fromCabinet, #closeup, #closeup *)[hidden] { display: none; }
 /* Reserve the exact box of notebook entries before deferred study.js removes
-   [hidden], preventing late shifts inside the cabinet or mobile HUD. */
+   [hidden], preventing late shifts inside the cabinet or mobile HUD. Also keep
+   closed cabinet links out of keyboard tab order until study.js sets inert. */
+html.has-study body.page--home:not(.has-study) #studyArchive {
+    visibility: hidden;
+}
 html.has-study-book body.page--home:not(.has-study) #fromCabinet[hidden] {
     display: block;
     visibility: hidden;
     pointer-events: none;
 }
-@media (max-width: 700px) {
+@container (width < 701px) {
     html.has-study-book body.page--home:not(.has-study) #fromPhone[hidden] {
         display: inline-flex;
         visibility: hidden;

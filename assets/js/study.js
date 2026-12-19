@@ -6,7 +6,8 @@
 (() => {
   'use strict';
   const stage = document.getElementById('studyStage');
-  if (!stage || !('inert' in HTMLElement.prototype)) return;
+  if (!stage || !('inert' in HTMLElement.prototype) ||
+      document.documentElement.getAttribute('data-study-timed-out') === 'true') return;
 
   const world = document.getElementById('studyWorld');
   const cabinet = document.getElementById('studyCabinet');
@@ -155,7 +156,9 @@
   window.addEventListener('resize', scheduleFit);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleFit).observe(stage);
 
-  setOpen(false, false, true);
+  const openNow = document.documentElement.getAttribute('data-study-open') === '1';
+  document.documentElement.removeAttribute('data-study-open');
+  setOpen(openNow, openNow, true);
   document.documentElement.classList.add('has-study');
   document.documentElement.setAttribute('data-study-ready', 'true');
   document.body.classList.add('has-study');
