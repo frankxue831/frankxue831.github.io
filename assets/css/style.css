@@ -3990,6 +3990,11 @@ html.has-study-book body.page--home:not(.has-study) #fromCabinet[hidden] {
     visibility: hidden;
     pointer-events: none;
 }
+html.has-study-book.has-study-phone body.page--home:not(.has-study) #fromPhone[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+    pointer-events: none;
+}
 @container (width < 701px) {
     html.has-study-book body.page--home:not(.has-study) #fromPhone[hidden] {
         display: inline-flex;

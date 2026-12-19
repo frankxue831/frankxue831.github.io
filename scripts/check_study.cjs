@@ -821,6 +821,57 @@ async function main() {
           `vp=${vpWidth} (stageW=${before.stageW}): worldWidth drifted ${before.worldWidth} -> ${after.worldWidth}`);
       }
     });
+
+    await test('cropped wide/short viewports reserve #fromPhone before study.js runs', async page => {
+      for (const vp of [{ width: 768, height: 1024 }, { width: 1280, height: 420 }]) {
+        const ctx = await browser.newContext({ viewport: vp });
+        const p = await ctx.newPage();
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyEpigraph');
+        await p.waitForTimeout(150);
+        const before = await p.evaluate(() => ({
+          hasPhoneClass: document.documentElement.classList.contains('has-study-phone'),
+          epigraphTop: Math.round(document.getElementById('studyEpigraph').getBoundingClientRect().top),
+        }));
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(150);
+        const after = await p.evaluate(() => ({
+          phoneHidden: document.getElementById('fromPhone').hidden,
+          epigraphTop: Math.round(document.getElementById('studyEpigraph').getBoundingClientRect().top),
+        }));
+        await ctx.close();
+        assert.equal(before.hasPhoneClass, true, `${vp.width}x${vp.height}: missing has-study-phone`);
+        assert.equal(after.phoneHidden, false, `${vp.width}x${vp.height}: expected #fromPhone visible`);
+        assert(Math.abs(before.epigraphTop - after.epigraphTop) <= 1,
+          `${vp.width}x${vp.height}: HUD epigraph shifted ${before.epigraphTop} -> ${after.epigraphTop}`);
+      }
+    });
+
+    await test('early #studyPlaque toggle cancels queued open before study.js runs', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyPlaque');
+      await page.waitForTimeout(150);
+      await page.click('#studyPlaque');
+      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
+      await page.click('#studyPlaque');
+      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), null);
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(150);
+      const state = await page.evaluate(() => ({
+        isOpen: document.getElementById('studyCabinet').classList.contains('is-open'),
+        inert: document.getElementById('studyArchive').inert,
+      }));
+      assert.equal(state.isOpen, false, 'double plaque toggle should leave cabinet closed');
+      assert.equal(state.inert, true, 'closed archive should remain inert');
+    }, { viewport: { width: 1350, height: 940 } });
   } finally {
     await browser.close();
   }
