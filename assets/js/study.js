@@ -26,7 +26,7 @@
   let resizeFrame = 0;
 
   const fitScene = () => {
-    const width = stage.clientWidth || window.innerWidth;
+    const width = stage.getBoundingClientRect().width || stage.clientWidth || window.innerWidth;
     const height = stage.clientHeight || window.innerHeight;
     const scale = Math.min(Math.max(width / 1672, height / 941), (width - 48) / (1672 * 0.208));
     const worldW = 1672 * scale;
@@ -158,10 +158,10 @@
 
   const openNow = document.documentElement.getAttribute('data-study-open') === '1';
   document.documentElement.removeAttribute('data-study-open');
-  setOpen(openNow, openNow, true);
   document.documentElement.classList.add('has-study');
   document.documentElement.setAttribute('data-study-ready', 'true');
   document.body.classList.add('has-study');
+  setOpen(openNow, openNow, true);
   fitScene();
 })();
 

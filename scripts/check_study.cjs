@@ -723,23 +723,39 @@ async function main() {
       await checkScene('light', 'dark', '/assets/img/study-night.webp', '/assets/img/study-day.webp');
     });
 
-    await test('delayed study.js hides closed archive from focus and replays early cabinet click', async page => {
-      let releaseStudy;
-      const held = new Promise(resolve => { releaseStudy = resolve; });
-      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
-      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
-      await page.waitForSelector('#studyShutter');
-      await page.waitForTimeout(150);
-      const archiveVis = await page.locator('#studyArchive').evaluate(el => getComputedStyle(el).visibility);
-      assert.equal(archiveVis, 'hidden', 'closed archive must be non-focusable while study.js is pending');
-      await page.click('#studyShutter');
-      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
-      releaseStudy();
-      await nav;
-      await page.waitForTimeout(200);
-      assert.equal(await page.locator('#studyCabinet').evaluate(el => el.classList.contains('is-open')), true);
-      assert.equal(await page.locator('#studyArchive').evaluate(el => el.inert), false);
-    }, { viewport: { width: 1350, height: 940 } });
+    await test('delayed study.js hides closed archive from focus and replays early cabinet click/key', async page => {
+      for (const trigger of ['click', 'Enter', 'Space']) {
+        const ctx = await browser.newContext({ viewport: { width: 1350, height: 940 } });
+        const p = await ctx.newPage();
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyShutter');
+        await p.waitForTimeout(150);
+        const archiveVis = await p.locator('#studyArchive').evaluate(el => getComputedStyle(el).visibility);
+        assert.equal(archiveVis, 'hidden', 'closed archive must be non-focusable while study.js is pending');
+        if (trigger === 'click') {
+          await p.click('#studyShutter');
+        } else {
+          await p.focus('#studyShutter');
+          await p.keyboard.press(trigger);
+        }
+        assert.equal(await p.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(200);
+        const state = await p.evaluate(() => ({
+          isOpen: document.getElementById('studyCabinet').classList.contains('is-open'),
+          inert: document.getElementById('studyArchive').inert,
+          focusedFirst: document.activeElement === document.querySelector('#studyArchive a'),
+        }));
+        await ctx.close();
+        assert.equal(state.isOpen, true, `${trigger}: cabinet did not open`);
+        assert.equal(state.inert, false, `${trigger}: archive remained inert`);
+        assert.equal(state.focusedFirst, true, `${trigger}: focus did not land on first archive link`);
+      }
+    });
 
     await test('study.js arriving after 3s watchdog stays stably in flow fallback', async page => {
       let releaseStudy;
@@ -781,6 +797,8 @@ async function main() {
         await p.waitForSelector('#studyStage');
         if (vpWidth === 710) {
           await p.evaluate(() => { document.getElementById('studyStage').style.width = '695px'; });
+        } else if (vpWidth === 720) {
+          await p.evaluate(() => { document.getElementById('studyStage').style.width = '700.75px'; });
         }
         await p.waitForTimeout(150);
         const before = await p.evaluate(() => ({
