@@ -16,7 +16,7 @@
         Header-only protections (X-Frame-Options, frame-ancestors, HSTS,
         X-Content-Type-Options, Permissions-Policy, COOP/COEP) are not
         achievable on GitHub Pages. {%- endcomment -%}
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y5SPrSlmZ1E/1ZwkCJM8CtVOKWtyav1fJ2Z7hYiU5Qk=' 'sha256-RDRBZAaGuCDDjd2WCMm5Koarjk7IRgOxCivEo5GV8LA='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y5SPrSlmZ1E/1ZwkCJM8CtVOKWtyav1fJ2Z7hYiU5Qk=' 'sha256-CGd70dGCqz8ayb4HTstyQoApwq7cJUXfgalxUyMvGzw='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
   /* Theme gate — runs before paint, no external deps.
      Resolves the reader's preference (localStorage > prefers-color-scheme),
@@ -38,29 +38,6 @@
       }
       el.setAttribute('data-theme', effective);
     } catch (e) { /* fail open: CSS @media (prefers-color-scheme) handles it */ }
-  })();
-</script>
-<script>
-  /* Motion enable-gate — runs before paint, no external deps.
-     Adds `motion` to <html> ONLY when motion is allowed AND the reveal
-     observer is supported, so the CSS hidden-state for `.reveal` applies
-     before first paint (no FOUC). Fails open on any error. A watchdog
-     strips `motion` if reveal.js never signals ready (blocked/failed load),
-     so content can never stay stuck hidden. */
-  (function () {
-    try {
-      var el = document.documentElement;
-      var mq = window.matchMedia;
-      var reduce = mq && mq('(prefers-reduced-motion: reduce)').matches;
-      if (!reduce && 'IntersectionObserver' in window) {
-        el.classList.add('motion');
-        window.setTimeout(function () {
-          if (el.getAttribute('data-reveal-ready') !== 'true') {
-            el.classList.remove('motion');
-          }
-        }, 3000);
-      }
-    } catch (e) { /* fail open: no motion class => content visible */ }
   })();
 </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -150,4 +127,86 @@
     {% endif %}
 
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+<script>
+  /* Motion + home study pre-paint gate — placed after style.css (still before
+     <body>/first paint) so style.css and the two preloaded Latin fonts finish
+     without bandwidth contention from the hero image or deferred scripts.
+     1. Adds `motion` to <html> when motion is allowed and IntersectionObserver
+        is supported, with a 3s watchdog if reveal.js never signals ready.
+     2. On the home pages (/ and /zh/), preloads the active theme's study scene
+        at high priority and adds `has-study` when `inert` is supported so the
+        fixed overlay header and container-sized stage match study.js on frame 1
+        (zero CLS), with early cabinet-click capture and a stable 3s watchdog. */
+  (function () {
+    try {
+      var el = document.documentElement;
+      var mq = window.matchMedia;
+      var reduce = mq && mq('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && 'IntersectionObserver' in window) {
+        el.classList.add('motion');
+        window.setTimeout(function () {
+          if (el.getAttribute('data-reveal-ready') !== 'true') {
+            el.classList.remove('motion');
+          }
+        }, 3000);
+      }
+      var p = location.pathname;
+      if (p === '/' || p === '/zh/' || p === '/index.html' || p === '/zh/index.html') {
+        var theme = el.getAttribute('data-theme');
+        var isDark = theme ? theme === 'dark' : !!(mq && mq('(prefers-color-scheme: dark)').matches);
+        var preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = isDark ? '/assets/img/study-night.webp' : '/assets/img/study-day.webp';
+        preload.fetchPriority = 'high';
+        document.head.appendChild(preload);
+        if ('inert' in HTMLElement.prototype) {
+          el.classList.add('has-study');
+          var hasBook = 'HTMLDialogElement' in window && 'showModal' in HTMLDialogElement.prototype;
+          if (hasBook) {
+            el.classList.add('has-study-book');
+            var vw = window.innerWidth || 0;
+            var ih = window.innerHeight || 0;
+            var vh = ih > 580 ? ih : 580;
+            if (vw > 0 && ih > 0) {
+              var sc = Math.min(Math.max(vw / 1672, vh / 941), (vw - 48) / (1672 * 0.208));
+              var ww = 1672 * sc;
+              var wh = 941 * sc;
+              var dl = vw < 701 ? vw / 2 - ww * 0.822 : (vw - ww) / 2;
+              var wx = Math.min(Math.max(dl, 24 - ww * 0.719), vw - 24 - ww * 0.927);
+              var wy = (vh - wh) / 2;
+              if (wx + 525 * sc < Math.max(110, sc * 100) || wy + 640 * sc > ih - 70) {
+                el.classList.add('has-study-phone');
+              }
+            }
+          }
+          var onEarlyClick = function (ev) {
+            if (el.getAttribute('data-study-ready') === 'true' ||
+                el.getAttribute('data-study-timed-out') === 'true') {
+              document.removeEventListener('click', onEarlyClick, true);
+              return;
+            }
+            var t = ev.target && ev.target.closest && ev.target.closest('#studyShutter, #studyPlaque');
+            if (t) {
+              if (t.id === 'studyPlaque' && el.getAttribute('data-study-open') === '1') {
+                el.removeAttribute('data-study-open');
+              } else {
+                el.setAttribute('data-study-open', '1');
+              }
+            }
+          };
+          document.addEventListener('click', onEarlyClick, true);
+          window.setTimeout(function () {
+            document.removeEventListener('click', onEarlyClick, true);
+            if (el.getAttribute('data-study-ready') !== 'true') {
+              el.setAttribute('data-study-timed-out', 'true');
+              el.removeAttribute('data-study-open');
+              el.classList.remove('has-study', 'has-study-book', 'has-study-phone');
+            }
+          }, 3000);
+        }
+      }
+    } catch (e) { /* fail open: no motion/has-study class => flow fallback */ }
+  })();
+</script>
 </head>

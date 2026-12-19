@@ -657,6 +657,221 @@ async function main() {
       await page.click('#handnote[open] a[href="/zh/projects/repolens-rs/memory/"]');
       assert(await page.isVisible('#run-command'));
     }, { javaScriptEnabled: false });
+
+    await test('pre-paint study layout matches settled frame before study.js executes', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      await page.addInitScript(() => {
+        window.__clsShifts = [];
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) {
+            if (!e.hadRecentInput) window.__clsShifts.push(e.value);
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyStage');
+      await page.waitForTimeout(200);
+      const before = await page.evaluate(() => ({
+        headerPos: getComputedStyle(document.querySelector('.site-header')).position,
+        mainTop: Math.round(document.getElementById('main').getBoundingClientRect().top),
+        worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+        worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+      }));
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(200);
+      const after = await page.evaluate(() => ({
+        headerPos: getComputedStyle(document.querySelector('.site-header')).position,
+        mainTop: Math.round(document.getElementById('main').getBoundingClientRect().top),
+        worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+        worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        totalShift: window.__clsShifts.reduce((a, b) => a + b, 0),
+      }));
+      assert.equal(before.headerPos, 'fixed');
+      assert.equal(before.mainTop, 0);
+      assert.equal(after.mainTop, 0);
+      assert(Math.abs(before.worldLeft - after.worldLeft) <= 1, `worldLeft drifted: ${before.worldLeft} -> ${after.worldLeft}`);
+      assert(Math.abs(before.worldWidth - after.worldWidth) <= 1, `worldWidth drifted: ${before.worldWidth} -> ${after.worldWidth}`);
+      assert(after.totalShift < 0.01, `unexpected layout shift: ${after.totalShift}`);
+    }, { viewport: { width: 1350, height: 940 } });
+
+    await test('theme-aware study preload requests only the active scene', async page => {
+      const checkScene = async (colorScheme, storedTheme, expected, forbidden) => {
+        const ctx = await browser.newContext({ viewport: { width: 412, height: 823 }, colorScheme });
+        const p = await ctx.newPage();
+        const requested = [];
+        p.on('request', req => {
+          if (req.url().includes('/assets/img/study-')) requested.push(new URL(req.url()).pathname);
+        });
+        if (storedTheme) {
+          await p.addInitScript(t => { localStorage.setItem('frankxue.theme', t); }, storedTheme);
+        }
+        await p.goto(new URL('', base).href, { waitUntil: 'networkidle' });
+        const preloadHref = await p.evaluate(() => {
+          const el = document.querySelector('link[rel="preload"][as="image"]');
+          return el ? { href: el.getAttribute('href'), fp: el.fetchPriority } : null;
+        });
+        await ctx.close();
+        assert.deepEqual(preloadHref, { href: expected, fp: 'high' });
+        assert(requested.includes(expected), `missing ${expected} in ${requested}`);
+        assert(!requested.includes(forbidden), `unexpectedly requested ${forbidden} in ${requested}`);
+      };
+      await checkScene('light', null, '/assets/img/study-day.webp', '/assets/img/study-night.webp');
+      await checkScene('dark', null, '/assets/img/study-night.webp', '/assets/img/study-day.webp');
+      await checkScene('light', 'dark', '/assets/img/study-night.webp', '/assets/img/study-day.webp');
+    });
+
+    await test('delayed study.js hides closed archive from focus and replays early cabinet click/key', async page => {
+      for (const trigger of ['click', 'Enter', 'Space']) {
+        const ctx = await browser.newContext({ viewport: { width: 1350, height: 940 } });
+        const p = await ctx.newPage();
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyShutter');
+        await p.waitForTimeout(150);
+        const archiveVis = await p.locator('#studyArchive').evaluate(el => getComputedStyle(el).visibility);
+        assert.equal(archiveVis, 'hidden', 'closed archive must be non-focusable while study.js is pending');
+        if (trigger === 'click') {
+          await p.click('#studyShutter');
+        } else {
+          await p.focus('#studyShutter');
+          await p.keyboard.press(trigger);
+        }
+        assert.equal(await p.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(200);
+        const state = await p.evaluate(() => ({
+          isOpen: document.getElementById('studyCabinet').classList.contains('is-open'),
+          inert: document.getElementById('studyArchive').inert,
+          focusedFirst: document.activeElement === document.querySelector('#studyArchive a'),
+        }));
+        await ctx.close();
+        assert.equal(state.isOpen, true, `${trigger}: cabinet did not open`);
+        assert.equal(state.inert, false, `${trigger}: archive remained inert`);
+        assert.equal(state.focusedFirst, true, `${trigger}: focus did not land on first archive link`);
+      }
+    });
+
+    await test('study.js arriving after 3s watchdog stays stably in flow fallback', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyStage');
+      await page.waitForTimeout(3300);
+      const afterTimeout = await page.evaluate(() => ({
+        timedOut: document.documentElement.getAttribute('data-study-timed-out'),
+        htmlHasStudy: document.documentElement.classList.contains('has-study'),
+        bodyHasStudy: document.body.classList.contains('has-study'),
+      }));
+      assert.equal(afterTimeout.timedOut, 'true');
+      assert.equal(afterTimeout.htmlHasStudy, false);
+      assert.equal(afterTimeout.bodyHasStudy, false);
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(250);
+      const afterLateLoad = await page.evaluate(() => ({
+        htmlHasStudy: document.documentElement.classList.contains('has-study'),
+        bodyHasStudy: document.body.classList.contains('has-study'),
+        shutterDisplay: getComputedStyle(document.getElementById('studyShutter')).display,
+      }));
+      assert.equal(afterLateLoad.htmlHasStudy, false, 'late study.js must not re-enable enhanced layout after timeout');
+      assert.equal(afterLateLoad.bodyHasStudy, false);
+      assert.equal(afterLateLoad.shutterDisplay, 'none');
+    }, { viewport: { width: 1350, height: 940 } });
+
+    await test('container-width crop breakpoint matches study.js around 700px with scrollbar', async page => {
+      for (const vpWidth of [700, 710, 720]) {
+        const ctx = await browser.newContext({ viewport: { width: vpWidth, height: 720 } });
+        const p = await ctx.newPage();
+        // Force a 15px gutter on #studyStage at 710px to emulate classic scrollbar reducing clientWidth to 695px
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyStage');
+        if (vpWidth === 710) {
+          await p.evaluate(() => { document.getElementById('studyStage').style.width = '695px'; });
+        } else if (vpWidth === 720) {
+          await p.evaluate(() => { document.getElementById('studyStage').style.width = '700.75px'; });
+        }
+        await p.waitForTimeout(150);
+        const before = await p.evaluate(() => ({
+          stageW: document.getElementById('studyStage').clientWidth,
+          worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+          worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        }));
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(150);
+        const after = await p.evaluate(() => ({
+          stageW: document.getElementById('studyStage').clientWidth,
+          worldLeft: Math.round(document.getElementById('studyWorld').getBoundingClientRect().left),
+          worldWidth: Math.round(document.getElementById('studyWorld').getBoundingClientRect().width),
+        }));
+        await ctx.close();
+        assert(Math.abs(before.worldLeft - after.worldLeft) <= 1,
+          `vp=${vpWidth} (stageW=${before.stageW}): worldLeft drifted ${before.worldLeft} -> ${after.worldLeft}`);
+        assert(Math.abs(before.worldWidth - after.worldWidth) <= 1,
+          `vp=${vpWidth} (stageW=${before.stageW}): worldWidth drifted ${before.worldWidth} -> ${after.worldWidth}`);
+      }
+    });
+
+    await test('cropped wide/short viewports reserve #fromPhone before study.js runs', async page => {
+      for (const vp of [{ width: 768, height: 1024 }, { width: 1280, height: 420 }]) {
+        const ctx = await browser.newContext({ viewport: vp });
+        const p = await ctx.newPage();
+        let releaseStudy;
+        const held = new Promise(resolve => { releaseStudy = resolve; });
+        await p.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+        const nav = p.goto(new URL('', base).href, { waitUntil: 'load' });
+        await p.waitForSelector('#studyEpigraph');
+        await p.waitForTimeout(150);
+        const before = await p.evaluate(() => ({
+          hasPhoneClass: document.documentElement.classList.contains('has-study-phone'),
+          epigraphTop: Math.round(document.getElementById('studyEpigraph').getBoundingClientRect().top),
+        }));
+        releaseStudy();
+        await nav;
+        await p.waitForTimeout(150);
+        const after = await p.evaluate(() => ({
+          phoneHidden: document.getElementById('fromPhone').hidden,
+          epigraphTop: Math.round(document.getElementById('studyEpigraph').getBoundingClientRect().top),
+        }));
+        await ctx.close();
+        assert.equal(before.hasPhoneClass, true, `${vp.width}x${vp.height}: missing has-study-phone`);
+        assert.equal(after.phoneHidden, false, `${vp.width}x${vp.height}: expected #fromPhone visible`);
+        assert(Math.abs(before.epigraphTop - after.epigraphTop) <= 1,
+          `${vp.width}x${vp.height}: HUD epigraph shifted ${before.epigraphTop} -> ${after.epigraphTop}`);
+      }
+    });
+
+    await test('early #studyPlaque toggle cancels queued open before study.js runs', async page => {
+      let releaseStudy;
+      const held = new Promise(resolve => { releaseStudy = resolve; });
+      await page.route('**/assets/js/study.js', async route => { await held; await route.continue(); });
+      const nav = page.goto(new URL('', base).href, { waitUntil: 'load' });
+      await page.waitForSelector('#studyPlaque');
+      await page.waitForTimeout(150);
+      await page.click('#studyPlaque');
+      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), '1');
+      await page.click('#studyPlaque');
+      assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-study-open')), null);
+      releaseStudy();
+      await nav;
+      await page.waitForTimeout(150);
+      const state = await page.evaluate(() => ({
+        isOpen: document.getElementById('studyCabinet').classList.contains('is-open'),
+        inert: document.getElementById('studyArchive').inert,
+      }));
+      assert.equal(state.isOpen, false, 'double plaque toggle should leave cabinet closed');
+      assert.equal(state.inert, true, 'closed archive should remain inert');
+    }, { viewport: { width: 1350, height: 940 } });
   } finally {
     await browser.close();
   }
