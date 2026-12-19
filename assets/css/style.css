@@ -3145,7 +3145,10 @@ body.lang-zh .explainer-detail li { line-height: 1.75; }
 
 /* Fixed header on JS-enhanced home page: transparent stone-arch wash over
    the study, transitioning seamlessly to the solid stone lintel bar once
-   scrolled past the fold (zero light/dark flash, zero layout jump). */
+   scrolled past the fold (zero light/dark flash, zero layout jump).
+   `html.has-study` is set by the pre-paint gate before first paint so the
+   header and stage never jump when deferred study.js executes. */
+html.has-study body.page--home .site-header,
 body.page--home.has-study .site-header {
     position: fixed;
     top: 0;
@@ -3155,6 +3158,7 @@ body.page--home.has-study .site-header {
                 border-color var(--dur) var(--ease),
                 backdrop-filter var(--dur) var(--ease);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .site-header,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-header {
     background: linear-gradient(rgba(30, 21, 14, 0.56), rgba(30, 21, 14, 0.22) 68%, transparent);
     background-clip: padding-box;
@@ -3163,50 +3167,66 @@ body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-header {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
+html[data-theme="dark"].has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .site-header,
 [data-theme="dark"] body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-header {
     background: linear-gradient(rgba(8, 15, 24, 0.68), rgba(8, 15, 24, 0.28) 68%, transparent);
     background-clip: padding-box;
     background-repeat: no-repeat;
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .site-mark__name,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__name {
     color: var(--study-ivory);
     text-shadow: 0 1px 10px rgba(10, 8, 5, 0.55);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .site-mark__glyph,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .site-mark__glyph {
     color: var(--stone-gold);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .nav-toggle__bar,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .nav-toggle__bar {
     background: var(--study-ivory);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch {
     color: rgba(246, 239, 226, 0.72);
     text-shadow: 0 1px 8px rgba(10, 8, 5, 0.55);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch .lang-opt.is-active,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .primary-nav__link--switch .lang-opt.is-active {
     color: var(--study-ivory);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .theme-toggle,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .theme-toggle {
     color: var(--study-ivory);
 }
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .theme-toggle:hover,
+html.has-study body.page--home:not(.study-scrolled):not(.is-nav-open) .theme-toggle:focus-visible,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .theme-toggle:hover,
 body.page--home.has-study:not(.study-scrolled):not(.is-nav-open) .theme-toggle:focus-visible {
     color: var(--study-brass-bright);
     background: rgba(246, 239, 226, 0.12);
 }
 @media (min-width: 760px) {
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link {
         color: rgba(246, 239, 226, 0.88);
         text-shadow: 0 1px 8px rgba(10, 8, 5, 0.52);
     }
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link:hover,
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link:focus-visible,
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link[aria-current="page"],
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link:hover,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link:focus-visible,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link[aria-current="page"] {
         color: var(--study-ivory);
     }
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link::after,
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__link[aria-current="page"]::after,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link::after,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__link[aria-current="page"]::after {
         background: var(--stone-brass);
     }
+    html.has-study body.page--home:not(.study-scrolled) .primary-nav__item--switch,
     body.page--home.has-study:not(.study-scrolled) .primary-nav__item--switch {
         border-left-color: rgba(246, 239, 226, 0.28);
     }
@@ -3232,6 +3252,31 @@ body.page--home .hero {
     position: absolute;
     width: 100%;
     height: 100%;
+}
+/* Mirror study.js fitScene() in pure CSS before deferred study.js runs, so
+   #studyWorld and the walnut cabinet paint at their exact coordinates on frame 1. */
+html.has-study .study,
+body.has-study .study {
+    container-type: size;
+}
+html.has-study .study__world,
+body.has-study .study__world {
+    --scene-w: min(max(100cqw, calc(100cqh * 1672 / 941)), calc((100cqw - 48px) / 0.208));
+    --scene-h: calc(var(--scene-w) * 941 / 1672);
+    --scene-desired-left: calc((100cqw - var(--scene-w)) / 2);
+    width: var(--scene-w);
+    height: var(--scene-h);
+    left: min(
+        max(var(--scene-desired-left), calc(24px - var(--scene-w) * 0.719)),
+        calc(100cqw - 24px - var(--scene-w) * 0.927)
+    );
+    top: calc((100cqh - var(--scene-h)) / 2);
+}
+@media (max-width: 700px) {
+    html.has-study .study__world,
+    body.has-study .study__world {
+        --scene-desired-left: calc(50cqw - var(--scene-w) * 0.822);
+    }
 }
 .study__img {
     position: absolute;
@@ -3799,7 +3844,7 @@ body.page--home .hero {
 
 /* Until the cabinet is ready, keep its real links in normal flow. The
    same layout serves disabled JS and a delayed or missing study script. */
-body:not(.has-study) .study {
+html:not(.has-study) body:not(.has-study) .study {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -3808,27 +3853,27 @@ body:not(.has-study) .study {
     min-height: 100svh;
     padding: var(--space-8) var(--gutter);
 }
-body:not(.has-study) .study__world { position: static; height: auto; }
-body:not(.has-study) .study-cabinet,
-body:not(.has-study) .study__hud {
+html:not(.has-study) body:not(.has-study) .study__world { position: static; height: auto; }
+html:not(.has-study) body:not(.has-study) .study-cabinet,
+html:not(.has-study) body:not(.has-study) .study__hud {
     position: relative;
     inset: auto;
     width: min(100%, 24rem);
     height: auto;
     margin-inline: auto;
 }
-body:not(.has-study) .study-cabinet { z-index: 1; }
-body:not(.has-study) .study__hud {
+html:not(.has-study) body:not(.has-study) .study-cabinet { z-index: 1; }
+html:not(.has-study) body:not(.has-study) .study__hud {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
 }
-body:not(.has-study) .study__lamp-glow { display: none; }
-body:not(.has-study) .study-cabinet__opening,
-body:not(.has-study) .study-archive { position: relative; }
-body:not(.has-study) .study-shutter,
-body:not(.has-study) .study-plaque { display: none; }
-body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
+html:not(.has-study) body:not(.has-study) .study__lamp-glow { display: none; }
+html:not(.has-study) body:not(.has-study) .study-cabinet__opening,
+html:not(.has-study) body:not(.has-study) .study-archive { position: relative; }
+html:not(.has-study) body:not(.has-study) .study-shutter,
+html:not(.has-study) body:not(.has-study) .study-plaque { display: none; }
+html:not(.has-study) body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 
 /* Dark-OS fallback surfaces when JS is disabled (:root:not([data-theme])). */
 @media (prefers-color-scheme: dark) {
@@ -3873,7 +3918,7 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 }
 
 @media print {
-    .study, body:not(.has-study) .study { display: none; }
+    .study, html:not(.has-study) body:not(.has-study) .study { display: none; }
 }
 
 @media (min-width: 1600px) and (min-height: 940px) {
@@ -3934,6 +3979,20 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
    also works before JS or if the browser lacks modal dialog support. */
 .study__world { transform-origin: 0 0; }
 .page--home :is(#journal, #fromPhone, #fromCabinet, #closeup, #closeup *)[hidden] { display: none; }
+/* Reserve the exact box of notebook entries before deferred study.js removes
+   [hidden], preventing late shifts inside the cabinet or mobile HUD. */
+html.has-study-book body.page--home:not(.has-study) #fromCabinet[hidden] {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
+}
+@media (max-width: 700px) {
+    html.has-study-book body.page--home:not(.has-study) #fromPhone[hidden] {
+        display: inline-flex;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
 .study-book {
     position: absolute;
     left: 25.25%;
@@ -4025,7 +4084,9 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
     outline-offset: -1px;
 }
 #fromCabinet:hover, .study-note summary:hover { text-decoration: underline; text-underline-offset: .25em; }
+html.has-study-book .study .study-archive__item,
 .has-notebook .study-archive__item { padding-block: 5px; }
+html.has-study-book .study .study-archive__short,
 .has-notebook .study-archive__short { font-size: 12.5px; }
 #fromPhone { white-space: nowrap; margin-left: var(--space-4); }
 .study-note {
@@ -4042,12 +4103,17 @@ body:not(.has-study) .study-archive__item { opacity: 1; transform: none; }
 .has-notebook-summary::-webkit-details-marker { display: none; }
 @media (max-width: 759px) {
     #fromPhone { margin-left: 0; }
+    html.has-study-book .study .study__hud,
     .study.has-notebook .study__hud { column-gap: 8px; }
+    html.has-study-book .study .study__entry,
     .study.has-notebook .study__entry { gap: 5px; }
+    html.has-study-book .study .study__entry-rule,
     .study.has-notebook .study__entry-rule { display: none; }
 }
 @media (max-height: 700px) {
+    html.has-study-book .study .study-archive__item,
     .has-notebook .study-archive__item { padding-block: 3px; min-height: 0; }
+    html.has-study-book .study .study-archive__short,
     .has-notebook .study-archive__short { font-size: 11px; }
 }
 
@@ -5319,6 +5385,7 @@ body.lang-zh .atelier-note {
 
 @media print {
     .site-header,
+    html.has-study body.page--home .site-header,
     body.page--home.has-study .site-header,
     body.has-atelier-hero .site-header {
         position: static;

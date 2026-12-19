@@ -156,6 +156,8 @@
   if ('ResizeObserver' in window) new ResizeObserver(scheduleFit).observe(stage);
 
   setOpen(false, false, true);
+  document.documentElement.classList.add('has-study');
+  document.documentElement.setAttribute('data-study-ready', 'true');
   document.body.classList.add('has-study');
   fitScene();
 })();
