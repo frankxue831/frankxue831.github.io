@@ -456,6 +456,39 @@ async function main() {
       }, { ...reduced, colorScheme });
     }
 
+    await test('closing a running replay restores the opener and a stable completed frame', async page => {
+      await page.click('#studyShutter');
+      await page.click('#fromCabinetRelay');
+      await page.click('.grok-relay__hotspot--s1');
+      await page.click('[data-relay-slot="0"]');
+      const rippleHidden = await page.isHidden('[data-relay-ripple]');
+      await page.click('[data-relay-slot="1"]');
+      await page.click('.grok-relay__hotspot--s2');
+      await page.click('[data-relay-replay]');
+      await page.keyboard.press('Escape');
+      assert(await page.isVisible('#fromCabinetRelay:focus'));
+      await page.click('#fromCabinetRelay');
+      assert(await page.isVisible('[data-relay-slot="2"][aria-pressed="true"]'));
+      assert(await page.isEnabled('[data-relay-replay]'));
+      assert(await page.isHidden('[data-relay-ripple]'));
+      await page.click('#agentRelayClose');
+      assert(await page.isVisible('#fromCabinetRelay:focus'));
+      assert(rippleHidden, 'manual frame selection must clear the click animation');
+    });
+
+    await test('quickly reopening a replay keeps focus in the notebook', async page => {
+      await enter(page);
+      await page.click('#notebookSnapshot');
+      await page.evaluate(() => {
+        document.getElementById('agentRelayClose').click();
+        document.getElementById('notebookSnapshot').click();
+      });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert(await page.isVisible('#agentRelayDialog[open]'));
+      await page.keyboard.press('Escape');
+      assert(await page.isVisible('#notebookSnapshot:focus'));
+    }, reduced);
+
     await test('rapid double Escape releases the lock', async page => {
       await enter(page);
       await page.keyboard.press('Escape');

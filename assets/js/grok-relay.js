@@ -55,9 +55,16 @@
             });
         }
 
+        function hideRipple() {
+            if (!ripple) return;
+            ripple.classList.remove('is-firing');
+            ripple.hidden = true;
+        }
+
         function clearTimers() {
             timers.forEach(function (t) { window.clearTimeout(t); });
             timers = [];
+            hideRipple();
             replaying = false;
             if (replayBtn) {
                 replayBtn.textContent = root.dataset.replayLabel || 'Replay';
@@ -71,10 +78,7 @@
             ripple.hidden = false;
             void ripple.offsetWidth;
             ripple.classList.add(step === 1 ? 'is-s1' : 'is-s2', 'is-firing');
-            timers.push(window.setTimeout(function () {
-                ripple.classList.remove('is-firing');
-                ripple.hidden = true;
-            }, 520));
+            timers.push(window.setTimeout(hideRipple, 520));
         }
 
         function paintFrame(idx, showPlayMark) {
@@ -190,8 +194,14 @@
         if (replayBtn) replayBtn.addEventListener('click', runMiniReplay);
         if (resetBtn) resetBtn.addEventListener('click', reset);
 
+        function stop() {
+            var interrupted = replaying;
+            clearTimers();
+            if (interrupted) renderState();
+        }
+
         renderState();
-        return { preload: preloadFrames, stop: clearTimers };
+        return { preload: preloadFrames, stop: stop };
     }
 
     var instances = [];
@@ -213,12 +223,12 @@
         };
 
         var closeDialog = function (options) {
+            var target = activeOpener;
+            activeOpener = null;
             if (dialogRelay) dialogRelay.api.stop();
             if (dialog.open) dialog.close();
             dialog.hidden = true;
             document.documentElement.classList.remove('at-relay');
-            var target = activeOpener;
-            activeOpener = null;
             if (options && options.silentFocus) return;
             if (target && !isUsable(target)) {
                 if (target.id === 'notebookSnapshot') target = document.getElementById('notebookSnapshotNarrow');
@@ -254,7 +264,7 @@
             dialog.showModal();
             var sheet = dialog.querySelector('.relay-sheet');
             if (sheet) sheet.scrollTop = 0;
-            var firstAction = dialog.querySelector('.grok-relay__act') || closeBtn;
+            var firstAction = dialog.querySelector('[data-relay-panel]:not([hidden]) .grok-relay__act') || closeBtn;
             firstAction.focus({ preventScroll: true });
         };
 
@@ -278,7 +288,8 @@
             closeDialog();
         });
         dialog.addEventListener('close', function () {
-            if (!dialog.hidden) closeDialog();
+            // Ignore a queued close from a previous opening or one already handled above.
+            if (!dialog.open && activeOpener) closeDialog();
         });
         window.addEventListener('frankxue:close-relay', function (ev) {
             if (dialog.open || !dialog.hidden) closeDialog(ev.detail);
