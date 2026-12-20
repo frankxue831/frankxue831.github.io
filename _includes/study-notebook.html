@@ -13,6 +13,16 @@
         <b aria-hidden="true">→</b>
     </button>
     {% endfor %}
+    {%- assign snap = site.data.i18n[page.lang].study.notebook_snapshot -%}
+    <button type="button"
+            id="notebookSnapshotNarrow"
+            class="folio-snapshot-narrow"
+            data-open-relay="notebook"
+            aria-haspopup="dialog"
+            aria-label="{{ snap.aria | escape }}">
+        <span><i>{{ snap.title | escape }}</i> · {{ snap.sub | escape }}</span>
+        <b aria-hidden="true">↗</b>
+    </button>
 </section>
 {% for entry in include.chapters %}
 {% assign project_path = entry.detail_url %}

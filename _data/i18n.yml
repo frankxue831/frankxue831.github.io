@@ -289,13 +289,27 @@ en:
       unfold: "Open fully"
       loading: "Opening the notebook…"
     all_work_action: "See all work"
+    lamp:
+      to_night: "Desk lamp · switch to night"
+      to_day: "Desk lamp · switch to daylight"
+      aria_to_night: "Desk lamp — switch the study to night light"
+      aria_to_day: "Desk lamp — switch the study to daylight"
+    cabinet_peeks:
+      cipher: "Inspect timing sheet"
+      explainer: "Try citation check"
+    cabinet_marginalia: "Note: 6 AI visits opened this cabinet"
+    notebook_snapshot:
+      title: "Tucked-in photo of this room"
+      sub: "6 AI sessions visited · click twice as Grok"
+      aria: "Tucked-in photo of the study: six AI sessions toured this room — click twice as Grok"
+      alt: "Small archival print of the mountain study with a faint circle drawn on the right cabinet edge"
     epigraph_closed: "A mountain study, and a few things I’ve made."
     epigraph_open: "The cabinet is open — choose a case study to read."
     opened_announce: "The cabinet is open. Three public projects are linked inside."
     closed_announce: "The cabinet is closed."
-    scroll_hint: "Status & notes"
+    scroll_hint: "Overview & labs"
     blurbs:
-      gm-crypto-rs: "Hash, sign and encrypt in Rust"
+      gm-crypto-rs: "Pure-Rust SM2/3/4 · catching timing leaks"
       repolens-rs: "Give coding agents repository context"
       explainer-engine: "Turn scripts into videos with source citations"
   atelier:
@@ -528,13 +542,27 @@ zh:
       unfold: "摊平左页"
       loading: "正在翻开手记…"
     all_work_action: "查看全部作品"
+    lamp:
+      to_night: "台灯 · 点一下入夜"
+      to_day: "台灯 · 点一下天亮"
+      aria_to_night: "桌案台灯——切换为夜色书房"
+      aria_to_day: "桌案台灯——切换为日光书房"
+    cabinet_peeks:
+      cipher: "展开桌案验密笺"
+      explainer: "试核一处引用"
+    cabinet_marginalia: "附记：6 场 AI 也开过这只柜子"
+    notebook_snapshot:
+      title: "夹着一张旧书房照"
+      sub: "6 场 AI 逛过这里 · 替 Grok 点两下"
+      aria: "夹在手记里的旧书房照：曾有六场 AI 来逛过这里，替 Grok 点两下试试"
+      alt: "夹在手记里的山间书房小照，右侧作品柜边画着一只细圈"
     epigraph_closed: "一间山间书房，收着几件工具与实验。"
     epigraph_open: "柜已开，任选一件进入案例页。"
     opened_announce: "作品柜已打开，内有三个公开项目链接。"
     closed_announce: "作品柜已合上。"
-    scroll_hint: "状态与笔记"
+    scroll_hint: "概览与实验"
     blurbs:
-      gm-crypto-rs: "用 Rust 计算摘要、签名和加密"
+      gm-crypto-rs: "纯 Rust 国密库 · 怎么抓时序泄漏"
       repolens-rs: "为编程 Agent 提供代码库上下文"
       explainer-engine: "把脚本制成带源码引用的讲解视频"
   atelier:

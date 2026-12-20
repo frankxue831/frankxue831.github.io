@@ -29,10 +29,15 @@ alternate: /zh/
                 Most of these projects are written in Rust. gm-crypto-rs implements China's SM2, SM3 and SM4 cryptography standards. Its core library is on crates.io as gmcrypto-core. RepoLens gives AI coding agents repository context and memory, and its source is public. My CI runner tool is a private prototype. The Python explainer-video pipeline is also public and still in pre-release.
             </p>
 
-            <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
-                View selected work
-                <span class="hero__cta__arrow" aria-hidden="true">→</span>
-            </a>
+            <div class="hero__actions">
+                <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
+                    View selected work
+                    <span class="hero__cta__arrow" aria-hidden="true">→</span>
+                </a>
+                <a href="#work" class="hero__bench-jump">
+                    {{ site.data.workbench.en.hero_jump }} <span aria-hidden="true">↓</span>
+                </a>
+            </div>
         </div>
 
         <aside class="hero-proof" aria-label="Selected project status">
@@ -99,30 +104,25 @@ alternate: /zh/
     </div>
 </section>
 
-<section class="section wrap" aria-labelledby="work-h">
+<section class="section wrap" id="work" aria-labelledby="work-h">
     <header class="section__head">
         <span class="ghost-num" aria-hidden="true">03</span>
         <p class="section__num">(03)  Selected work</p>
         <h2 id="work-h" class="section__title">
-            One project, <em>in depth.</em>
+            {{ site.data.workbench.en.heading_lead }}<em class="nowrap">{{ site.data.workbench.en.heading_em }}</em>
         </h2>
     </header>
 
+    <p class="workbench__lede">{{ site.data.workbench.en.lede }}</p>
+
+    {% include work-bench.html %}
+
     {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
-    <div class="preview reveal">
-        <p class="preview__label">Case study</p>
-        <div class="preview__body">
-            <p>
-                <strong>gm-crypto-rs</strong> is a pure-Rust library for China's
-                SM2, SM3 and SM4 cryptography standards. Its core crate is
-                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>.
-                Try the browser example to check an SM4 ciphertext, then read how the library is built and tested. It has not been independently audited.
-            </p>
-            <a href="{{ featured.detail_url | relative_url }}" class="preview__link">
-                Read the case study <span aria-hidden="true">→</span>
-            </a>
-        </div>
-    </div>
+    <p class="workbench__footnote">
+        <strong>gm-crypto-rs</strong> publishes its core crate as
+        <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> on crates.io.
+        It has not been independently audited.
+    </p>
 
     <a href="{{ '/projects/' | relative_url }}" class="preview__link preview__link--section">
         See all work <span aria-hidden="true">→</span>

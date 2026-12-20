@@ -19,6 +19,8 @@
   const statusEl = document.getElementById('studyStatus');
   const dayImg = document.getElementById('studyDay');
   const nightImg = document.getElementById('studyNight');
+  const lampBtn = document.getElementById('studyLamp');
+  const lampHint = document.getElementById('studyLampHint');
   if (!world || !cabinet || !archive || !shutter || !plaque || !plaqueText || !epigraph) return;
 
   let isOpen = false;
@@ -99,7 +101,18 @@
   const syncSceneAria = (isDark) => {
     if (dayImg) dayImg.setAttribute('aria-hidden', String(isDark));
     if (nightImg) nightImg.setAttribute('aria-hidden', String(!isDark));
+    if (lampBtn) {
+      lampBtn.setAttribute('aria-label', isDark ? lampBtn.dataset.ariaDay : lampBtn.dataset.ariaNight);
+      if (lampHint) lampHint.textContent = isDark ? lampBtn.dataset.labelDay : lampBtn.dataset.labelNight;
+    }
   };
+  syncSceneAria(currentDark);
+  if (lampBtn) {
+    lampBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      window.dispatchEvent(new CustomEvent('frankxue:set-theme', { detail: next }));
+    });
+  }
 
   const decodeScene = (url, done) => {
     if (!url) { done(); return; }
@@ -179,7 +192,10 @@
   const journal = byId('journal');
   const phone = byId('fromPhone');
   const notes = byId('fromNotes');
-  const entries = [journal, byId('fromCabinet'), phone, notes].filter(Boolean);
+  const cabExplainer = byId('fromCabinetExplainer');
+  const entries = [journal, byId('fromCabinet'), cabExplainer, phone, notes].filter(Boolean);
+  const snapPhoto = byId('notebookSnapshot');
+  const snapNarrow = byId('notebookSnapshotNarrow');
   const ink = desk.querySelector('.desk-ink');
   const loading = desk.querySelector('[role="status"]');
   const further = byId('further');
@@ -423,6 +439,9 @@
 
   function play(end) {
     if (!session) return;
+    if (!end && byId('agentRelayDialog')?.open) {
+      window.dispatchEvent(new CustomEvent('frankxue:close-relay', { detail: { silentFocus: true } }));
+    }
     clearTimeout(settle);
     release();
     automatic = true;
@@ -451,7 +470,7 @@
 
   function loadDesk() {
     if (!images) {
-      images = Promise.all(Array.from(desk.querySelectorAll('img'), img => {
+      images = Promise.all(Array.from(desk.querySelectorAll('img[data-src]'), img => {
         img.src = img.dataset.src;
         return img.decode();
       })).catch(() => {
@@ -492,6 +511,7 @@
       if (!result) {
         release();
         desk.classList.add('plain');
+        syncSnapshot();
         current.direct = true;
       }
       current.ready = true;
@@ -505,6 +525,9 @@
 
   function finish() {
     if (!session) return;
+    if (byId('agentRelayDialog')?.open) {
+      window.dispatchEvent(new CustomEvent('frankxue:close-relay', { detail: { silentFocus: true } }));
+    }
     const old = session;
     finishFold?.();
     session = null;
@@ -519,6 +542,7 @@
     desk.style.setProperty('--progress', 0);
     desk.style.setProperty('--target', 0);
     desk.classList.remove('plain');
+    syncSnapshot();
     document.body.style.removeProperty('--room-ui');
     journal.style.removeProperty('--bookmark');
     world.style.removeProperty('transform');
@@ -543,6 +567,7 @@
   further.addEventListener('click', () => play(1));
   back.addEventListener('click', () => play(0));
   desk.addEventListener('keydown', event => {
+    if (byId('agentRelayDialog')?.open) return;
     desk.classList.remove('by-pointer');
     // In WebKit a pointer click on a button can return focus to the dialog.
     if (desk.dataset.step !== 'read' || event.defaultPrevented) return;
@@ -595,6 +620,7 @@
   });
 
   window.addEventListener('wheel', e => {
+    if (byId('agentRelayDialog')?.open || byId('cipherFolio')?.open) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
     if (!session) {
       if (performance.now() < wheelUntil) {
@@ -709,13 +735,25 @@
     }
   }
 
+  function syncSnapshot() {
+    const showSpread = leaf === 0 && spread.matches && !desk.classList.contains('plain');
+    if (snapPhoto) snapPhoto.hidden = snapPhoto.inert = !showSpread;
+    if (snapNarrow) snapNarrow.hidden = snapNarrow.inert = leaf !== 0 || showSpread;
+  }
+
   function fitPlates() {
     const returnFocus = document.activeElement?.matches('.plate-switch');
+    const snapFocused = document.activeElement === snapPhoto || document.activeElement === snapNarrow;
     finishFold?.();
     revealPlate(false);
     desk.classList.toggle('single-page', !spread.matches);
     (spread.matches ? byId('turn') : ink).append(gallery);
+    syncSnapshot();
     if (returnFocus && session) focusPage();
+    else if (snapFocused && session) {
+      const nextSnap = snapPhoto && !snapPhoto.hidden ? snapPhoto : snapNarrow;
+      if (nextSnap && !nextSnap.hidden) nextSnap.focus({ preventScroll: true });
+    }
   }
 
   function legend(index, active) {
@@ -845,6 +883,7 @@
       page.hidden = page.inert = i !== next;
       if (plates[i]) plates[i].hidden = plates[i].inert = i !== next;
     });
+    syncSnapshot();
     tabs.forEach((tab, i) => {
       if (i + 1 === next) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
@@ -888,7 +927,8 @@
 
   function openBook(origin, restore) {
     // History entries from the original single-page notebook all mean RepoLens.
-    const start = !restore && (origin === journal || origin === phone) ? 0 : 1;
+    const explicit = !restore && origin?.dataset?.openLeaf ? Number(origin.dataset.openLeaf) : null;
+    const start = Number.isInteger(explicit) ? explicit : (!restore && (origin === journal || origin === phone) ? 0 : 1);
     const savedLeaf = restore?.leaf;
     selectLeaf(Number.isInteger(savedLeaf) && pages[savedLeaf] ? savedLeaf : start, false);
     const saved = restore?.answers || {};
@@ -907,7 +947,7 @@
   }
   ink.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || button.hasAttribute('data-open-relay')) return;
     if (button.hasAttribute('data-go')) return turnTo(Number(button.dataset.go));
     if (target < progress) pause();
     if (button.classList.contains('plate-switch')) {
@@ -936,6 +976,98 @@
   notes?.setAttribute('aria-haspopup', 'dialog');
   const cabinetNote = byId('fromCabinet');
   if (cabinetNote) cabinetNote.hidden = false;
+  if (cabExplainer) cabExplainer.hidden = false;
   stage.classList.add('has-notebook');
   measure();
+})();
+
+/* Homepage specimen bench + desk cipher folio progressive enhancement.
+   Hydrates 256-bit SM3 grids and wires the gm-crypto-rs desk inspection modal;
+   all controls keep pure-CSS or direct-link fallbacks when JS is disabled. */
+(() => {
+  'use strict';
+  const hydrateSm3 = (wrapId, mapId, radioName) => {
+    const wrap = document.getElementById(wrapId);
+    const map = document.getElementById(mapId);
+    const radios = document.querySelectorAll('input[name="' + radioName + '"]');
+    if (!wrap || !map || !radios.length || !map.dataset.base) return;
+    const bits = hex => Array.from(hex, ch => parseInt(ch, 16).toString(2).padStart(4, '0')).join('');
+    const base = bits(map.dataset.base);
+    const cells = Array.from({ length: base.length }, () => map.appendChild(document.createElement('i')));
+    const paint = digest => {
+      const next = bits(digest || map.dataset.base);
+      for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-changed', base[i] !== next[i]);
+    };
+    for (const input of radios) {
+      input.addEventListener('change', () => { if (input.checked) paint(input.dataset.digest); });
+      if (input.checked) paint(input.dataset.digest);
+    }
+    wrap.hidden = false;
+  };
+  hydrateSm3('benchSm3Wrap', 'benchSm3Map', 'bench-sm3');
+  hydrateSm3('folioSm3Wrap', 'folioSm3Map', 'folio-sm3');
+
+  const folio = document.getElementById('cipherFolio');
+  const stage = document.getElementById('studyStage');
+  const world = document.getElementById('studyWorld');
+  const slip = document.getElementById('cipherSlip');
+  const lamp = document.getElementById('studyLamp');
+  const phoneSlip = document.getElementById('fromPhoneCipher');
+  const cabSlip = document.getElementById('fromCabinetCipher');
+  const benchBtn = document.getElementById('fromBenchCipher');
+  const closeBtn = document.getElementById('cipherClose');
+  if (!folio?.showModal || !stage || !world || !slip || !phoneSlip || !closeBtn ||
+      !document.body.classList.contains('has-study')) return;
+
+  let opener = null;
+  const measureCipher = () => {
+    const x = parseFloat(world.style.left), y = parseFloat(world.style.top);
+    const scale = parseFloat(world.style.width) / 1672;
+    const left = x + 250 * scale;
+    const top = y + 598 * scale;
+    const cropped = left < Math.max(105, scale * 110) || top > innerHeight - 70;
+    slip.hidden = cropped;
+    phoneSlip.hidden = !cropped;
+    if (lamp) {
+      const lampLeft = x + 187 * scale;
+      const lampTop = y + 478 * scale;
+      lamp.hidden = lampLeft < 6 || lampTop < 56 || top > innerHeight - 70;
+    }
+  };
+  const closeFolio = () => {
+    if (folio.open) folio.close();
+    folio.hidden = true;
+    document.documentElement.classList.remove('at-cipher');
+    let target = opener;
+    opener = null;
+    if (target && (target.hidden || target.closest('[inert]'))) target = phoneSlip.hidden ? slip : phoneSlip;
+    target?.focus({ preventScroll: true });
+  };
+  const openFolio = (trigger) => {
+    if (folio.open || document.getElementById('closeup')?.open || document.getElementById('agentRelayDialog')?.open) return;
+    opener = trigger;
+    folio.hidden = false;
+    document.documentElement.classList.add('at-cipher');
+    folio.showModal();
+    const sheet = folio.querySelector('.cipher-sheet');
+    if (sheet) sheet.scrollTop = 0;
+    closeBtn.focus({ preventScroll: true });
+  };
+
+  if (cabSlip) cabSlip.hidden = false;
+  for (const trigger of [slip, phoneSlip, cabSlip, benchBtn].filter(Boolean)) {
+    trigger.addEventListener('click', () => openFolio(trigger));
+  }
+  if (benchBtn) {
+    benchBtn.hidden = false;
+    const fallback = document.querySelector('.workbench-sm3__fallback-cipher');
+    if (fallback) fallback.hidden = true;
+  }
+  closeBtn.addEventListener('click', closeFolio);
+  folio.addEventListener('click', e => { if (e.target === folio) closeFolio(); });
+  folio.addEventListener('cancel', e => { e.preventDefault(); closeFolio(); });
+  folio.addEventListener('close', () => { if (!folio.hidden) closeFolio(); });
+  window.addEventListener('pageshow', () => { if (!folio.open && !folio.hidden) closeFolio(); });
+  stage.addEventListener('studyfit', measureCipher);
+  measureCipher();
 })();

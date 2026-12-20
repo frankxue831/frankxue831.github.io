@@ -1,0 +1,210 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign cf = site.data.cipher_folio[lang].folio -%}
+{%- assign wb = site.data.workbench[lang] -%}
+{%- assign sm3_data = site.data.sm3_flips -%}
+{%- assign sm3_bit2 = sm3_data.flips[2] -%}
+{%- assign sm3_bit13 = sm3_data.flips[13] -%}
+{%- assign sm3_bit23 = sm3_data.flips[23] -%}
+{%- assign d = site.data.dudect -%}
+{%- assign p_gm = site.data.projects | where: 'slug', 'gm-crypto-rs' | first -%}
+{%- if lang == 'zh' -%}
+  {%- assign d_gm = p_gm.zh_detail_url -%}
+  {%- assign warrant_url = '/zh/notes/constant-time-warrant/' -%}
+{%- else -%}
+  {%- assign d_gm = p_gm.detail_url -%}
+  {%- assign warrant_url = '/notes/constant-time-warrant/' -%}
+{%- endif -%}
+
+<dialog id="cipherFolio" class="cipher-folio" aria-labelledby="cipherFolioTitle" hidden>
+    <div class="cipher-sheet">
+        <header class="cipher-sheet__top">
+            <div class="cipher-sheet__identity">
+                <span class="cipher-sheet__kicker">{{ cf.kicker | escape }}</span>
+                <span class="status-pill" data-status="{{ p_gm.status }}">{{ p_gm.status_label[lang] | escape }}</span>
+            </div>
+            <button type="button" id="cipherClose" class="cipher-sheet__close">← {{ cf.close | escape }}</button>
+        </header>
+
+        <h2 id="cipherFolioTitle" class="cipher-sheet__title">{{ cf.title | escape }}</h2>
+
+        <div class="cipher-tabs">
+            <input type="radio" name="cipher-mode" id="cf-mode-timing" class="workbench__radio" checked>
+            <input type="radio" name="cipher-mode" id="cf-mode-sm3" class="workbench__radio">
+
+            <div class="cipher-tabs__rail" role="group" aria-label="{{ cf.tabs_legend | escape }}">
+                <label for="cf-mode-timing">{{ cf.tab_timing | escape }}</label>
+                <label for="cf-mode-sm3">{{ cf.tab_sm3 | escape }}</label>
+            </div>
+
+            <div class="cipher-tabs__body">
+                {%- comment -%} Act 1: Interactive dudect timing-leak replay {%- endcomment -%}
+                <div class="cipher-pane cipher-pane--timing">
+                    <p class="cipher-pane__mode">{{ cf.timing.mode | escape }}</p>
+                    <p class="cipher-pane__prompt">{{ cf.timing.prompt | escape }}</p>
+
+                    <div class="cipher-dudect">
+                        <input type="radio" name="cf-run" id="cf-run-before" class="workbench__radio" checked>
+                        <input type="radio" name="cf-run" id="cf-run-after" class="workbench__radio">
+                        <input type="radio" name="cf-run" id="cf-run-control" class="workbench__radio">
+                        <input type="radio" name="cf-run" id="cf-run-sign" class="workbench__radio">
+
+                        <div class="cipher-dudect__picks" role="group" aria-label="{{ cf.timing.legend | escape }}">
+                            <label for="cf-run-before">
+                                <strong>{{ cf.timing.runs.leak_before.chip | escape }}</strong>
+                                <span>{{ cf.timing.runs.leak_before.sub | escape }}</span>
+                            </label>
+                            <label for="cf-run-after">
+                                <strong>{{ cf.timing.runs.leak_after.chip | escape }}</strong>
+                                <span>{{ cf.timing.runs.leak_after.sub | escape }}</span>
+                            </label>
+                            <label for="cf-run-control">
+                                <strong>{{ cf.timing.runs.control.chip | escape }}</strong>
+                                <span>{{ cf.timing.runs.control.sub | escape }}</span>
+                            </label>
+                            <label for="cf-run-sign">
+                                <strong>{{ cf.timing.runs.ct_sign.chip | escape }}</strong>
+                                <span>{{ cf.timing.runs.ct_sign.sub | escape }}</span>
+                            </label>
+                        </div>
+
+                        <div class="cipher-dudect__stage">
+                            <div class="cipher-gauge">
+                                <div class="cipher-gauge__legend" aria-hidden="true">
+                                    <span class="cipher-gauge__dot cipher-gauge__dot--a">{{ cf.timing.class_a | escape }}</span>
+                                    <span class="cipher-gauge__dot cipher-gauge__dot--b">{{ cf.timing.class_b | escape }}</span>
+                                </div>
+                                <svg class="cipher-gauge__svg" viewBox="0 0 600 156" role="img" aria-label="{{ cf.timing.svg_aria | escape }}" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Illustrative timing distribution curves (baseline at y=80) -->
+                                    <line class="cg-baseline" x1="36" y1="80" x2="564" y2="80"/>
+                                    <g class="cg-curve cg-curve--a">
+                                        <path d="M196 80 C232 80 252 12 300 12 C348 12 368 80 404 80 Z"/>
+                                    </g>
+                                    <g class="cg-curve cg-curve--b">
+                                        <path d="M196 80 C232 80 252 12 300 12 C348 12 368 80 404 80 Z"/>
+                                    </g>
+
+                                    <!-- Calibrated |tau| scale (0..1.15 mapped across x=40..560) -->
+                                    <rect class="cg-alarm" x="492.2" y="97" width="67.8" height="22" rx="2"/>
+                                    <line class="cg-rail" x1="40" y1="108" x2="560" y2="108"/>
+                                    <line class="cg-gate" x1="130.4" y1="90" x2="130.4" y2="122"/>
+                                    <line class="cg-tick" x1="40" y1="102" x2="40" y2="114"/>
+                                    <line class="cg-tick" x1="288.7" y1="101" x2="288.7" y2="115"/>
+                                    <line class="cg-tick" x1="492.2" y1="98" x2="492.2" y2="118"/>
+
+                                    <text class="cg-label" x="40" y="134" text-anchor="middle">0</text>
+                                    <text class="cg-label cg-label--gate" x="130.4" y="134" text-anchor="middle">{{ cf.timing.gate_label | escape }}</text>
+                                    <text class="cg-label" x="288.7" y="134" text-anchor="middle">{{ cf.timing.sentinel_label | escape }}</text>
+                                    <text class="cg-label cg-label--alarm" x="560" y="134" text-anchor="end">{{ cf.timing.control_label | escape }}</text>
+                                    <text class="cg-axis" x="40" y="151">{{ cf.timing.axis_label | escape }}</text>
+
+                                    <!-- Sweeping brass/terracotta needle anchored at x=40 -->
+                                    <g class="cg-needle">
+                                        <line x1="40" y1="91" x2="40" y2="119"/>
+                                        <circle cx="40" cy="108" r="6"/>
+                                        <polygon points="40,86 34.5,94 45.5,94"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="cipher-dudect__readouts" aria-live="polite" aria-atomic="true">
+                                <div class="cipher-readout cipher-readout--before is-alert">
+                                    <div class="cipher-readout__head">
+                                        <span class="cipher-readout__tau"><span class="nowrap">|τ|</span> {{ cf.timing.runs.leak_before.tau }}</span>
+                                        <span class="cipher-readout__badge">{{ cf.timing.runs.leak_before.badge | escape }}</span>
+                                    </div>
+                                    <h3>{{ cf.timing.runs.leak_before.title | escape }}</h3>
+                                    <p>{{ cf.timing.runs.leak_before.body | escape }}</p>
+                                </div>
+                                <div class="cipher-readout cipher-readout--after is-ok">
+                                    <div class="cipher-readout__head">
+                                        <span class="cipher-readout__tau"><span class="nowrap">|τ|</span> {{ cf.timing.runs.leak_after.tau }}</span>
+                                        <span class="cipher-readout__badge">{{ cf.timing.runs.leak_after.badge | escape }}</span>
+                                    </div>
+                                    <h3>{{ cf.timing.runs.leak_after.title | escape }}</h3>
+                                    <p>{{ cf.timing.runs.leak_after.body | escape }}</p>
+                                </div>
+                                <div class="cipher-readout cipher-readout--control is-alert">
+                                    <div class="cipher-readout__head">
+                                        <span class="cipher-readout__tau"><span class="nowrap">|τ|</span> {{ cf.timing.runs.control.tau }}</span>
+                                        <span class="cipher-readout__badge">{{ cf.timing.runs.control.badge | escape }}</span>
+                                    </div>
+                                    <h3>{{ cf.timing.runs.control.title | escape }}</h3>
+                                    <p>{{ cf.timing.runs.control.body | escape }}</p>
+                                </div>
+                                <div class="cipher-readout cipher-readout--sign is-ok">
+                                    <div class="cipher-readout__head">
+                                        <span class="cipher-readout__tau"><span class="nowrap">|τ|</span> {{ cf.timing.runs.ct_sign.tau }}</span>
+                                        <span class="cipher-readout__badge">{{ cf.timing.runs.ct_sign.badge | escape }}</span>
+                                    </div>
+                                    <h3>{{ cf.timing.runs.ct_sign.title | escape }}</h3>
+                                    <p>{{ cf.timing.runs.ct_sign.body | escape }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {%- comment -%} Act 2: Companion SM3 1-bit avalanche visual {%- endcomment -%}
+                <div class="cipher-pane cipher-pane--sm3">
+                    <p class="cipher-pane__mode">{{ cf.sm3.mode | escape }}</p>
+                    <p class="cipher-pane__prompt">{{ cf.sm3.prompt | escape }}</p>
+
+                    <div class="cipher-sm3">
+                        <input type="radio" name="folio-sm3" id="folio-sm3-base" class="workbench__radio" data-digest="{{ sm3_data.digest }}">
+                        <input type="radio" name="folio-sm3" id="folio-sm3-bit2" class="workbench__radio" data-digest="{{ sm3_bit2.digest }}" checked>
+                        <input type="radio" name="folio-sm3" id="folio-sm3-bit13" class="workbench__radio" data-digest="{{ sm3_bit13.digest }}">
+                        <input type="radio" name="folio-sm3" id="folio-sm3-bit23" class="workbench__radio" data-digest="{{ sm3_bit23.digest }}">
+
+                        <div class="workbench-sm3__choices" role="group" aria-label="{{ wb.sm3.legend | escape }}">
+                            <label for="folio-sm3-base"><strong>{{ wb.sm3.options.base.chip }}</strong><span>{{ wb.sm3.options.base.meta }}</span></label>
+                            <label for="folio-sm3-bit2"><strong>{{ wb.sm3.options.bit2.chip }}</strong><span>{{ wb.sm3.options.bit2.meta }}</span></label>
+                            <label for="folio-sm3-bit13"><strong>{{ wb.sm3.options.bit13.chip }}</strong><span>{{ wb.sm3.options.bit13.meta }}</span></label>
+                            <label for="folio-sm3-bit23"><strong>{{ wb.sm3.options.bit23.chip }}</strong><span>{{ wb.sm3.options.bit23.meta }}</span></label>
+                        </div>
+
+                        <div class="workbench-sm3__grid-wrap" id="folioSm3Wrap" hidden>
+                            <div class="workbench-sm3__map" id="folioSm3Map" aria-hidden="true" data-base="{{ sm3_data.digest }}"></div>
+                            <p class="workbench-sm3__key">
+                                <span>{{ wb.sm3.key_changed | escape }}</span>
+                                <span>{{ wb.sm3.key_same | escape }}</span>
+                            </p>
+                        </div>
+
+                        <div class="cipher-sm3__views" aria-live="polite" aria-atomic="true">
+                            <p class="cipher-sm3__view cipher-sm3__view--base"><strong>0 / 256</strong> · {{ wb.sm3.options.base.note | escape }}</p>
+                            <p class="cipher-sm3__view cipher-sm3__view--bit2"><strong>{{ sm3_bit2.changed }} / 256</strong> · {{ wb.sm3.options.bit2.note | escape }}</p>
+                            <p class="cipher-sm3__view cipher-sm3__view--bit13"><strong>{{ sm3_bit13.changed }} / 256</strong> · {{ wb.sm3.options.bit13.note | escape }}</p>
+                            <p class="cipher-sm3__view cipher-sm3__view--bit23"><strong>{{ sm3_bit23.changed }} / 256</strong> · {{ wb.sm3.options.bit23.note | escape }}</p>
+                        </div>
+                        <p class="cipher-sm3__bridge">{{ cf.sm3.to_timing | escape }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="cipher-sheet__foot">
+            <div class="cipher-how">
+                <p class="cipher-how__label">{{ cf.how.label | escape }}</p>
+                <p>{{ cf.how.body | escape }}</p>
+            </div>
+
+            <div class="cipher-next">
+                <div class="cipher-next__primary">
+                    <a class="atelier-btn workbench__btn" href="{{ p_gm.trial_url[lang] }}">
+                        <span>{{ cf.actions.try_live | escape }}</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <p class="cipher-next__note">{{ cf.actions.try_note | escape }}</p>
+                </div>
+                <div class="workbench__links cipher-next__links">
+                    <a href="{{ d_gm | relative_url }}">{{ cf.actions.case_study | escape }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ warrant_url | relative_url }}">{{ cf.actions.warrant_note | escape }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ p_gm.guide_url[lang] | relative_url }}">{{ cf.actions.rust_guide | escape }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ d.source_url }}" rel="noopener noreferrer">{{ cf.actions.source_record | escape }} <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+
+            <p class="cipher-sheet__truth">{{ cf.truth | escape }}</p>
+        </footer>
+    </div>
+</dialog>
