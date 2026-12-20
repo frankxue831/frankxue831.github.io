@@ -2,6 +2,7 @@
 {%- assign s = site.data.i18n[lang].study -%}
 {%- assign base = '' -%}{% if lang == 'zh' %}{% assign base = '/zh' %}{% endif %}
 {%- assign book = site.data.study_notebook[lang] -%}
+{%- assign cipher = site.data.cipher_folio[lang].desk -%}
 {%- assign cabinet_projects = site.data.projects | where: "public_source", true -%}
 <section class="study" id="studyStage" aria-label="{{ s.region_aria | escape }}">
     <div class="study__world" id="studyWorld">
@@ -17,6 +18,28 @@
              data-src="{{ '/assets/img/study-night.webp' | relative_url }}"></div>
         <div class="study__daylight" aria-hidden="true"></div>
         <div class="study__lamp-glow" aria-hidden="true"></div>
+
+        <button class="study-lamp"
+                type="button"
+                id="studyLamp"
+                hidden
+                data-label-night="{{ s.lamp.to_night | escape }}"
+                data-label-day="{{ s.lamp.to_day | escape }}"
+                data-aria-night="{{ s.lamp.aria_to_night | escape }}"
+                data-aria-day="{{ s.lamp.aria_to_day | escape }}"
+                aria-label="{{ s.lamp.aria_to_night | escape }}">
+            <span class="study-lamp__hint" id="studyLampHint" aria-hidden="true">{{ s.lamp.to_night | escape }}</span>
+        </button>
+
+        <button class="study-cipher" type="button" id="cipherSlip" hidden aria-haspopup="dialog" aria-label="{{ cipher.aria | escape }}">
+            <span class="study-cipher__seal" aria-hidden="true">{{ cipher.seal | escape }}</span>
+            <span class="study-cipher__caption" aria-hidden="true">{{ cipher.caption | escape }}</span>
+            <span class="study-cipher__hint" aria-hidden="true">
+                <em>{{ cipher.volume | escape }}</em>
+                {{ cipher.question | escape }}
+                <small>{{ cipher.invite | escape }}</small>
+            </span>
+        </button>
 
         <button class="study-book" type="button" id="journal" hidden aria-haspopup="dialog" aria-label="04 · {{ book.open | escape }} — {{ s.note.hint | escape }}">
             <span class="study-book__ribbon" aria-hidden="true">04</span>
@@ -43,7 +66,7 @@
                             {%- assign detail_href = project.detail_url -%}
                         {%- endif -%}
                         {%- assign blurb = s.blurbs[project.slug] -%}
-                        <li class="study-archive__entry{% if project.slug == 'repolens-rs' %} study-archive__entry--note{% endif %}">
+                        <li class="study-archive__entry{% if project.slug == 'repolens-rs' %} study-archive__entry--note{% elsif project.slug == 'gm-crypto-rs' %} study-archive__entry--cipher{% elsif project.slug == 'explainer-engine' %} study-archive__entry--explainer{% endif %}">
                             <a class="study-archive__item" href="{{ detail_href | relative_url }}">
                                 <span class="study-archive__head">
                                     <strong>{{ project.title | escape }}</strong>
@@ -51,11 +74,24 @@
                                 </span>
                                 {% if blurb %}<span class="study-archive__short">{{ blurb | escape }}</span>{% endif %}
                             </a>
-                            {% if project.slug == 'repolens-rs' %}
+                            {% if project.slug == 'gm-crypto-rs' %}
+                            <button id="fromCabinetCipher" class="study-archive__peek" hidden type="button" aria-haspopup="dialog">{{ s.cabinet_peeks.cipher | escape }} ↗</button>
+                            {% elsif project.slug == 'repolens-rs' %}
                             <button id="fromCabinet" hidden type="button" aria-haspopup="dialog">{{ s.note.open }} ↗</button>
+                            {% elsif project.slug == 'explainer-engine' %}
+                            <button id="fromCabinetExplainer" class="study-archive__peek" hidden type="button" data-open-leaf="4" aria-haspopup="dialog">{{ s.cabinet_peeks.explainer | escape }} ↗</button>
                             {% endif %}
                         </li>
                         {%- endfor -%}
+                        <li class="study-archive__entry study-archive__entry--marginalia">
+                            <a id="fromCabinetRelay"
+                               class="study-archive__marginalia"
+                               href="{{ base | append: '/notes/six-agents-in-the-study/' | relative_url }}"
+                               data-open-relay="study">
+                                <span>{{ s.cabinet_marginalia | escape }}</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
@@ -103,6 +139,7 @@
                 <span>{{ s.all_work_action | escape }}</span>
                 <span class="study__entry-arrow" aria-hidden="true">→</span>
             </a>
+            <button type="button" hidden id="fromPhoneCipher" class="study__entry" aria-haspopup="dialog">{{ cipher.phone_label | escape }} ↗</button>
             <button type="button" hidden id="fromPhone" class="study__entry" aria-haspopup="dialog">{{ s.note.short }} ↗</button>
         </div>
 
@@ -120,3 +157,5 @@
          data-closed="{{ s.closed_announce | escape }}"></div>
 </section>
 {% include study-note.html %}
+{% include study-cipher.html %}
+{% include grok-relay.html mode='dialog' %}

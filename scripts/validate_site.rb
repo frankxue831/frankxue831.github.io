@@ -662,7 +662,9 @@ case_study_scripts = %w[contents.js].freeze
 command_scripts = %w[copy.js].freeze
 explainer_only_scripts = %w[video-captions.js].freeze
 lab_scripts = %w[labs.js].freeze
-known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts + lab_scripts
+replay_scripts = %w[replay.js].freeze
+relay_scripts = %w[grok-relay.js].freeze
+known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts + lab_scripts + replay_scripts + relay_scripts
 
 known_scripts.each do |script|
   record(failures, "Missing script asset: assets/js/#{script}") unless SITE.join("assets/js", script).exist?
@@ -677,6 +679,8 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   expected.concat(case_study_scripts) if project_pages.include?(source)
   expected.concat(command_scripts) if %w[projects/gm-crypto-rs/index.html projects/repolens-rs/memory/index.html].include?(source.delete_prefix("zh/"))
   expected.concat(lab_scripts) if %w[projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(replay_scripts) if %w[notes/six-agents-in-the-study/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(relay_scripts) if home_pages.include?(source) || %w[notes/six-agents-in-the-study/index.html].include?(source.delete_prefix("zh/"))
 
   expected.concat(explainer_only_scripts) if %w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].include?(source)
 

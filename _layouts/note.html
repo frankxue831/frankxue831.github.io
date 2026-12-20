@@ -22,7 +22,7 @@ layout: default
 </section>
 
 <section class="section wrap reveal">
-    <article class="prose note">
+    <article class="prose note{% if page.replay_lab %} note--replay{% endif %}">
         {{ content }}
         <div class="project-detail__links">
             <a href="{{ notes_index | relative_url }}">← {{ t.notes.all }}</a>

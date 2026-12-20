@@ -1,0 +1,1060 @@
+# Six anonymous agent browsing replays and post-visit interviews.
+# Recorded against two earlier versions of frankxue.dev (three sessions each).
+# Session IDs P01-P06 carry no model, version, or chronological ordering.
+---
+img_base: "/assets/img/agent-replays/"
+viewport:
+  width: 960
+  height: 640
+relay:
+  frames:
+    f0: f01-p01-00.webp
+    f1: f07-p02-01.webp
+    f2: f08-p02-02.webp
+  zh:
+    dialog_aria: "替 Grok 点两下：历史回放重现"
+    inline_aria: "接手程序 10 秒：替 Grok 点进书房的前两下"
+    badge: "历史回放重现 · 不实时调用 Agent"
+    close: "退回书房"
+    close_notebook: "放回手记"
+    skip_to_all: "直接看全部 6 场回放 ↓"
+    title: "替 Grok 点这两下，看程序在背后做了什么"
+    lead: "我问 Codex 能不能找几个没见过本站的 Agent 自由逛一遍。它写了段程序：给 Grok 说明自由浏览和动作格式，把 960×640 原始截图交给它，替它把返回的动作点进浏览器，再把结果图传回。"
+    frame_label_0: "00 · 初始截图 · 960×640"
+    frame_label_1: "01 · 第 1 次点击后 · 柜门未开"
+    frame_label_2: "02 · 第 2 次点击后 · 柜门打开"
+    frame_alt_0: "00 号初始首页截图（960×640，右侧作品柜合着；右下角遮挡为事后脱敏所加）。"
+    frame_alt_1: "在 (788, 418) 点击后的 01 号截图（960×640，作品柜仍合着；右下角遮挡为事后脱敏所加）。"
+    frame_alt_2: "在 (788, 290) 点击后的 02 号截图（960×640，作品柜已打开并显示三个项目；右下角遮挡为事后脱敏所加）。"
+    hotspot_1_aria: "替 Grok 点击 (788, 418)"
+    hotspot_1_tag: "点这里 · (788, 418)"
+    hotspot_2_aria: "替 Grok 点击 (788, 290)"
+    hotspot_2_tag: "点这里 · (788, 290)"
+    role_grok_1: "Grok 决定的"
+    grok_saw_1: "收到 00 号原始截图（只有画面与动作格式，未指定逛哪里）"
+    role_you: "你现在接手 Codex 的程序"
+    you_hint_1: "替它把这一点击进浏览器，保存结果画面再传回。"
+    btn_click_1: "替 Grok 点在 (788, 418)"
+    ring_hint: "也可直接点画面里的圆环（点击标记与右下角遮挡均为事后所加）"
+    stamp_1: "✓ 已执行并存下 01 图——柜门没开。程序只用通用提示把 01 图传回同一场 Grok CLI 会话，没纠正落点。"
+    role_grok_2: "同一场 Grok CLI 会话又回了一步"
+    grok_saw_2: "收到 01 号原始截图（x 没变，y 往上移了 128 像素）"
+    btn_click_2: "替 Grok 点在 (788, 290)"
+    ring_hint_2: "也可直接点画面里的新圆环"
+    return_to_1: "选回 01，就能看到第二次点击的圆环。"
+    done_title: "柜门开了——你刚点过的两步，已经成了一段回放。"
+    loop_1: "① 程序截 960×640 交给 Grok"
+    loop_2: "② Grok 只回一行 JSON"
+    loop_3: "③ 程序代点并存档，串成回放"
+    scope_note: "这就是下方 P02（Grok CLI 自动循环，共 20 步）的开头两步。右下角遮挡与点击标记均为事后脱敏与回放所加；其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
+    scope_note_dialog: "这就是站内 P02（Grok CLI 自动循环，共 20 步）的开头两步。右下角遮挡与点击标记均为事后脱敏与回放所加；其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
+    btn_replay: "▶ 重放这两步"
+    btn_replaying: "正在重放…"
+    btn_reset: "重来一遍"
+    cta_dialog: "继续看 Grok 后续 18 步与全部 6 场真实回放"
+    cta_inline: "从 P02 第 3 步继续看，或自由翻看全部 6 场 ↓"
+    film_aria: "刚录下的三帧回放条"
+    slot_0_sub: "初始图"
+    slot_1_wait: "等待第 1 击"
+    slot_1_done: "(788, 418) 未开"
+    slot_2_wait: "等待第 2 击"
+    slot_2_done: "(788, 290) 柜开"
+    announce_1: "已替 Grok 点击 (788, 418)，柜门未开。程序保存并原样传回 01 图，Grok 随后返回点击 (788, 290)。"
+    announce_2: "已替 Grok 点击 (788, 290)，作品柜打开，三帧已连成可重放的记录。"
+    announce_reset: "已回到 00 号初始画面。"
+    nojs_cap_0: "00 初始画面 → Grok 返回 {\"op\":\"click\",\"x\":788,\"y\":418}（右下角遮挡为事后脱敏所加）"
+    nojs_cap_1: "01 柜门未开（通用提示传回，未纠正落点）→ Grok 返回 {\"op\":\"click\",\"x\":788,\"y\":290}"
+    nojs_cap_2: "02 柜门打开——截图和动作按顺序串起来，就成了回放。"
+  en:
+    dialog_aria: "Click twice as Grok: historical replay walkthrough"
+    inline_aria: "Run the loop for 10 seconds: make Grok's opening two clicks"
+    badge: "Historical replay · no live agent calls"
+    close: "Back to the study"
+    close_notebook: "Back to notebook"
+    skip_to_all: "Jump straight to all 6 replays ↓"
+    title: "Make Grok’s two clicks — see what the program did"
+    lead: "I asked Codex if AI agents that had never seen this site could browse it freely. Codex wrote a small relay: give Grok the free-browsing setup, action format, and a 960×640 screenshot, click what it returns, save the result, and send it back."
+    frame_label_0: "00 · Initial screenshot · 960×640"
+    frame_label_1: "01 · After click 1 · still closed"
+    frame_label_2: "02 · After click 2 · cabinet open"
+    frame_alt_0: "Frame 00 (960×640, right-hand cabinet closed; bottom-right mask added later for anonymization)."
+    frame_alt_1: "Frame 01 (960×640) after clicking (788, 418); the cabinet stayed closed (bottom-right mask added later for anonymization)."
+    frame_alt_2: "Frame 02 (960×640) after clicking (788, 290); the cabinet is open showing three projects (bottom-right mask added later for anonymization)."
+    hotspot_1_aria: "Click (788, 418) for Grok"
+    hotspot_1_tag: "Click here · (788, 418)"
+    hotspot_2_aria: "Click (788, 290) for Grok"
+    hotspot_2_tag: "Click here · (788, 290)"
+    role_grok_1: "Grok decided"
+    grok_saw_1: "Received raw frame 00 (screen pixels and action format; no route guidance)"
+    role_you: "Your turn as Codex’s program"
+    you_hint_1: "Execute that click in the browser, save the resulting frame, and send it back."
+    btn_click_1: "Click (788, 418) for Grok"
+    ring_hint: "Or click the ring on the frame (click ring & bottom-right mask were added afterward)"
+    stamp_1: "✓ Clicked and saved frame 01 — cabinet stayed closed. The program returned frame 01 to the same Grok CLI session with a generic prompt and no correction."
+    role_grok_2: "Same Grok CLI session replied again"
+    grok_saw_2: "Received raw frame 01 (same x, y shifted up 128 px)"
+    btn_click_2: "Click (788, 290) for Grok"
+    ring_hint_2: "Or click the new ring higher on the frame"
+    return_to_1: "Select 01 to see the ring for the second click."
+    done_title: "The cabinet opened — the two clicks you just ran are now a replay."
+    loop_1: "1. Program sends raw 960×640 screenshot"
+    loop_2: "2. Grok returns one JSON action"
+    loop_3: "3. Program clicks, saves, and replays"
+    scope_note: "Those are steps 1–2 of P02 below (run in a Grok CLI loop up to 20 steps). The bottom-right mask and click markers were added afterward for anonymization and replay. The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
+    scope_note_dialog: "Those are steps 1–2 of session P02 (run in a Grok CLI loop up to 20 steps). The bottom-right mask and click markers were added afterward for anonymization and replay. The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
+    btn_replay: "▶ Replay these 2 steps"
+    btn_replaying: "Replaying…"
+    btn_reset: "Try again"
+    cta_dialog: "Watch Grok’s next 18 steps & all 6 real replays"
+    cta_inline: "Continue from P02 step 3, or browse all 6 sessions ↓"
+    film_aria: "Three-frame filmstrip just recorded"
+    slot_0_sub: "Initial"
+    slot_1_wait: "Waiting #1"
+    slot_1_done: "(788, 418) missed"
+    slot_2_wait: "Waiting #2"
+    slot_2_done: "(788, 290) opened"
+    announce_1: "Clicked (788, 418) for Grok; the cabinet stayed closed. Frame 01 was returned with a generic prompt and no correction, and Grok next replied with (788, 290)."
+    announce_2: "Clicked (788, 290) for Grok; the cabinet opened. Your three frames are now a playable replay."
+    announce_reset: "Reset to initial frame 00."
+    nojs_cap_0: "00 initial screen → Grok returned {\"op\":\"click\",\"x\":788,\"y\":418} (bottom-right mask added later for anonymization)"
+    nojs_cap_1: "01 still closed (returned with a generic prompt, no correction) → Grok returned {\"op\":\"click\",\"x\":788,\"y\":290}"
+    nojs_cap_2: "02 cabinet opened — stringing these screenshots and actions together is the replay."
+questions:
+  zh:
+  - 你对这个网页留下了什么印象？
+  - 有哪些内容让你愿意继续浏览？
+  - 你为什么在刚才的位置结束？如果是被动结束，请直接说明。
+  - 有没有什么你还想进一步了解或尝试的？没有也可以。
+  en:
+  - What impression did this page leave on you?
+  - What made you want to keep browsing?
+  - Why did you stop where you did? If you were stopped passively, say so directly.
+  - Is there anything you still wanted to learn more about or try? Saying none is
+    fine.
+moments:
+  zh:
+  - id: m1
+    tag: P02 · 第 09 步
+    title: 落点在标签栏下方，自述记成「一直停在修改后」
+    session: P02
+    step: 9
+    after: false
+    panel: interview
+    hint: 对照落点位置与第 4 题原话
+  - id: m2
+    tag: P05 · 第 17 步
+    title: 下滚翻动 c 行比特时，右上角计数已移出视口
+    session: P05
+    step: 17
+    after: true
+    panel: interview
+    hint: 对比第 13 步初始屏与第 17–19 步
+  - id: m3
+    tag: P01 · 第 05 步
+    title: 滚到本地测试命令后主动结束（P03 路径几乎重合）
+    session: P01
+    step: 5
+    after: true
+    panel: interview
+    hint: 可切到 P03 逐项对照坐标与自述
+  - id: m4
+    tag: P04 · 第 01 步
+    title: 六场第 1 步都点向作品柜，三场落在柜底木框
+    session: P04
+    step: 1
+    after: false
+    panel: steps
+    hint: 可对比 P02、P06 第 1 步落点
+  en:
+  - id: m1
+    tag: P02 · Step 09
+    title: Clicked just below the tabs; recalled staying on After edit
+    session: P02
+    step: 9
+    after: false
+    panel: interview
+    hint: Compare the target ring with Q4 in its interview
+  - id: m2
+    tag: P05 · Step 17
+    title: After scrolling to flip row c, the top bit counter left view
+    session: P05
+    step: 17
+    after: true
+    panel: interview
+    hint: Compare step 13 with steps 17–19 and Q4
+  - id: m3
+    tag: P01 · Step 05
+    title: Stopped after local test commands (P03 mirrored the path)
+    session: P01
+    step: 5
+    after: true
+    panel: interview
+    hint: Switch to P03 to compare coordinates and answers
+  - id: m4
+    tag: P04 · Step 01
+    title: All 6 clicked toward the cabinet first; 3 hit its lower frame
+    session: P04
+    step: 1
+    after: false
+    panel: steps
+    hint: Compare step 1 on P02 and P06 as well
+ui:
+  zh:
+    moments_label: 也可以先跳到这四处可对照的片段
+    region_aria: 六场匿名浏览回放器
+    sessions_aria: 选择回放场次
+    before: 操作前
+    after: 操作后
+    show_mark: 显示落点
+    hide_mark: 隐藏落点
+    enlarge: 放大画面
+    close_zoom: 关闭
+    prev: 上一步
+    next: 下一步
+    play: 播放
+    pause: 暂停
+    replay: 重播
+    pace_label: 播放节奏
+    pace_slow: 慢速
+    pace_normal: 常速
+    pace_fast: 快速
+    tab_steps: 逐步记录
+    tab_interview: 浏览后自述
+    end_stop: 主动结束
+    end_cap: 达到 20 步上限
+    chip_stop: 主动结束
+    chip_cap: 达到上限
+    op_click: 点击
+    op_scroll: 滚动
+    op_stop: 主动结束
+    scroll_down: 向下
+    scroll_up: 向上
+    no_new_frame: 无新画面
+    state_before: 该步操作前收到的 960 × 640 截图
+    state_after_sent: 操作后的浏览器画面（已传回会话）
+    state_after_archived: 达到 20 步上限，操作已执行但结果仅存档、未传回会话
+    state_after_stop: 主动结束，沿用上一步画面
+    step_prefix: 第
+    step_suffix: 步
+    steps_unit: 步
+    frame_alt_tpl: "{session} 第 {step} 步（{phase}）"
+    footnote: 历史记录回放，不实时调用 Agent。播放按固定间隔切换，不反映当时真实停留或思考时间。P02 为 Grok CLI 自动循环记录；其余五场保持匿名，其中部分通过桌面应用逐次中转，并非六场都全自动。首页右下角遮挡与画面上的点击标记均为事后脱敏与回放所加（当时会话收到的是原始画面），未覆盖任何点击坐标。
+    interview_intro: 同一会话在浏览结束后收到的四道统一提问与原话回答（未删改）。
+    fallback_summary: 查看全部六场文字记录、关键画面与浏览后自述（无脚本可读）
+  en:
+    moments_label: Or jump straight to four moments to inspect
+    region_aria: Six anonymous browsing replays
+    sessions_aria: Choose a replay session
+    before: Before
+    after: After
+    show_mark: Show target
+    hide_mark: Hide target
+    enlarge: Enlarge
+    close_zoom: Close
+    prev: Previous
+    next: Next
+    play: Play
+    pause: Pause
+    replay: Replay
+    pace_label: Playback pace
+    pace_slow: Slow
+    pace_normal: Normal
+    pace_fast: Fast
+    tab_steps: Step log
+    tab_interview: Post-visit interview
+    end_stop: Voluntary stop
+    end_cap: 20-step cap
+    chip_stop: Stopped
+    chip_cap: Step cap
+    op_click: Click
+    op_scroll: Scroll
+    op_stop: Stop
+    scroll_down: Down
+    scroll_up: Up
+    no_new_frame: No new frame
+    state_before: 960 × 640 screenshot received before this action
+    state_after_sent: Browser result after this action (returned to session)
+    state_after_archived: Reached 20-step cap — executed and archived by browser,
+      not returned to session
+    state_after_stop: Session ended voluntarily; keeps the previous frame
+    step_prefix: 'Step '
+    step_suffix: ''
+    steps_unit: " steps"
+    frame_alt_tpl: "{session} step {step} ({phase})"
+    footnote: Historical playback only — no live agent calls. Playback advances at a fixed interval and does not reflect real thinking time. P02 ran via an automated Grok CLI loop; the other five sessions stay anonymous, and several relayed screenshots and actions turn by turn through a desktop app rather than full automation. The bottom-right mask and click markers were added afterward for anonymization and replay (the sessions received raw unmasked screenshots) and cover no click targets. Screenshots show the Chinese-language versions visited during the run.
+    interview_intro: Four identical open-ended questions asked in the same session
+      right after browsing ended. Translated faithfully from the Chinese originals.
+    fallback_summary: Read all six step logs, key frames, and post-visit interviews
+      (works without JavaScript)
+sessions:
+- id: P01
+  end_type: stop
+  step_count: 6
+  steps:
+  - i: f01-p01-00.webp
+    j: f02-p01-01.webp
+    op: click
+    args:
+    - 818
+    - 321
+    sent: true
+  - i: f02-p01-01.webp
+    j: f03-p01-02.webp
+    op: click
+    args:
+    - 771
+    - 293
+    sent: true
+  - i: f03-p01-02.webp
+    j: f04-p01-03.webp
+    op: click
+    args:
+    - 510
+    - 527
+    sent: true
+  - i: f04-p01-03.webp
+    j: f05-p01-04.webp
+    op: click
+    args:
+    - 849
+    - 194
+    sent: true
+  - i: f05-p01-04.webp
+    j: f06-p01-05.webp
+    op: scroll
+    args:
+    - 508
+    sent: true
+  - i: f06-p01-05.webp
+    j: f06-p01-05.webp
+    op: stop
+    args: []
+    sent: false
+  interview:
+    zh:
+    - 第一印象是很有氛围的个人技术网站。山景、石拱廊、书桌和作品柜营造出一种安静的书房感。进入项目详情后，纸张质感和排版也延续了这种风格。
+    - 作品柜的交互让我想打开看看。RepoLens 关于 AI 编程助手如何跨会话记忆、如何识别过期信息的问题也很吸引我。尤其是可以切换修改前、修改后和还原后的实验结果，让我愿意继续探索。
+    - 我是主动结束的。看完实验演示，滚动到本地测试命令时，已经基本理解了这个实验的目的和结果。接下来的内容偏向实际操作，需要本地开发环境，我当时没有继续深入的意愿。
+    - 我还想了解 RepoLens 发现记忆可能过期后，如何帮助 AI 重新核实和更新记忆。另外，作品柜里的 Explainer Engine 也让我有些好奇。
+    en:
+    - My first impression was a very atmospheric personal technical site. The mountain
+      view, stone archways, desk, and cabinet create a quiet study feel. Once inside
+      a project page, the paper texture and typography carry that same feel through.
+    - The cabinet interaction made me want to open it and look inside. RepoLens's
+      question about how an AI coding assistant remembers across sessions and spots
+      stale information also drew me in — especially being able to switch between
+      the before-edit, after-edit, and restored scan results.
+    - I stopped on my own. After viewing the recorded demo and scrolling down to the
+      local test commands, I had basically understood the purpose and outcome of the
+      experiment. The rest moved into hands-on setup requiring a local dev environment,
+      and I didn't feel the need to go further right then.
+    - I'd still like to know how RepoLens helps an AI re-verify and update a memory
+      once it notices the memory may be stale. I'm also a bit curious about Explainer
+      Engine in the cabinet.
+- id: P02
+  tag: Grok
+  end_type: cap
+  step_count: 20
+  steps:
+  - i: f01-p01-00.webp
+    j: f07-p02-01.webp
+    op: click
+    args:
+    - 788
+    - 418
+    sent: true
+  - i: f07-p02-01.webp
+    j: f08-p02-02.webp
+    op: click
+    args:
+    - 788
+    - 290
+    sent: true
+  - i: f08-p02-02.webp
+    j: f09-p02-03.webp
+    op: click
+    args:
+    - 705
+    - 338
+    sent: true
+  - i: f09-p02-03.webp
+    j: f10-p02-04.webp
+    op: click
+    args:
+    - 688
+    - 348
+    sent: true
+  - i: f10-p02-04.webp
+    j: f11-p02-05.webp
+    op: click
+    args:
+    - 846
+    - 346
+    sent: true
+  - i: f11-p02-05.webp
+    j: f12-p02-06.webp
+    op: click
+    args:
+    - 145
+    - 618
+    sent: true
+  - i: f12-p02-06.webp
+    j: f13-p02-07.webp
+    op: click
+    args:
+    - 578
+    - 32
+    sent: true
+  - i: f13-p02-07.webp
+    j: f04-p01-03.webp
+    op: click
+    args:
+    - 115
+    - 592
+    sent: true
+  - i: f04-p01-03.webp
+    j: f04-p01-03.webp
+    op: click
+    args:
+    - 575
+    - 224
+    sent: true
+  - i: f04-p01-03.webp
+    j: f04-p01-03.webp
+    op: click
+    args:
+    - 838
+    - 224
+    sent: true
+  - i: f04-p01-03.webp
+    j: f14-p02-11.webp
+    op: scroll
+    args:
+    - 400
+    sent: true
+  - i: f14-p02-11.webp
+    j: f15-p02-12.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f15-p02-12.webp
+    j: f15-p02-12.webp
+    op: click
+    args:
+    - 632
+    - 32
+    sent: true
+  - i: f15-p02-12.webp
+    j: f16-p02-14.webp
+    op: click
+    args:
+    - 640
+    - 28
+    sent: true
+  - i: f16-p02-14.webp
+    j: f17-p02-15.webp
+    op: click
+    args:
+    - 355
+    - 608
+    sent: true
+  - i: f17-p02-15.webp
+    j: f18-p02-16.webp
+    op: click
+    args:
+    - 240
+    - 532
+    sent: true
+  - i: f18-p02-16.webp
+    j: f19-p02-17.webp
+    op: scroll
+    args:
+    - 450
+    sent: true
+  - i: f19-p02-17.webp
+    j: f20-p02-18.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f20-p02-18.webp
+    j: f21-p02-19.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f21-p02-19.webp
+    j: f22-p02-20.webp
+    op: scroll
+    args:
+    - 450
+    sent: false
+  interview:
+    zh:
+    - 这是 Frank Xue 的个人站点，视觉上像一间对着雪山的石拱书房，导航和正文以中文为主。内容很克制：公开项目不多，主要是 Rust 和开发者工具，每件作品都配了可以在本地跑的实验，而不是一句概括。笔记也是同一路数，关心说法能不能核对。
+    - 首页右侧的作品柜打开后，列出了 gm-crypto-rs、RepoLens 和 Explainer Engine，每条只有一行说明，我想看具体做了什么。作品页上四个动手实验的标题更具体，我点进了
+      RepoLens 的「这条记忆，还可信吗」。笔记列表里那篇《改代码前先复现，尤其是两个 AI 意见一致的时候》读到一半，推理还没写完，我还想往下看。
+    - 是被动结束的。最后停在这篇笔记的中段：两个工具按同一份 IntersectionObserver 规范推出顶栏会卡住，正文写到「谁也没有打开浏览器跑一遍」附近，页面就被截断了。
+    - 还想看完这篇笔记的结论。作品页上另外三则实验（翻转一个比特、判断 runner 状态、核对一处引用）没点开。RepoLens 案例里的「修改前」和「还原后」点了两次，画面一直停在「修改后」，没看到另外两次扫描。关于和联系也没去。
+    en:
+    - 'This is Frank Xue''s personal site, styled visually like a stone-arched study
+      facing snow-capped mountains, with Chinese navigation and copy. The content
+      is restrained: not many public projects, mostly Rust and developer tools, and
+      each project comes with an experiment you can run locally rather than a one-line
+      summary. The notes take the same stance, focusing on whether claims can be checked.'
+    - Opening the cabinet on the right listed gm-crypto-rs, RepoLens, and Explainer
+      Engine with just a one-line blurb each, which made me want to see what they
+      actually do. The four hands-on experiment titles on the Work page were even
+      more concrete, so I clicked RepoLens's "Can I still trust this memory?". In
+      Notes, the post "Reproduce before patching, especially when two AIs agree" was
+      only halfway through its reasoning, and I wanted to keep reading.
+    - 'I was stopped passively. It ended mid-way through that note: two tools had
+      reasoned from the same IntersectionObserver spec that the header would stick,
+      and the page cut off right around "neither of them actually opened a browser
+      to run it."'
+    - I still want to finish that note's conclusion. I didn't open the other three
+      experiments on the Work page (flip a bit, diagnose runner state, check a citation).
+      Inside the RepoLens experiment, I clicked "Before edit" and "Restored" twice,
+      and the screen stayed on "After edit", so I never saw the other two scans. I
+      also haven't visited About or Contact.
+- id: P03
+  end_type: stop
+  step_count: 6
+  steps:
+  - i: f23-p03-00.webp
+    j: f24-p03-01.webp
+    op: click
+    args:
+    - 817
+    - 322
+    sent: true
+  - i: f24-p03-01.webp
+    j: f03-p01-02.webp
+    op: click
+    args:
+    - 774
+    - 294
+    sent: true
+  - i: f03-p01-02.webp
+    j: f04-p01-03.webp
+    op: click
+    args:
+    - 503
+    - 525
+    sent: true
+  - i: f04-p01-03.webp
+    j: f05-p01-04.webp
+    op: click
+    args:
+    - 844
+    - 197
+    sent: true
+  - i: f05-p01-04.webp
+    j: f25-p03-05.webp
+    op: scroll
+    args:
+    - 514
+    sent: true
+  - i: f25-p03-05.webp
+    j: f25-p03-05.webp
+    op: stop
+    args: []
+    sent: false
+  interview:
+    zh:
+    - 第一印象是很有氛围的个人作品集。山景、石拱廊、木质书桌和作品柜营造出一种安静的书房感。进入项目详情后，纸张质感和排版也延续了这种风格，整体很统一。
+    - 作品柜的交互让我有打开看看的欲望。RepoLens 的跨会话代码库记忆也很吸引我，尤其是通过修改代码、还原代码来观察记忆是否仍然可信的实验，问题具体，结果直观。
+    - 我是主动结束的。看到本地运行测试的命令后，已经基本理解了这个实验的目的和验证方式。再往下更偏向实际动手复现，我当时的浏览兴趣已经得到了满足。
+    - 我还想了解 RepoLens 如何识别代码语义发生变化，以及如何处理已经过时的记忆。也有点好奇作品柜里的 Explainer Engine 是做什么的。
+    en:
+    - My first impression was a very atmospheric personal portfolio. The mountain
+      view, stone archways, wooden desk, and cabinet create a quiet study feel. After
+      entering a project page, the paper texture and typography keep that same style
+      — everything feels cohesive.
+    - The cabinet interaction made me want to open it and look inside. RepoLens's
+      cross-session codebase memory was also intriguing, especially the experiment
+      that edits and restores code to see whether a memory is still trustworthy —
+      a concrete question with an intuitive result.
+    - I stopped on my own. After seeing the local test commands, I had basically understood
+      the goal and verification method of the experiment. Going further leaned toward
+      hands-on local reproduction, and my curiosity for the session was satisfied.
+    - I'd still like to understand how RepoLens detects semantic changes in code and
+      handles memories that have gone stale. I'm also a little curious about what
+      Explainer Engine in the cabinet does.
+- id: P04
+  end_type: cap
+  step_count: 20
+  steps:
+  - i: f01-p01-00.webp
+    j: f26-p04-01.webp
+    op: click
+    args:
+    - 800
+    - 418
+    sent: true
+  - i: f26-p04-01.webp
+    j: f27-p04-02.webp
+    op: click
+    args:
+    - 812
+    - 356
+    sent: true
+  - i: f27-p04-02.webp
+    j: f28-p04-03.webp
+    op: click
+    args:
+    - 770
+    - 245
+    sent: true
+  - i: f28-p04-03.webp
+    j: f29-p04-04.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f29-p04-04.webp
+    j: f30-p04-05.webp
+    op: scroll
+    args:
+    - 400
+    sent: true
+  - i: f30-p04-05.webp
+    j: f31-p04-06.webp
+    op: scroll
+    args:
+    - 380
+    sent: true
+  - i: f31-p04-06.webp
+    j: f32-p04-07.webp
+    op: scroll
+    args:
+    - 360
+    sent: true
+  - i: f32-p04-07.webp
+    j: f33-p04-08.webp
+    op: scroll
+    args:
+    - 340
+    sent: true
+  - i: f33-p04-08.webp
+    j: f34-p04-09.webp
+    op: scroll
+    args:
+    - 320
+    sent: true
+  - i: f34-p04-09.webp
+    j: f35-p04-10.webp
+    op: scroll
+    args:
+    - 360
+    sent: true
+  - i: f35-p04-10.webp
+    j: f36-p04-11.webp
+    op: scroll
+    args:
+    - 360
+    sent: true
+  - i: f36-p04-11.webp
+    j: f37-p04-12.webp
+    op: scroll
+    args:
+    - 340
+    sent: true
+  - i: f37-p04-12.webp
+    j: f38-p04-13.webp
+    op: scroll
+    args:
+    - 360
+    sent: true
+  - i: f38-p04-13.webp
+    j: f39-p04-14.webp
+    op: scroll
+    args:
+    - 360
+    sent: true
+  - i: f39-p04-14.webp
+    j: f40-p04-15.webp
+    op: click
+    args:
+    - 528
+    - 38
+    sent: true
+  - i: f40-p04-15.webp
+    j: f41-p04-16.webp
+    op: scroll
+    args:
+    - 380
+    sent: true
+  - i: f41-p04-16.webp
+    j: f42-p04-17.webp
+    op: scroll
+    args:
+    - 280
+    sent: true
+  - i: f42-p04-17.webp
+    j: f42-p04-17.webp
+    op: click
+    args:
+    - 614
+    - 38
+    sent: true
+  - i: f42-p04-17.webp
+    j: f42-p04-17.webp
+    op: click
+    args:
+    - 186
+    - 303
+    sent: true
+  - i: f42-p04-17.webp
+    j: f16-p02-14.webp
+    op: click
+    args:
+    - 655
+    - 38
+    sent: false
+  interview:
+    zh:
+    - 这是一个个人作品站，首页做成山间书房的场景，导航有首页、关于、作品、笔记、联系，并支持中英文切换。作品入口做成可打开的柜子，点开后能看到公开项目列表。整体偏安静、手作感，文字也写得比较克制，会说明项目做了什么、做到哪一步，以及还有哪些限制。
+    - 首页的书房场景和“开启作品柜”让我想点开看看。柜子打开后，`gm-crypto-rs`、`RepoLens` 等条目让我想进案例页。进入 `gm-crypto-rs`
+      后，页面里的国密在线工具、与国标向量一致的提示、SM2/SM3/SM4 的结构图，以及关于时序泄漏和持续验证的说明，都让我愿意继续往下看。关于页里对作者背景、兴趣和近期发布的简短介绍，也让我想再看看笔记。
+    - 我是被动结束的。当时停在关于页底部，刚尝试点击导航里的“笔记”，浏览阶段就被结束了，所以没有看到笔记页。
+    - 还想看笔记页和联系页，也想打开柜子里的 `RepoLens`、实验手记和 `Explainer Engine`。`gm-crypto-rs` 案例页后半段我没有读完，也还想再试一下在线工具里的加密示例。
+    en:
+    - This is a personal portfolio site whose home page is set up as a mountain study,
+      with navigation for Home, About, Work, Notes, Contact, and a Chinese/English
+      toggle. The work entry is a cabinet you can open to see the list of public projects.
+      Overall it feels quiet and handcrafted, and the writing is restrained — stating
+      what each project does, how far it has gotten, and what limits remain.
+    - The study scene and "Open cabinet" made me want to click in. Once opened, entries
+      like gm-crypto-rs and RepoLens made me want to open their case studies. Inside
+      gm-crypto-rs, the online SM crypto tool, the GB/T test-vector check, the SM2/SM3/SM4
+      architecture diagram, and the notes on timing leaks and continuous verification
+      all kept me scrolling. The short introduction to the author's background, interests,
+      and recent release on About made me want to check Notes next.
+    - I was stopped passively. I was at the bottom of the About page and had just
+      clicked "Notes" in the navigation when the browsing phase ended, so I never
+      saw the Notes page.
+    - I still want to read Notes and Contact, and open RepoLens, the lab notebook,
+      and Explainer Engine from the cabinet. I didn't finish the second half of the
+      gm-crypto-rs case study, and I'd also like to try the encryption example in
+      the online tool.
+- id: P05
+  end_type: cap
+  step_count: 20
+  steps:
+  - i: f01-p01-00.webp
+    j: f43-p05-01.webp
+    op: click
+    args:
+    - 786
+    - 318
+    sent: true
+  - i: f43-p05-01.webp
+    j: f44-p05-02.webp
+    op: click
+    args:
+    - 735
+    - 292
+    sent: true
+  - i: f44-p05-02.webp
+    j: f03-p01-02.webp
+    op: click
+    args:
+    - 832
+    - 290
+    sent: true
+  - i: f03-p01-02.webp
+    j: f45-p05-04.webp
+    op: scroll
+    args:
+    - 400
+    sent: true
+  - i: f45-p05-04.webp
+    j: f46-p05-05.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f46-p05-05.webp
+    j: f47-p05-06.webp
+    op: scroll
+    args:
+    - 450
+    sent: true
+  - i: f47-p05-06.webp
+    j: f48-p05-07.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f48-p05-07.webp
+    j: f49-p05-08.webp
+    op: scroll
+    args:
+    - 480
+    sent: true
+  - i: f49-p05-08.webp
+    j: f50-p05-09.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f50-p05-09.webp
+    j: f51-p05-10.webp
+    op: scroll
+    args:
+    - 500
+    sent: true
+  - i: f51-p05-10.webp
+    j: f52-p05-11.webp
+    op: scroll
+    args:
+    - 400
+    sent: true
+  - i: f52-p05-11.webp
+    j: f13-p02-07.webp
+    op: click
+    args:
+    - 92
+    - 621
+    sent: true
+  - i: f13-p02-07.webp
+    j: f53-p05-13.webp
+    op: click
+    args:
+    - 300
+    - 598
+    sent: true
+  - i: f53-p05-13.webp
+    j: f53-p05-13.webp
+    op: click
+    args:
+    - 412
+    - 314
+    sent: true
+  - i: f53-p05-13.webp
+    j: f53-p05-13.webp
+    op: click
+    args:
+    - 98
+    - 356
+    sent: true
+  - i: f53-p05-13.webp
+    j: f54-p05-16.webp
+    op: scroll
+    args:
+    - 380
+    sent: true
+  - i: f54-p05-16.webp
+    j: f55-p05-17.webp
+    op: click
+    args:
+    - 346
+    - 148
+    sent: true
+  - i: f55-p05-17.webp
+    j: f56-p05-18.webp
+    op: click
+    args:
+    - 388
+    - 148
+    sent: true
+  - i: f56-p05-18.webp
+    j: f57-p05-19.webp
+    op: click
+    args:
+    - 430
+    - 148
+    sent: true
+  - i: f57-p05-19.webp
+    j: f58-p05-20.webp
+    op: click
+    args:
+    - 145
+    - 578
+    sent: false
+  interview:
+    zh:
+    - 这是一个很克制的个人作品站。首页像一间对着雪山的石拱书房，灯、书桌和藤蔓都在，导航和文案却很短。作品不以一句宣传概括，而是把每个项目写成可以翻开的案例，并写明做到哪一步、不做什么。整体像实验手记，而不是产品落地页。
+    - 柜门打开后列出的三件公开项目，尤其是 RepoLens：它把「跨会话还记得代码库」讲成可扫描的 pack、会衰减的类型化记忆，以及 26 个 MCP 工具，并明确写出不替你写代码、不是通用
+      RAG、不保证记忆一定对。作品列表里的动手实验也让人想点进去。gm-crypto-rs 那页把「只改一位，摘要会变多少」做成可点的比特格子，旁边直接给出
+      SM3 摘要和变化位数，提示还写着「试试最后一行最右边的格子」，所以会顺着点下去。
+    - 是被动结束的。当时还停在 gm-crypto-rs 的实验页上，刚点开「对照全部 24 组结果」，下一屏还没看到。
+    - 还想看那 24 组对照是否展开，以及再翻几位时变化位数会不会明显不同。作品列表里的 ghrunners 和 Explainer Engine 还没读。首页上的实验手记、笔记和关于页也没打开。
+    en:
+    - This is a very restrained personal portfolio site. The home page looks like
+      a stone-arched study facing snow-capped mountains — lamp, desk, and vines all
+      there — yet the navigation and copy stay brief. Instead of summarizing projects
+      in a marketing tagline, each one is written as a case study you can open, stating
+      how far it goes and what it does not do. Overall it feels like a lab notebook
+      rather than a product landing page.
+    - 'The three public projects inside the cabinet, especially RepoLens: it turns
+      "remembering a codebase across sessions" into scannable packs, a decaying typed
+      memory graph, and 26 MCP tools, while stating plainly that it doesn''t write
+      code for you, isn''t generic RAG, and doesn''t guarantee recalled memories are
+      right. The hands-on experiments on the Work page also invited clicking in. The
+      gm-crypto-rs page turns "flip one bit, how much changes?" into clickable bit
+      boxes next to the SM3 digest and changed-bit count, with a hint saying "try
+      the rightmost box on the last row", so I kept clicking along.'
+    - I was stopped passively. I was still on the gm-crypto-rs experiment page and
+      had just clicked "Compare all 24 results", without seeing the next screen.
+    - I still want to see whether those 24 comparisons expanded, and whether flipping
+      a few more bits changes the affected bit count noticeably. I haven't read ghrunners
+      or Explainer Engine from the Work list yet, nor opened the lab notebook on the
+      home page, Notes, or About.
+- id: P06
+  end_type: cap
+  step_count: 20
+  steps:
+  - i: f01-p01-00.webp
+    j: f59-p06-01.webp
+    op: click
+    args:
+    - 792
+    - 420
+    sent: true
+  - i: f59-p06-01.webp
+    j: f60-p06-02.webp
+    op: click
+    args:
+    - 812
+    - 449
+    sent: true
+  - i: f60-p06-02.webp
+    j: f61-p06-03.webp
+    op: click
+    args:
+    - 808
+    - 218
+    sent: true
+  - i: f61-p06-03.webp
+    j: f62-p06-04.webp
+    op: click
+    args:
+    - 830
+    - 226
+    sent: true
+  - i: f62-p06-04.webp
+    j: f28-p04-03.webp
+    op: click
+    args:
+    - 800
+    - 232
+    sent: true
+  - i: f28-p04-03.webp
+    j: f29-p04-04.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f29-p04-04.webp
+    j: f63-p06-07.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f63-p06-07.webp
+    j: f64-p06-08.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f64-p06-08.webp
+    j: f65-p06-09.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f65-p06-09.webp
+    j: f66-p06-10.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f66-p06-10.webp
+    j: f67-p06-11.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f67-p06-11.webp
+    j: f36-p04-11.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f36-p04-11.webp
+    j: f68-p06-13.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f68-p06-13.webp
+    j: f69-p06-14.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f69-p06-14.webp
+    j: f70-p06-15.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f70-p06-15.webp
+    j: f71-p06-16.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f71-p06-16.webp
+    j: f72-p06-17.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f72-p06-17.webp
+    j: f73-p06-18.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f73-p06-18.webp
+    j: f74-p06-19.webp
+    op: scroll
+    args:
+    - 420
+    sent: true
+  - i: f74-p06-19.webp
+    j: f75-p06-20.webp
+    op: scroll
+    args:
+    - 420
+    sent: false
+  interview:
+    zh:
+    - 这是一个个人作品站，首页像一间山间书房：窗外是雪山和雾，桌上有书、灯和杯子，右侧墙上有一只可以打开的作品柜。导航很清楚，有首页、关于、作品、笔记、联系，以及中英文切换。整体偏安静、手作感，文字也写得具体，不像空泛的作品集。
+    - 打开作品柜之后，里面列出了 gm-crypto-rs、RepoLens、实验手记和 Explainer Engine，我会想一件件点进去。进入 gm-crypto-rs
+      案例页后，页面先讲它能做什么，再给出安装命令、发布状态和在线工具入口，后面还有架构图、为什么做这个项目、时序泄漏检查、unsafe 与 SIMD 的取舍、版本节奏。这些内容有细节，也写了限制和代价，所以我会愿意继续往下看。
+    - 我是在 gm-crypto-rs 案例页继续向下滚动时被结束的。当时页面还在讲发版节奏，最后一段没有看完。这是被动结束，不是我自己选择停下。
+    - 还想看完这一页后面的内容，也想打开国密在线工具，看看「翻转一个比特」会怎样。另外还没进 RepoLens、实验手记、Explainer Engine，也还没看关于、笔记和联系。
+    en:
+    - 'This is a personal portfolio site whose home page looks like a mountain study:
+      snow-capped mountains and mist outside the window, books, a lamp, and a mug
+      on the desk, and an archive cabinet set into the right wall. Navigation is clear
+      — Home, About, Work, Notes, Contact, plus a Chinese/English switch. Overall
+      it feels quiet and handcrafted, and the writing is concrete rather than a vague
+      portfolio.'
+    - After opening the cabinet, it listed gm-crypto-rs, RepoLens, the lab notebook,
+      and Explainer Engine, which made me want to open them one by one. On the gm-crypto-rs
+      case study, it leads with what it does, then gives the install command, release
+      status, and online tool link, followed by the architecture diagram, motivation,
+      timing-leak checks, unsafe-vs-SIMD trade-offs, and release cadence. That level
+      of detail — along with explicit limits and costs — kept me reading.
+    - I was stopped while scrolling further down the gm-crypto-rs case study. The
+      page was still talking about release cadence, and I hadn't finished the last
+      paragraph. It was a passive stop, not my own choice.
+    - I still want to finish the rest of that page, open the online SM tool, and see
+      what "flip one bit" does. I also haven't visited RepoLens, the lab notebook,
+      Explainer Engine, or About, Notes, and Contact.

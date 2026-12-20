@@ -29,10 +29,15 @@ alternate: /
                 这里的项目大多用 Rust 编写。gm-crypto-rs 实现了国密 SM2、SM3、SM4 算法，核心库以 gmcrypto-core 的名称在 crates.io 发布。RepoLens 为 AI 编程 Agent 提供仓库上下文和记忆，源码已经公开。我的 CI runner 工具是私有原型。用 Python 写的讲解视频工具也公开了源码，目前处于预发布阶段。
             </p>
 
-            <a href="{{ '/zh/projects/' | relative_url }}" class="hero__cta">
-                查看精选项目
-                <span class="hero__cta__arrow" aria-hidden="true">→</span>
-            </a>
+            <div class="hero__actions">
+                <a href="{{ '/zh/projects/' | relative_url }}" class="hero__cta">
+                    查看精选项目
+                    <span class="hero__cta__arrow" aria-hidden="true">→</span>
+                </a>
+                <a href="#work" class="hero__bench-jump">
+                    {{ site.data.workbench.zh.hero_jump }} <span aria-hidden="true">↓</span>
+                </a>
+            </div>
         </div>
 
         <aside class="hero-proof" aria-label="作品状态">
@@ -97,28 +102,24 @@ alternate: /
     </div>
 </section>
 
-<section class="section wrap" aria-labelledby="work-h">
+<section class="section wrap" id="work" aria-labelledby="work-h">
     <header class="section__head">
         <span class="ghost-num" aria-hidden="true">03</span>
         <p class="section__num">(03)  作品</p>
         <h2 id="work-h" class="section__title">
-            详细介绍<em class="nowrap">一个项目。</em>
+            {{ site.data.workbench.zh.heading_lead }}<em class="nowrap">{{ site.data.workbench.zh.heading_em }}</em>
         </h2>
     </header>
 
+    <p class="workbench__lede">{{ site.data.workbench.zh.lede }}</p>
+
+    {% include work-bench.html %}
+
     {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
-    <div class="preview reveal">
-        <p class="preview__label">案例</p>
-        <div class="preview__body">
-            <p>
-                <strong>gm-crypto-rs</strong> 是一个纯 Rust 的国密 SM2 / SM3 / SM4 密码学库，核心 crate 是
-                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>。可以先用浏览器里的示例核对 SM4 密文，再读案例了解实现与测试。这个库没有经过独立审计。
-            </p>
-            <a href="{{ featured.zh_detail_url | relative_url }}" class="preview__link">
-                阅读案例 <span aria-hidden="true">→</span>
-            </a>
-        </div>
-    </div>
+    <p class="workbench__footnote">
+        <strong>gm-crypto-rs</strong> 的核心 crate 已以
+        <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> 发布至 crates.io。这个库没有经过独立审计。
+    </p>
 
     <a href="{{ '/zh/projects/' | relative_url }}" class="preview__link preview__link--section">
         查看全部项目 <span aria-hidden="true">→</span>

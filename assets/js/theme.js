@@ -119,6 +119,17 @@
     apply(currentPref);
   });
 
+  // Allow diegetic room controls (such as the homepage desk lamp) to set an
+  // explicit light/dark state while staying in sync with the header toggle.
+  window.addEventListener('frankxue:set-theme', (e) => {
+    const next = e && e.detail;
+    if (next !== 'light' && next !== 'dark' && next !== 'auto') return;
+    currentPref = next;
+    writePref(currentPref);
+    beginThemeAnim();
+    apply(currentPref);
+  });
+
   // Live OS-theme sync — only acts when the reader is in 'auto'.
   if (mq) {
     const onChange = () => { if (currentPref === 'auto') { beginThemeAnim(); apply('auto'); } };
