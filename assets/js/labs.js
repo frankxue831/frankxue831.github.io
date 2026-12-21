@@ -78,4 +78,23 @@
     citation.addEventListener('change', selectRange);
     window.addEventListener('pageshow', selectRange);
   }
+
+  const timing = byId('timing-demo');
+  if (timing) {
+    const controls = byId('timing-budget');
+    const note = byId('timing-budget-note');
+    const buttons = controls.querySelectorAll('[data-budget]');
+    function setBudget(level) {
+      timing.classList.remove('budget-low', 'budget-mid', 'budget-high');
+      timing.classList.add('budget-' + level);
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.budget === level));
+      }
+      if (note && note.dataset[level]) note.textContent = note.dataset[level];
+    }
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => setBudget(btn.dataset.budget));
+    }
+    controls.hidden = false;
+  }
 })();

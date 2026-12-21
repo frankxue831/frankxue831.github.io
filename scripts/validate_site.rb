@@ -224,7 +224,7 @@ sitemap = read_file(SITE.join("sitemap.xml"), failures)
 lab_routes = PROJECTS.select { |item| item["lab"] }.map do |item|
   "projects/#{item.fetch('slug')}/#{item.fetch('lab').fetch('path')}"
 end
-(%w[agents projects/gm-crypto-rs/sm3] + lab_routes).each do |route|
+(%w[agents projects/gm-crypto-rs/sm3 exhibits/timing-trace] + lab_routes).each do |route|
   en_url = "#{BASE_URL}/#{route}/"
   zh_url = "#{BASE_URL}/zh/#{route}/"
   alternates = [{ hreflang: "en", href: en_url }, { hreflang: "zh-CN", href: zh_url },
@@ -676,7 +676,7 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   expected.concat(home_only_scripts) if home_pages.include?(source)
   expected.concat(case_study_scripts) if project_pages.include?(source)
   expected.concat(command_scripts) if %w[projects/gm-crypto-rs/index.html projects/repolens-rs/memory/index.html].include?(source.delete_prefix("zh/"))
-  expected.concat(lab_scripts) if %w[projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(lab_scripts) if %w[projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html exhibits/timing-trace/index.html].include?(source.delete_prefix("zh/"))
 
   expected.concat(explainer_only_scripts) if %w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].include?(source)
 
@@ -702,7 +702,7 @@ record(failures, "assets/js/decrypt.js must stay removed (#100 spec A)") if ROOT
 # 2026-10-12 (PR 2): the headline is "Building useful software with AI." The
 # footer tagline now carries the same words, so match inside the <h1> only — a
 # page-wide match would pass even if the headline lost its text.
-{ "index.html" => "useful software", "zh/index.html" => "有用的软件" }.each do |relative, needle|
+{ "index.html" => "worth keeping", "zh/index.html" => "值得驻足" }.each do |relative, needle|
   html = read_file(SITE.join(relative), failures)
   next if html.empty?
   hero_title = html[%r{<h1 class="hero__title">(.*?)</h1>}m, 1].to_s
@@ -743,8 +743,8 @@ end
 # github-pages bump changes seo-tag's output shape, or the splice regresses,
 # this fails loudly instead of shipping an English tagline in the Chinese tab.
 {
-  "index.html" => "Frank Xue | Software engineer",
-  "zh/index.html" => "Frank Xue | 软件工程师",
+  "index.html" => "Frank Xue | Personal Gallery",
+  "zh/index.html" => "Frank Xue | 个人陈列室",
   "about/index.html" => "About | Frank Xue",
   "zh/about/index.html" => "关于 | Frank Xue"
 }.each do |relative, expected_title|
@@ -1789,12 +1789,12 @@ end
 i18n_content = YAML.load_file(ROOT.join("_data/i18n.yml"))
 expected_identity = {
   "en" => {
-    "tagline" => "Software engineer building useful software with AI. I share selected work with its status, evidence, and limits visible.",
-    "short_tagline" => "Software engineer"
+    "tagline" => "An open personal gallery — usable instruments, interactive phenomena, and working notes, kept with their evidence and limits in plain sight.",
+    "short_tagline" => "Personal Gallery"
   },
   "zh" => {
-    "tagline" => "软件工程师，借助 AI 开发有用的软件。我在这里分享部分项目，说明各自的进展、验证依据和使用限制。",
-    "short_tagline" => "软件工程师"
+    "tagline" => "一间向好奇者敞开的个人陈列室——收纳可用的器物、可触碰的现象与思考手记，来处与边界皆写在明处。",
+    "short_tagline" => "个人陈列室"
   }
 }.freeze
 expected_identity.each do |lang, values|
@@ -1847,17 +1847,17 @@ source_contracts = {
   # below). The home page keeps the Status-panel disclosure, an intro that says
   # status is stated per project and that some work is private or pre-release,
   # and the featured case study's audit disclosure.
-  "index.html" => ["View selected work", "Browse all notes",
-                   "The case studies link to public source",
-                   "I enjoy building software with AI coding assistants.",
-                   "its source is public. My CI runner tool is a private prototype.",
-                   "The Python explainer-video pipeline is also public and still in pre-release.",
+  "index.html" => ["Explore the collection", "Browse all notes",
+                   "Each studio dossier links to public source",
+                   "You do not need a technical background to look around",
+                   "private local prototype",
+                   "public pre-release",
                    "It has not been independently audited"],
-  "zh/index.html" => ["查看精选项目", "浏览全部笔记",
-                      "案例页附有可公开查阅的源码链接",
-                      "我喜欢借助 AI 编程助手做软件，也很享受这个过程。",
-                      "源码已经公开。我的 CI runner 工具是私有原型。",
-                      "用 Python 写的讲解视频工具也公开了源码，目前处于预发布阶段。",
+  "zh/index.html" => ["步入陈列厅", "浏览全部笔记",
+                      "每份研究室档案都附有可公开查阅的源码链接",
+                      "来这里不需要特定的专业背景",
+                      "私有、本地原型",
+                      "公开源码并处于预发布",
                       "这个库没有经过独立审计"],
   "projects.html" => ["Browse repolens-kit on GitHub", "Local prototype — no public source link."],
   "zh/projects.html" => ["在 GitHub 查看 repolens-kit 源码", "本地原型——暂无公开源码链接。"],
@@ -2218,6 +2218,55 @@ if css_path.exist?
   atelier_code_rules = css.scan(/^\.atelier-field__code\s*\{[^}]*\}/m).join("\n")
   unless atelier_code_rules.match?(/white-space:\s*normal\s*;/)
     record(failures, "style.css: .atelier-field__code must wrap (white-space: normal) to avoid mobile clipping")
+  end
+end
+
+# --- Personal Gallery curatorial schema & standalone timing-trace exhibit ---
+gallery_path = ROOT.join("_data/gallery.yml")
+if !gallery_path.exist?
+  record(failures, "_data/gallery.yml: missing curatorial catalog")
+else
+  gallery = YAML.load_file(gallery_path)
+  exhibit_slugs = Array(gallery["exhibits"]).map { |e| e["slug"] }
+  featured_slug = gallery.dig("pulse", "featured_slug")
+  record(failures, "_data/gallery.yml: pulse.featured_slug #{featured_slug.inspect} not in exhibits") unless exhibit_slugs.include?(featured_slug)
+
+  Array(gallery["exhibits"]).each do |item|
+    %w[en zh].each do |lang|
+      url = item.dig("url", lang).to_s
+      if url.empty?
+        record(failures, "_data/gallery.yml: exhibit #{item['slug']} missing url.#{lang}")
+        next
+      end
+      target = generated_target_for(url)
+      if target.is_a?(String) && !SITE.join(target).exist?
+        record(failures, "_data/gallery.yml: exhibit #{item['slug']} url.#{lang} (#{url}) missing in _site")
+      end
+    end
+    Array(item["related_notes"]).each do |note_slug|
+      record(failures, "_data/gallery.yml: exhibit #{item['slug']} references unknown note #{note_slug}") unless en_note_slugs.include?(note_slug)
+    end
+  end
+
+  (gallery["note_connections"] || {}).each do |note_slug, conn|
+    record(failures, "_data/gallery.yml: note_connections key #{note_slug} has no matching note") unless en_note_slugs.include?(note_slug)
+    record(failures, "_data/gallery.yml: note #{note_slug} pairs unknown exhibit #{conn['paired_exhibit'].inspect}") unless exhibit_slugs.include?(conn["paired_exhibit"])
+    record(failures, "_data/gallery.yml: note #{note_slug} references unknown neighbor #{conn['neighbor_note'].inspect}") unless en_note_slugs.include?(conn["neighbor_note"])
+  end
+end
+
+{
+  "exhibits/timing-trace/index.html" => ["has not been independently audited", "detection events", "SECURITY.md @ v1.2.0", "&le; 0.20"],
+  "zh/exhibits/timing-trace/index.html" => ["未经独立安全审计", "统计检测事件", "SECURITY.md @ v1.2.0", "&le; 0.20"]
+}.each do |relative, phrases|
+  html = read_file(SITE.join(relative), failures)
+  next if html.empty?
+  normalized = html.gsub(/\s+/, " ")
+  phrases.each do |phrase|
+    record(failures, "#{relative}: missing required timing-exhibit safeguard #{phrase.inspect}") unless normalized.include?(phrase)
+  end
+  if html.match?(/\|τ\|(?:<\/code>)?\s*(?:&lt;|<)\s*0\.20/)
+    record(failures, "#{relative}: timing threshold shown as \"<\"; the check passes at the limit")
   end
 end
 

@@ -1,5 +1,5 @@
 title: Frank Xue
-tagline: Software engineer.
+tagline: Personal Gallery
 author:
   name: Frank Xue
   # Full name, stated once on About as "Fengxiang (Frank) Xue"; the Person
@@ -10,7 +10,7 @@ author:
 # the footer link, hero meta, contact form action, and any
 # `mailto:` hrefs in the page templates will pick it up.
 description: >-
-  Personal site of Frank Xue — software engineer. Notes and selected work.
+  Frank Xue's personal gallery — usable software instruments, interactive phenomena, short films, and working notes.
 baseurl: ""
 url: "https://www.frankxue.dev"
 lang: en

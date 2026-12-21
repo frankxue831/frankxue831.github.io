@@ -16,5 +16,6 @@
     {% when 'ghrunners' %}{% include lab-runner.html %}
     {% when 'explainer-engine' %}{% include lab-citation.html %}
     {% endcase %}
+    {% include exhibit-resonance.html exhibit_slug=project.lab.path %}
     {% include lab-nav.html %}
 </article>

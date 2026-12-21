@@ -1,12 +1,14 @@
 ---
 layout: default
 title: Frank Xue
-description: Software engineer who enjoys building useful software with AI. Selected projects, with their progress and limitations explained.
+description: Frank Xue's personal gallery — usable software instruments, interactive phenomena, short films, and working notes, with their evidence and limits visible.
 lang: en
 alternate: /zh/
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
+{% assign pulse_exhibit = gallery.exhibits | where: 'slug', gallery.pulse.featured_slug | first %}
 {% include study-stage.html %}
 <section class="hero wrap" id="overview">
     {% assign projects = site.data.projects %}
@@ -14,30 +16,37 @@ alternate: /zh/
 
     <div class="hero__grid">
         <div class="hero__copy">
-            <p class="hero__eyebrow">Frank Xue — software engineer</p>
+            <p class="hero__eyebrow">Frank Xue · Personal Gallery</p>
 
             <h1 class="hero__title">
-                Building useful software
-                <em>with AI.</em>
+                Things made, found,
+                <em>and worth keeping.</em>
             </h1>
 
             <p class="hero__lede">
-                I enjoy building software with AI coding assistants. I usually start with a problem I have encountered, write down what I want to make, and use AI to help implement it. I want to keep exploring what useful things I can create this way.
+                Not everything from a private workshop needs an audience — only the pieces that hold a clear question, an honest answer, or a phenomenon you can see for yourself. You do not need a technical background to look around; touch what catches your eye, and follow any thread as far as curiosity takes you.
             </p>
 
             <p class="hero__lede">
-                Most of these projects are written in Rust. gm-crypto-rs implements China's SM2, SM3 and SM4 cryptography standards. Its core library is on crates.io as gmcrypto-core. RepoLens gives AI coding agents repository context and memory, and its source is public. My CI runner tool is a private prototype. The Python explainer-video pipeline is also public and still in pre-release.
+                On the tables and walls are usable software instruments, interactive phenomena, short animated films, and working notes — most built in Rust and Python with AI coding assistants. Where a piece is published (<code>gm-crypto-rs</code> is on crates.io as <code>gmcrypto-core</code>, unaudited), in public pre-release (<code>RepoLens</code> and <code>Explainer Engine</code>), or still a private local prototype (<code>ghrunners</code>), its label says so plainly.
             </p>
 
             <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
-                View selected work
+                Explore the collection
                 <span class="hero__cta__arrow" aria-hidden="true">→</span>
             </a>
         </div>
 
-        <aside class="hero-proof" aria-label="Selected project status">
+        <aside class="hero-proof" aria-label="On view in the gallery">
+            {% if pulse_exhibit %}
+            <a class="hero-proof__pulse" href="{{ pulse_exhibit.url.en | relative_url }}">
+                <span class="hero-proof__pulse-kicker">{{ gallery.pulse.label.en }} · {{ gallery.pulse.updated_on }}</span>
+                <span class="hero-proof__pulse-title">{{ pulse_exhibit.title.en }} <span aria-hidden="true">→</span></span>
+            </a>
+            {% endif %}
+
             <div class="hero-proof__header">
-                <p class="hero-proof__label">Status</p>
+                <p class="hero-proof__label">{{ t.gallery.on_view }}</p>
                 {% if public_project %}
                 <p class="hero-proof__recent">
                     Public release:
@@ -68,75 +77,113 @@ alternate: /zh/
             </ul>
 
             <p class="hero-proof__note">
-                The case studies link to public source where available and identify which projects have published releases.
-                <a href="{{ '/agents/' | relative_url }}">Find a project to use <span aria-hidden="true">→</span></a>
+                Each studio dossier links to public source where available and states what is published, pre-release, or private.
+                <a href="{{ '/agents/' | relative_url }}">Use an instrument by task <span aria-hidden="true">→</span></a>
             </p>
         </aside>
     </div>
 </section>
 
-<section class="section wrap reveal" aria-labelledby="about-h">
-    <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">02</span>
-        <p class="section__num">(02)  About</p>
-        <h2 id="about-h" class="section__title">
-            A little <em>about me.</em>
-        </h2>
-    </header>
-
-    <div class="preview">
-        <p class="preview__label">In a sentence</p>
-        <div class="preview__body">
-            <p>
-                I'm a software engineer who cares about <em>clarity</em>:
-                code that can be audited, tools that explain their state, and
-                interfaces that do not make routine work feel mysterious.
-            </p>
-            <a href="{{ '/about/' | relative_url }}" class="preview__link">
-                Read the longer version <span aria-hidden="true">→</span>
-            </a>
-        </div>
-    </div>
-</section>
-
 <section class="section wrap" aria-labelledby="work-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">03</span>
-        <p class="section__num">(03)  Selected work</p>
+        <span class="ghost-num" aria-hidden="true">01</span>
+        <p class="section__num">(01)  On Display</p>
         <h2 id="work-h" class="section__title">
-            One project, <em>in depth.</em>
+            Touch, watch, <em>and look closer.</em>
         </h2>
     </header>
 
+    {% assign lead_exhibit = pulse_exhibit | default: gallery.exhibits.first %}
     {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
-    <div class="preview reveal">
-        <p class="preview__label">Case study</p>
-        <div class="preview__body">
-            <p>
-                <strong>gm-crypto-rs</strong> is a pure-Rust library for China's
-                SM2, SM3 and SM4 cryptography standards. Its core crate is
-                <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>.
-                Try the browser example to check an SM4 ciphertext, then read how the library is built and tested. It has not been independently audited.
-            </p>
-            <a href="{{ featured.detail_url | relative_url }}" class="preview__link">
-                Read the case study <span aria-hidden="true">→</span>
-            </a>
+    <div class="gallery-showcase">
+        <article class="gallery-card gallery-card--lead reveal">
+            <div class="gallery-card__visual">
+                {% include exhibit-motif.html motif=lead_exhibit.motif %}
+            </div>
+            <div class="gallery-card__body">
+                <p class="gallery-card__kicker">{{ lead_exhibit.medium.en }}</p>
+                <h3 class="gallery-card__title">{{ lead_exhibit.title.en }}</h3>
+                <p class="gallery-card__text">{{ lead_exhibit.question.en }}</p>
+                <p class="gallery-card__caveat">
+                    Paired with <a href="{{ featured.detail_url | relative_url }}">gm-crypto-rs</a> (<a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> on crates.io). It has not been independently audited.
+                </p>
+                <div class="gallery-card__actions">
+                    <a class="atelier-btn" href="{{ lead_exhibit.url.en | relative_url }}">
+                        <span>{{ lead_exhibit.action_label.en }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    {% assign lead_note_slug = lead_exhibit.related_notes.first | default: 'byte-identity' %}
+                    <a class="gallery-card__quiet" href="{{ '/notes/' | append: lead_note_slug | append: '/' | relative_url }}">Read the paired note →</a>
+                </div>
+            </div>
+        </article>
+
+        <div class="gallery-grid">
+            {% assign companion_slugs = "bit-flip,memory,short-films" | split: "," %}
+            {% for slug in companion_slugs %}
+            {% assign item = gallery.exhibits | where: 'slug', slug | first %}
+            {% if item %}
+            <article class="gallery-card reveal">
+                <div class="gallery-card__top">
+                    <p class="gallery-card__kicker">{{ item.medium.en }}</p>
+                    {% include exhibit-motif.html motif=item.motif %}
+                </div>
+                <h3 class="gallery-card__title">
+                    <a href="{{ item.url.en | relative_url }}">{{ item.title.en }}</a>
+                </h3>
+                <p class="gallery-card__text">{{ item.question.en }}</p>
+                <a class="gallery-card__link" href="{{ item.url.en | relative_url }}">
+                    {{ item.action_label.en }} <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            {% endif %}
+            {% endfor %}
         </div>
     </div>
 
     <a href="{{ '/projects/' | relative_url }}" class="preview__link preview__link--section">
-        See all work <span aria-hidden="true">→</span>
+        Browse the full collection <span aria-hidden="true">→</span>
     </a>
+</section>
+
+<section class="section wrap reveal" aria-labelledby="threads-h">
+    <header class="section__head">
+        <span class="ghost-num" aria-hidden="true">02</span>
+        <p class="section__num">(02)  Threads</p>
+        <h2 id="threads-h" class="section__title">
+            Unexpected <em>connections.</em>
+        </h2>
+    </header>
+
+    <div class="gallery-threads">
+        {% for thread in gallery.threads %}
+        <article class="thread-card">
+            <p class="thread-card__num">{{ t.gallery.threads_kicker }} {{ thread.num }}</p>
+            <h3 class="thread-card__title">{{ thread.title.en }}</h3>
+            <p class="thread-card__summary">{{ thread.summary.en }}</p>
+            <ul class="thread-card__list">
+                {% for piece in thread.pieces %}
+                <li>
+                    <a href="{{ piece.url.en | relative_url }}">
+                        <span class="thread-card__kind">{{ piece.kind.en }}</span>
+                        <span class="thread-card__name">{{ piece.label.en }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endfor %}
+    </div>
 </section>
 
 {%- assign latest_notes = site.notes | where: "lang", "en" | sort: "date" | reverse -%}
 {%- if latest_notes.size > 0 -%}
 <section class="section wrap reveal" aria-labelledby="writing-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">04</span>
-        <p class="section__num">(04)  Notes</p>
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <p class="section__num">(03)  Notes</p>
         <h2 id="writing-h" class="section__title">
-            Working through <em>a problem.</em>
+            Traces of <em>thought.</em>
         </h2>
     </header>
 
@@ -167,28 +214,41 @@ alternate: /zh/
 </section>
 {%- endif -%}
 
-<section class="section wrap reveal" aria-labelledby="contact-h">
+<section class="section wrap reveal" aria-labelledby="about-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">05</span>
-        <p class="section__num">(05)  Contact</p>
-        <h2 id="contact-h" class="section__title">
-            Say <em>hello.</em>
+        <span class="ghost-num" aria-hidden="true">04</span>
+        <p class="section__num">(04)  The Keeper</p>
+        <h2 id="about-h" class="section__title">
+            Who keeps <em>this room.</em>
         </h2>
     </header>
 
-    <div class="preview">
-        <p class="preview__label">Direct</p>
-        <div class="preview__body">
-            <p>
-                <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em> is the most direct way right now —
-                <a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">@{{ site.github_username }}</a>.
-                The contact page links to issues for the crypto library, the online tool, RepoLens and the video tool.
-                For other conversations,
-                <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="noopener noreferrer">LinkedIn</a> works.
-            </p>
-            <a href="{{ '/contact/' | relative_url }}" class="preview__link">
-                How to get in touch <span aria-hidden="true">→</span>
-            </a>
+    <div class="gallery-keeper">
+        <div class="gallery-keeper__col">
+            <p class="preview__label">About</p>
+            <div class="preview__body">
+                <p>
+                    A gallery works best when the pieces speak before its host does. If you have wandered this far and are curious who arranged the table — and how a background in mathematics and computer science led to these experiments — the longer note is brief.
+                </p>
+                <a href="{{ '/about/' | relative_url }}" class="preview__link">
+                    Meet the keeper <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="gallery-keeper__col">
+            <p class="preview__label">In the open</p>
+            <div class="preview__body">
+                <p>
+                    <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em>
+                    (<a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">@{{ site.github_username }}</a>)
+                    keeps questions next to the code, with issue links for the crypto library, the online tool, RepoLens, and the video tool on the contact page. For other conversations,
+                    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="noopener noreferrer">LinkedIn</a> works well.
+                </p>
+                <a href="{{ '/contact/' | relative_url }}" class="preview__link">
+                    Leave a note or say hello <span aria-hidden="true">→</span>
+                </a>
+            </div>
         </div>
     </div>
 </section>

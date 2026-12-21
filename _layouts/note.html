@@ -1,32 +1,71 @@
 ---
 layout: default
 ---
-{%- assign t = site.data.i18n[page.lang] -%}
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- assign g = t.gallery -%}
 {%- assign notes_index = '/notes/' -%}
 {%- assign work_index = '/projects/' -%}
-{%- if page.lang == 'zh' -%}{%- assign notes_index = '/zh/notes/' -%}{%- assign work_index = '/zh/projects/' -%}{%- endif -%}
+{%- if lang == 'zh' -%}{%- assign notes_index = '/zh/notes/' -%}{%- assign work_index = '/zh/projects/' -%}{%- endif -%}
+{%- assign note_slug = page.url | remove_first: '/zh' | remove_first: '/notes/' | remove: '/' -%}
+{%- assign conn = site.data.gallery.note_connections[note_slug] -%}
+{%- assign note_thread = site.data.gallery.threads | where: 'slug', conn.thread | first -%}
+{%- assign paired_exhibit = site.data.gallery.exhibits | where: 'slug', conn.paired_exhibit | first -%}
+{%- assign neighbor_url = '/notes/' | append: conn.neighbor_note | append: '/' -%}
+{%- if lang == 'zh' -%}{%- assign neighbor_url = '/zh/notes/' | append: conn.neighbor_note | append: '/' -%}{%- endif -%}
+{%- assign neighbor_note = site.notes | where: 'lang', lang | where: 'url', neighbor_url | first -%}
 
 <section class="page-header wrap">
     <a class="atelier-back" href="{{ notes_index | relative_url }}"><span aria-hidden="true">←</span> {{ t.atelier.all_notes | escape }}</a>
     {%- comment -%} Section numerals are monospace chrome, not prose: halfwidth
         parentheses in both locales, matching every static ZH page header. {%- endcomment -%}
-    <p class="page-header__eyebrow">(04)  {{ t.nav.writing }}</p>
+    <p class="page-header__eyebrow">(02)  {{ t.nav.writing }}</p>
     {%- comment -%} #100 spec B: ZH wrapping (keep-all / strict / balance) comes from the
         body.lang-zh h1 rule in style.css. A note may add `title_breaks`: the same
         title with <wbr> (and, rarely, span.nowrap) hints, trusted front matter, used only here when native wrapping still strands
         a character or opens a line with punctuation. {%- endcomment -%}
     <h1 class="page-header__title">{% if page.title_breaks and page.title_breaks != '' %}{{ page.title_breaks }}{% else %}{{ page.title }}{% endif %}</h1>
     <p class="page-header__lede">
-        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>{% if note_thread %} · {{ note_thread.title[lang] | escape }}{% endif %}
     </p>
 </section>
 
 <section class="section wrap reveal">
     <article class="prose note">
         {{ content }}
+        {% if paired_exhibit or neighbor_note %}
+        <aside class="note-resonance" aria-label="{{ g.resonance_heading | escape }}">
+            <p class="note-resonance__kicker">
+                {{ g.resonance_heading | escape }}{% if note_thread %} · {{ note_thread.title[lang] | escape }}{% endif %}
+            </p>
+            <div class="note-resonance__grid">
+                {% if paired_exhibit %}
+                <div class="note-resonance__item">
+                    <p class="note-resonance__label">{{ g.paired_exhibit | escape }}</p>
+                    <a class="note-resonance__link" href="{{ paired_exhibit.url[lang] | relative_url }}"{% if paired_exhibit.external %} rel="noopener noreferrer"{% endif %}>
+                        {{ paired_exhibit.title[lang] | escape }} {% if paired_exhibit.external %}↗{% else %}→{% endif %}
+                    </a>
+                    <p class="note-resonance__desc">{{ paired_exhibit.question[lang] | escape }}</p>
+                </div>
+                {% endif %}
+                {% if neighbor_note %}
+                <div class="note-resonance__item">
+                    <p class="note-resonance__label">{{ g.neighbor_note | escape }}</p>
+                    <a class="note-resonance__link" href="{{ neighbor_note.url | relative_url }}">
+                        {{ neighbor_note.title | escape }} →
+                    </a>
+                    {% assign neighbor_conn = site.data.gallery.note_connections[conn.neighbor_note] %}
+                    {% if neighbor_conn %}
+                    <p class="note-resonance__desc">{{ neighbor_conn.question[lang] | escape }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+        {% endif %}
         <div class="project-detail__links">
             <a href="{{ notes_index | relative_url }}">← {{ t.notes.all }}</a>
-            <a href="{{ work_index | relative_url }}">{{ t.atelier.all_work }} →</a>
+            <a href="{{ work_index | relative_url }}">{{ t.nav.work }} →</a>
         </div>
     </article>
 </section>

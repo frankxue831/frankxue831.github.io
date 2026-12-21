@@ -1,0 +1,192 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign zh = false -%}{% if lang == 'zh' %}{% assign zh = true %}{% endif %}
+{%- assign d = site.data.dudect -%}
+{%- assign g = site.data.i18n[lang].gallery -%}
+{%- assign gm = site.data.projects | where: 'slug', 'gm-crypto-rs' | first -%}
+{%- assign collection_url = '/projects/' -%}{% if zh %}{% assign collection_url = '/zh/projects/' %}{% endif %}
+{%- assign gm_url = gm.detail_url -%}{% if zh %}{% assign gm_url = gm.zh_detail_url %}{% endif %}
+{%- assign ct_sign = d.measured | where: 'target', 'ct_sign' | first -%}
+
+<article class="lab timing-exhibit wrap">
+    <header class="lab-heading">
+        <div class="memory-byline">
+            <a class="atelier-back" href="{{ collection_url | relative_url }}"><span aria-hidden="true">←</span> {{ g.back_to_collection | escape }}</a>
+            <span>{{ g.timing_kicker | escape }}</span>
+        </div>
+        <h1>{{ page.title | escape }}</h1>
+        <p>{{ page.lead | escape }}</p>
+    </header>
+
+    <section class="timing-story" aria-label="{% if zh %}展签直觉{% else %}Plain view{% endif %}">
+        <p class="lab-kicker">{{ g.layer1_kicker | escape }}</p>
+        {% if zh %}
+        <p class="timing-story__text">
+            如果校验程序一遇到错字符就立刻停下，猜对开头的那次尝试就会多花一点点时间。单看一次，这点差别会被电脑自身的背景抖动淹没；可如果把两类输入各计时十万次，画出两条耗时分布曲线，微小的偏移就会浮出水面。下面三组真实记录来自 <code>gm-crypto-rs</code> 的公开测量快照（<code>v1.2.0</code>，100K 采样）。
+        </p>
+        {% else %}
+        <p class="timing-story__text">
+            If a program stops the instant a guess looks wrong, a closer guess takes a fraction of a microsecond longer. In a single run, ordinary computer noise buries that clue. Measure two classes of inputs 100,000 times and compare their timing curves, and a hidden shift can surface. The three cases below come from the published <code>gm-crypto-rs</code> measurement snapshot (<code>v1.2.0</code>, 100K samples).
+        </p>
+        {% endif %}
+    </section>
+
+    <div class="timing-demo budget-high" id="timing-demo">
+        <div class="timing-budget" id="timing-budget" hidden>
+            <span class="lab-kicker">{% if zh %}观察预算（采样次数）{% else %}Observation budget (samples){% endif %}</span>
+            <div class="timing-budget__btns" role="group" aria-label="{% if zh %}切换采样预算{% else %}Select sample budget{% endif %}">
+                <button type="button" data-budget="low" aria-pressed="false">{% if zh %}100 次 · 匆匆几瞥{% else %}100 · Casual glances{% endif %}</button>
+                <button type="button" data-budget="mid" aria-pressed="false">{% if zh %}5,000 次 · 耐心细听{% else %}5,000 · Patient listen{% endif %}</button>
+                <button type="button" data-budget="high" aria-pressed="true">{% if zh %}100,000 次 · 公开实测预算{% else %}100,000 · Published budget{% endif %}</button>
+            </div>
+            <p class="timing-budget__note" id="timing-budget-note" role="status" aria-live="polite"
+               data-low="{% if zh %}只看 100 次时，系统抖动把曲线拉得很宽——哪怕存在真实的算法泄漏，也很容易藏进噪声里。{% else %}At 100 glances, ordinary CPU jitter widens both curves — even a real timing leak easily hides inside the noise.{% endif %}"
+               data-mid="{% if zh %}听满 5,000 次后，刻意埋下的泄漏已经清晰分开；而更细微的数学路径差异才刚露出一点轮廓。{% else %}After 5,000 samples, a deliberate leak separates clearly, while a subtle mathematical branch is only beginning to emerge.{% endif %}"
+               data-high="{% if zh %}在 100,000 次公开测量预算下，分布曲线收窄到足以识别 crypto-bigint 0.6 的域求逆泄漏；但即使此时 |τ| ≤ 0.20，也只说明该预算下未检出泄漏，而非证明不存在。{% else %}At the published 100,000-sample budget, the curves sharpen enough to catch the crypto-bigint 0.6 invert leak — yet even here |τ| ≤ 0.20 means no leak was detected under this budget, never proof that none exists.{% endif %}">
+                {% if zh %}在 100,000 次公开测量预算下，分布曲线收窄到足以识别 crypto-bigint 0.6 的域求逆泄漏；但即使此时 |τ| ≤ 0.20，也只说明该预算下未检出泄漏，而非证明不存在。{% else %}At the published 100,000-sample budget, the curves sharpen enough to catch the crypto-bigint 0.6 invert leak — yet even here |τ| ≤ 0.20 means no leak was detected under this budget, never proof that none exists.{% endif %}
+            </p>
+        </div>
+
+        <fieldset class="timing-cases">
+            <legend class="sr-only">{% if zh %}选择一组公开测量记录{% else %}Choose a recorded timing case{% endif %}</legend>
+            <div class="lab-switch timing-switch">
+                <input type="radio" name="trace" id="trace-control" value="control" aria-controls="panel-control">
+                <label for="trace-control">{% if zh %}01 · 刻意泄漏对照{% else %}01 · Deliberate tell{% endif %}</label>
+
+                <input type="radio" name="trace" id="trace-leak" value="leak" aria-controls="panel-leak" checked>
+                <label for="trace-leak">{% if zh %}02 · 捕获真实泄漏{% else %}02 · Real leak caught{% endif %}</label>
+
+                <input type="radio" name="trace" id="trace-quiet" value="quiet" aria-controls="panel-quiet">
+                <label for="trace-quiet">{% if zh %}03 · 安静的签名路径{% else %}03 · Quiet path{% endif %}</label>
+
+                <div class="timing-panel" id="panel-control">
+                    <div class="timing-panel__grid">
+                        <figure class="timing-plate">
+                            <svg class="timing-svg" viewBox="0 0 360 190" role="img" aria-label="{% if zh %}两类输入耗时分布明显错开的示意图，统计量超过 1.0，证实检测器工作正常。{% else %}Diagram showing two clearly separated timing distributions exceeding 1.0, confirming the detector is not blind.{% endif %}">
+                                <line class="timing-axis" x1="20" y1="150" x2="340" y2="150"/>
+                                <line class="timing-gate-line" x1="180" y1="22" x2="180" y2="150"/>
+                                <path class="timing-noise" d="M32 150 C60 150 75 68 112 68 C149 68 164 150 196 150"/>
+                                <path class="timing-noise timing-noise--b" d="M168 150 C196 150 212 72 250 72 C288 72 304 150 332 150"/>
+                                <path class="timing-curve timing-curve--a" d="M56 150 C76 150 86 38 112 38 C138 38 148 150 168 150"/>
+                                <path class="timing-curve timing-curve--b timing-curve--alert" d="M194 150 C214 150 224 42 250 42 C276 42 286 150 306 150"/>
+                                <text class="timing-svg-label" x="112" y="170" text-anchor="middle">{% if zh %}输入类 A{% else %}Class A{% endif %}</text>
+                                <text class="timing-svg-label" x="250" y="170" text-anchor="middle">{% if zh %}输入类 B{% else %}Class B{% endif %}</text>
+                                <text class="timing-svg-accent" x="180" y="16" text-anchor="middle">{% if zh %}|τ| &gt; 1.0 · 必须检出{% else %}|τ| &gt; 1.0 · must fire{% endif %}</text>
+                            </svg>
+                        </figure>
+                        <div class="timing-readout">
+                            <p class="lab-kicker">negative_control</p>
+                            <h2>{% if zh %}先确认秒表没有失灵{% else %}First, prove the stopwatch is awake{% endif %}</h2>
+                            <dl class="timing-metrics">
+                                <div><dt>{% if zh %}目标{% else %}Target{% endif %}</dt><dd><code>negative_control</code></dd></div>
+                                <div><dt>{% if zh %}预期结果{% else %}Expected{% endif %}</dt><dd class="is-alert">{% if zh %}必须检出泄漏（|τ| &gt; 1.0）{% else %}Must fire (|τ| &gt; 1.0){% endif %}</dd></div>
+                            </dl>
+                            <p>{% if zh %}永远沉默的警报器毫无价值。测试套件刻意放入一条带分支泄漏的对照组：如果检测器没把它抓出来，整套时序检查就会失败——这样我们才知道，后面的「安静」并非因为仪器失明。{% else %}An alarm that never rings proves nothing. The harness deliberately includes a leaky control target: if the detector fails to flag it, the check fails — establishing that a quiet reading elsewhere isn't just a blind instrument.{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timing-panel" id="panel-leak">
+                    <div class="timing-panel__grid">
+                        <figure class="timing-plate">
+                            <svg class="timing-svg" viewBox="0 0 360 190" role="img" aria-label="{% if zh %}两条耗时分布曲线出现真实偏移的示意图：crypto-bigint 0.6 测得约 0.70，超过 0.20 阈值；升级到 0.7.3 后回落到约 0.006。{% else %}Diagram showing a real timing shift in crypto-bigint 0.6 at about 0.70 above the 0.20 limit, dropping to about 0.006 after upgrading to 0.7.3.{% endif %}">
+                                <line class="timing-axis" x1="20" y1="150" x2="340" y2="150"/>
+                                <line class="timing-gate-line" x1="180" y1="22" x2="180" y2="150"/>
+                                <path class="timing-noise" d="M48 150 C88 150 112 72 152 72 C192 72 216 150 256 150"/>
+                                <path class="timing-noise timing-noise--b" d="M98 150 C138 150 162 74 202 74 C242 74 266 150 306 150"/>
+                                <path class="timing-curve timing-curve--a" d="M88 150 C112 150 126 42 152 42 C178 42 192 150 216 150"/>
+                                <path class="timing-curve timing-curve--b timing-curve--alert" d="M138 150 C162 150 176 46 202 46 C228 46 242 150 266 150"/>
+                                <text class="timing-svg-label" x="152" y="170" text-anchor="middle">{% if zh %}修复前 · 类 A{% else %}Before · Class A{% endif %}</text>
+                                <text class="timing-svg-label" x="218" y="170" text-anchor="middle">{% if zh %}类 B（偏移）{% else %}Class B (shifted){% endif %}</text>
+                                <text class="timing-svg-accent" x="180" y="16" text-anchor="middle">|τ| ≈ {{ d.leak.before }} → ≈ {{ d.leak.after }}</text>
+                            </svg>
+                        </figure>
+                        <div class="timing-readout">
+                            <p class="lab-kicker">{{ d.leak.what[lang] | escape }}</p>
+                            <h2>{% if zh %}一次靠秒表抓到的真实泄漏{% else %}A real leak caught by direct timing{% endif %}</h2>
+                            <dl class="timing-metrics">
+                                <div><dt>{% if zh %}修复前（0.6）{% else %}Before (0.6){% endif %}</dt><dd class="is-alert">|τ| ≈ {{ d.leak.before }}</dd></div>
+                                <div><dt>{% if zh %}修复后（0.7.3）{% else %}After (0.7.3){% endif %}</dt><dd class="is-quiet">|τ| ≈ {{ d.leak.after }}</dd></div>
+                                <div><dt>{% if zh %}PR 检查阈值{% else %}PR check limit{% endif %}</dt><dd>|τ| &le; {{ d.gate_display }}</dd></div>
+                            </dl>
+                            <p>{% if zh %}在底层大整数库 <code>crypto-bigint 0.6</code> 中，模逆运算虽然写得看不出明显分支，十万次计时却测出了 <code>|τ| ≈ {{ d.leak.before }}</code>——远高于 <code>{{ d.gate_display }}</code> 阈值。升级到 <code>0.7.3</code> 后，偏移降到了 <code>≈ {{ d.leak.after }}</code>。{% else %}Inside <code>crypto-bigint 0.6</code>, modular inversion looked ordinary to the eye, yet 100,000 timed runs exposed <code>|τ| ≈ {{ d.leak.before }}</code> — well above the <code>{{ d.gate_display }}</code> threshold. Upgrading to <code>0.7.3</code> brought it down to <code>≈ {{ d.leak.after }}</code>.{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timing-panel" id="panel-quiet">
+                    <div class="timing-panel__grid">
+                        <figure class="timing-plate">
+                            <svg class="timing-svg" viewBox="0 0 360 190" role="img" aria-label="{% if zh %}两条耗时分布曲线几乎重合的示意图：ct_sign 测得 0.0044，位于 0.20 阈值以内。{% else %}Diagram showing two nearly overlapping timing distributions for ct_sign at 0.0044, within the 0.20 limit.{% endif %}">
+                                <line class="timing-axis" x1="20" y1="150" x2="340" y2="150"/>
+                                <line class="timing-gate-line" x1="180" y1="22" x2="180" y2="150"/>
+                                <path class="timing-noise" d="M68 150 C108 150 134 72 178 72 C222 72 248 150 288 150"/>
+                                <path class="timing-noise timing-noise--b" d="M72 150 C112 150 138 72 182 72 C226 72 252 150 292 150"/>
+                                <path class="timing-curve timing-curve--a" d="M112 150 C136 150 152 38 179 38 C206 38 222 150 246 150"/>
+                                <path class="timing-curve timing-curve--b timing-curve--calm" d="M114 150 C138 150 154 40 181 40 C208 40 224 150 248 150"/>
+                                <text class="timing-svg-label" x="180" y="170" text-anchor="middle">{% if zh %}输入类 A 与类 B 几乎重合{% else %}Class A &amp; Class B nearly overlap{% endif %}</text>
+                                <text class="timing-svg-calm" x="180" y="16" text-anchor="middle">|τ| = {{ ct_sign.tau }} &le; {{ d.gate_display }}</text>
+                            </svg>
+                        </figure>
+                        <div class="timing-readout">
+                            <p class="lab-kicker">{{ ct_sign.target }} · {{ ct_sign.desc[lang] | escape }}</p>
+                            <h2>{% if zh %}安静不等于绝对证明{% else %}Silence is evidence, not proof{% endif %}</h2>
+                            <dl class="timing-metrics">
+                                <div><dt>{% if zh %}公开实测 |τ|{% else %}Published |τ|{% endif %}</dt><dd class="is-quiet">{{ ct_sign.tau }}</dd></div>
+                                <div><dt>{% if zh %}PR 检查阈值{% else %}PR check limit{% endif %}</dt><dd>|τ| &le; {{ d.gate_display }}</dd></div>
+                                <div><dt>{% if zh %}Nightly 哨兵值{% else %}Nightly sentinel{% endif %}</dt><dd>|τ| &le; {{ d.sentinel_display }}</dd></div>
+                            </dl>
+                            <p>{% if zh %}两条分布几乎重叠，<code>|τ| = {{ ct_sign.tau }}</code> 落在 <code>|τ| &le; {{ d.gate_display }}</code> 以内。但 <code>dudect</code> 报的是统计检测事件——它只说明在这次 x86-64 Linux、100K 采样的预算下没有测到泄漏，并不能证明任意硬件或更多采样下绝无泄漏。{% else %}The two distributions nearly overlap, with <code>|τ| = {{ ct_sign.tau }}</code> inside <code>|τ| &le; {{ d.gate_display }}</code>. Yet <code>dudect</code> reports statistical detection events — it means no leak was detected under 100K samples on x86-64 Linux, not a mathematical proof that none exists on every CPU or larger budget.{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="lab-notes">
+        {% if zh %}
+        <h2>能核对什么，不能保证什么</h2>
+        <p>所有数值均取自公开快照 <a href="{{ d.source_url }}" rel="noopener noreferrer">gm-crypto-rs SECURITY.md @ v1.2.0</a>（v0.2 W0 harness，100K 采样）。浏览器不会在此运行密码学或统计代码。<code>gm-crypto-rs</code> 未经独立安全审计，请勿用于生产密钥。</p>
+        {% else %}
+        <h2>What this establishes — and what it cannot</h2>
+        <p>All numbers come directly from the published snapshot <a href="{{ d.source_url }}" rel="noopener noreferrer">gm-crypto-rs SECURITY.md @ v1.2.0</a> (v0.2 W0 harness, 100K samples). The browser runs neither cryptography nor live timing tests. <code>gm-crypto-rs</code> has not been independently audited — do not use it with production keys.</p>
+        {% endif %}
+
+        <details class="lab-fallback">
+            <summary>{% if zh %}查看全部公开记录的 dudect 数值{% else %}Inspect all published dudect measurements{% endif %}</summary>
+            <table id="timing-table">
+                <thead>
+                    <tr>
+                        <th>{% if zh %}目标{% else %}Target{% endif %}</th>
+                        <th>{% if zh %}测的是什么{% else %}What it measures{% endif %}</th>
+                        <th>|τ|</th>
+                        <th>{% if zh %}当前策略{% else %}Current policy{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in d.measured %}
+                    <tr>
+                        <th scope="row"><code>{{ row.target }}</code></th>
+                        <td>{{ row.desc[lang] | escape }}</td>
+                        <td>{{ row.tau }}</td>
+                        <td>{% if row.policy == 'gate' %}&le; {{ d.gate_display }}{% else %}&le; {{ d.sentinel_display }}{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <th scope="row"><code>{{ d.leak.what[lang] | escape }}</code></th>
+                        <td>{% if zh %}升级前 → 升级到 0.7.3 后{% else %}Before → after 0.7.3 upgrade{% endif %}</td>
+                        <td>≈ {{ d.leak.before }} → ≈ {{ d.leak.after }}</td>
+                        <td>&le; {{ d.gate_display }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </details>
+
+        <p class="lab-links">
+            <a href="{{ gm_url | relative_url }}">{{ g.studio_dossier | escape }} (gm-crypto-rs) →</a>
+            <a href="{{ d.source_url }}" rel="noopener noreferrer">SECURITY.md @ v1.2.0 ↗</a>
+        </p>
+    </div>
+
+    {% include exhibit-resonance.html exhibit_slug='timing-trace' %}
+</article>

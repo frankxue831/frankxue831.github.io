@@ -49,10 +49,10 @@
             <nav class="primary-nav" id="primary-nav" aria-label="{{ page.nav_aria | default: t.nav.primary_aria | escape }}">
                 {%- assign here = page.url | default: '/' -%}
                 {%- assign nav_items =
-                  t.nav.home  | append: '|' | append: base | append: '/' | append: '||' |
-                  append: t.nav.about   | append: '|' | append: base | append: '/about/'    | append: '||' |
+                  t.nav.home    | append: '|' | append: base | append: '/'          | append: '||' |
                   append: t.nav.work    | append: '|' | append: base | append: '/projects/' | append: '||' |
                   append: t.nav.writing | append: '|' | append: base | append: '/notes/'    | append: '||' |
+                  append: t.nav.about   | append: '|' | append: base | append: '/about/'    | append: '||' |
                   append: t.nav.contact | append: '|' | append: base | append: '/contact/'
                   | split: '||' -%}
                 <ol class="primary-nav__list">
@@ -67,6 +67,8 @@
                             {%- if here == href -%}
                                 {%- assign is_current = true -%}
                             {%- elsif here contains href -%}
+                                {%- assign is_current = true -%}
+                            {%- elsif href contains '/projects/' and here contains '/exhibits/' -%}
                                 {%- assign is_current = true -%}
                             {%- endif -%}
                         {%- endif -%}

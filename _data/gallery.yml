@@ -1,0 +1,418 @@
+# Curatorial catalog for frankxue.dev — The Personal Gallery.
+# Drives the homepage gallery showcase, cross-domain curatorial threads,
+# Collection Hall exhibits, three-layer progressive thresholds on project pages,
+# and resonance links on notes and interactive exhibits.
+
+pulse:
+  updated_on: "2026-12-22"
+  featured_slug: "timing-trace"
+  label:
+    en: "Recently placed"
+    zh: "近期陈列"
+
+threads:
+  - slug: identity
+    num: "I"
+    title:
+      en: "What Counts as Identical?"
+      zh: "毫厘与同一"
+    summary:
+      en: "When 'looking roughly right' is a quiet lie — from a single flipped bit to byte-for-byte agreement."
+      zh: "当「看着差不多」成为错觉——从一粒翻转的比特，到逐字节一致的苛求。"
+    pieces:
+      - label: { en: "One Bit, Half an Avalanche", zh: "一粒比特的雪崩" }
+        kind: { en: "Phenomenon", zh: "互动现象" }
+        url: { en: "/projects/gm-crypto-rs/bit-flip/", zh: "/zh/projects/gm-crypto-rs/bit-flip/" }
+      - label: { en: "Conformance is byte-identity", zh: "符合标准，就是逐字节一致" }
+        kind: { en: "Thought record", zh: "思考记录" }
+        url: { en: "/notes/byte-identity/", zh: "/zh/notes/byte-identity/" }
+      - label: { en: "gm-crypto-rs", zh: "gm-crypto-rs" }
+        kind: { en: "Instrument", zh: "软件器物" }
+        url: { en: "/projects/gm-crypto-rs/", zh: "/zh/projects/gm-crypto-rs/" }
+
+  - slug: warrant
+    num: "II"
+    title:
+      en: "Badges, Citations & Warrant"
+      zh: "徽标与凭据"
+    summary:
+      en: "Why a green label, a cited line number, or a quiet stopwatch still cannot think on our behalf."
+      zh: "为什么绿色的通过标记、标出的行号或安静的秒表，都不能替人做判断。"
+    pieces:
+      - label: { en: "Can a Stopwatch Read a Secret?", zh: "秒表能读出秘密吗？" }
+        kind: { en: "Phenomenon", zh: "独立展品" }
+        url: { en: "/exhibits/timing-trace/", zh: "/zh/exhibits/timing-trace/" }
+      - label: { en: "The Honest Citation & The False Story", zh: "诚实的引用与说错的故事" }
+        kind: { en: "Phenomenon", zh: "互动现象" }
+        url: { en: "/projects/explainer-engine/citations/", zh: "/zh/projects/explainer-engine/citations/" }
+      - label: { en: "When a Note Outlives the Code", zh: "当记忆比代码老去" }
+        kind: { en: "Experiment", zh: "对照实验" }
+        url: { en: "/projects/repolens-rs/memory/", zh: "/zh/projects/repolens-rs/memory/" }
+      - label: { en: "What warrants a constant-time claim", zh: "常量时间这件事，怎么才算站得住" }
+        kind: { en: "Thought record", zh: "思考记录" }
+        url: { en: "/notes/constant-time-warrant/", zh: "/zh/notes/constant-time-warrant/" }
+
+  - slug: restraint
+    num: "III"
+    title:
+      en: "Restraint & Quiet Boundaries"
+      zh: "克制与边界"
+    summary:
+      en: "Tools and practices designed to stop at clear borders rather than perform silent magic."
+      zh: "好的器物知道自己该停在哪里——宁可坦承边界，也不在背后自作主张。"
+    pieces:
+      - label: { en: "Reading a Silent Machine", zh: "机器沉默时，如何断案" }
+        kind: { en: "Deduction", zh: "线索断案" }
+        url: { en: "/projects/ghrunners/diagnosis/", zh: "/zh/projects/ghrunners/diagnosis/" }
+      - label: { en: "Reproduce the bug before you patch it", zh: "改代码之前，先把问题复现出来" }
+        kind: { en: "Thought record", zh: "思考记录" }
+        url: { en: "/notes/reproduce-before-patching/", zh: "/zh/notes/reproduce-before-patching/" }
+      - label: { en: "Keeping unsafe out of the default build", zh: "把 unsafe 挡在默认构建之外" }
+        kind: { en: "Thought record", zh: "思考记录" }
+        url: { en: "/notes/unsafe-opt-in/", zh: "/zh/notes/unsafe-opt-in/" }
+
+exhibits:
+  - slug: timing-trace
+    kind: phenomenon
+    motif: stopwatch
+    thread: warrant
+    placed_on: "2026-12-22"
+    medium:
+      en: "Scientific phenomenon"
+      zh: "独立科学展品"
+    title:
+      en: "Can a Stopwatch Read a Secret?"
+      zh: "秒表能读出秘密吗？"
+    question:
+      en: "Even behind a closed door, timing alone can whisper secrets — compare three real recorded measurements and see why a quiet stopwatch is statistical evidence, not proof."
+      zh: "即使隔着紧闭的门，耗时本身也可能泄密——对照三组真实测量曲线，感受为什么安静的秒表只是统计证据，而非绝对证明。"
+    action_label:
+      en: "Explore timing traces"
+      zh: "步入时序展品"
+    url:
+      en: "/exhibits/timing-trace/"
+      zh: "/zh/exhibits/timing-trace/"
+    instrument_slug: gm-crypto-rs
+    related_notes:
+      - constant-time-warrant
+      - constant-time-ci-gate
+
+  - slug: bit-flip
+    kind: phenomenon
+    motif: avalanche
+    thread: identity
+    placed_on: "2026-12-13"
+    medium:
+      en: "Interactive phenomenon"
+      zh: "互动现象"
+    title:
+      en: "One Bit, Half an Avalanche"
+      zh: "一粒比特的雪崩"
+    question:
+      en: "Lowercase a and uppercase A differ by a single bit. Flip it, and 115 of 256 fingerprint bits rearrange at once — try any of the 24 input bits yourself."
+      zh: "小写 a 与大写 A 只差一个比特。翻动这一位，256 位摘要里瞬间有 115 位跟着改写——亲手拨动 24 个输入位看看。"
+    action_label:
+      en: "Flip a bit"
+      zh: "亲手翻转比特"
+    url:
+      en: "/projects/gm-crypto-rs/bit-flip/"
+      zh: "/zh/projects/gm-crypto-rs/bit-flip/"
+    instrument_slug: gm-crypto-rs
+    related_notes:
+      - byte-identity
+      - building-gm-crypto-web
+
+  - slug: memory
+    kind: phenomenon
+    motif: lens
+    thread: warrant
+    placed_on: "2026-12-13"
+    medium:
+      en: "Interactive experiment"
+      zh: "对照实验"
+    title:
+      en: "When a Note Outlives the Code"
+      zh: "当记忆比代码老去"
+    question:
+      en: "An agent remembers that tokens expire in one hour and marks the note CONFIRMED — even after one edited number silently stretched the lifetime to 24 hours."
+      zh: "Agent 记着「令牌 1 小时后过期」，也依然标着 CONFIRMED——即便源码里悄悄改掉的一个数字，早已把期限拉长成了 24 小时。"
+    action_label:
+      en: "Compare three scans"
+      zh: "对照三次扫描"
+    url:
+      en: "/projects/repolens-rs/memory/"
+      zh: "/zh/projects/repolens-rs/memory/"
+    instrument_slug: repolens-rs
+    related_notes:
+      - starting-a-notebook
+      - reproduce-before-patching
+
+  - slug: citations
+    kind: phenomenon
+    motif: film
+    thread: warrant
+    placed_on: "2026-12-13"
+    medium:
+      en: "Interactive puzzle"
+      zh: "互动求证"
+    title:
+      en: "The Honest Citation & The False Story"
+      zh: "诚实的引用与说错的故事"
+    question:
+      en: "Can a citation point to real lines of source code, pass every automated check, and still accompany a narration that gets the rule wrong?"
+      zh: "一处引用明明指向真实存在的源码行、也通过了所有自动核对，旁白却依然可能把规则讲反——试试划出不同的行范围。"
+    action_label:
+      en: "Test the citation gate"
+      zh: "试探引用校验门"
+    url:
+      en: "/projects/explainer-engine/citations/"
+      zh: "/zh/projects/explainer-engine/citations/"
+    instrument_slug: explainer-engine
+    related_notes:
+      - extraction-trigger
+      - starting-a-notebook
+
+  - slug: short-films
+    kind: film
+    motif: cinema
+    thread: warrant
+    placed_on: "2026-12-08"
+    medium:
+      en: "Three short films"
+      zh: "三段动画短片"
+    title:
+      en: "Three Short Films Made From Scripts"
+      zh: "三段由脚本生长出的短片"
+    question:
+      en: "Watch three one-minute narrated animations compiled directly from structured scripts — and see what a verified badge on screen actually checks."
+      zh: "看三段约一分钟的配音动画：它们由结构化脚本直接生成，画面上的「verified」徽标背后藏着一套可核对的规则。"
+    action_label:
+      en: "Watch the three films"
+      zh: "观看三段短片"
+    url:
+      en: "/projects/explainer-engine/#examples"
+      zh: "/zh/projects/explainer-engine/#examples"
+    instrument_slug: explainer-engine
+    related_notes:
+      - extraction-trigger
+
+  - slug: diagnosis
+    kind: phenomenon
+    motif: gauge
+    thread: restraint
+    placed_on: "2026-12-13"
+    medium:
+      en: "Clue reading"
+      zh: "线索断案"
+    title:
+      en: "Reading a Silent Machine"
+      zh: "机器沉默时，如何断案"
+    question:
+      en: "When a background machine looks offline and locked permissions hide half its clues, how do you tell whether it stopped or is quietly busy?"
+      zh: "当一台后台机器看似离线、权限又锁住了一半线索，怎样在不误杀任务的前提下判断它究竟停没停？"
+    action_label:
+      en: "Read three snapshots"
+      zh: "辨析三份快照"
+    url:
+      en: "/projects/ghrunners/diagnosis/"
+      zh: "/zh/projects/ghrunners/diagnosis/"
+    instrument_slug: ghrunners
+    related_notes:
+      - reproduce-before-patching
+
+  - slug: cipher-bench
+    kind: instrument
+    motif: bench
+    thread: identity
+    placed_on: "2026-12-08"
+    external: true
+    medium:
+      en: "Live browser instrument"
+      zh: "浏览器试验台"
+    title:
+      en: "A Local Cipher Bench in the Browser"
+      zh: "浏览器里的密码试验台"
+    question:
+      en: "Hash, sign, and encrypt locally in WebAssembly against official test vectors with nothing uploaded. Unaudited — for exploration and testing, not production keys."
+      zh: "在浏览器本地运行 WebAssembly，直接拿国标测试向量核对摘要、签名与加密，不上传任何数据。未经独立审计，仅作探索与测试。"
+    action_label:
+      en: "Open the browser bench"
+      zh: "打开在线试验台"
+    url:
+      en: "https://www.frankxue.dev/gm-crypto-web/?lang=en"
+      zh: "https://www.frankxue.dev/gm-crypto-web/?lang=zh"
+    instrument_slug: gm-crypto-rs
+    related_notes:
+      - building-gm-crypto-web
+      - byte-identity
+
+project_layers:
+  gm-crypto-rs:
+    thread: identity
+    layer1_title:
+      en: "Why this piece is in the room"
+      zh: "这件器物为何陈列于此"
+    layer1_story:
+      en: "Cryptography is unforgiving: a single off-by-one byte looks just as random as the right answer, and a subtle timing difference can whisper secrets across a closed door. This instrument explores how to build standard algorithms cleanly and check every output byte against reference implementations."
+      zh: "密码学容不得「差不多」：差了一个字节的密文看起来同样杂乱无章，而微小的耗时波动又可能隔墙泄密。这件器物探索的是：如何把一套标准算法做得清晰，并让每一个输出字节都能与对照实现逐位核对。"
+    layer2_prompt:
+      en: "Before stepping into the engineering dossier, flip one input bit to watch an SM3 avalanche — or test a real cipher directly in your browser."
+      zh: "进入技术档案前，不妨先亲手翻动一个比特看看 SM3 的雪崩效应，或直接在浏览器试验台跑一遍国标测试向量。"
+    layer2_url:
+      en: "/projects/gm-crypto-rs/bit-flip/"
+      zh: "/zh/projects/gm-crypto-rs/bit-flip/"
+    layer2_label:
+      en: "Touch the bit-flip exhibit"
+      zh: "进入比特雪崩展品"
+    secondary_url:
+      en: "https://www.frankxue.dev/gm-crypto-web/?lang=en"
+      zh: "https://www.frankxue.dev/gm-crypto-web/?lang=zh"
+    secondary_label:
+      en: "Open the local browser tool"
+      zh: "打开浏览器试验台"
+    related_notes:
+      - byte-identity
+      - constant-time-warrant
+      - unsafe-opt-in
+
+  repolens-rs:
+    thread: warrant
+    layer1_title:
+      en: "Why this piece is in the room"
+      zh: "这件器物为何陈列于此"
+    layer1_story:
+      en: "Working with an AI coding partner across days reveals a quiet tension: if it forgets everything, every session starts cold; if it remembers blindly, yesterday's truth becomes today's mistake. RepoLens explores memory that stays anchored to real files and decays rather than pretending to be permanent."
+      zh: "和 AI 编程伙伴跨天协作时，常会遇到一对矛盾：全忘了，每次都得从头摸索；全信了，昨天的正确结论可能变成今天的误导。RepoLens 尝试把记忆锚定到具体文件上，让它会衰减、能发出变动提醒，而不假装永远正确。"
+    layer2_prompt:
+      en: "Start with the three-scan experiment: see how a single changed line leaves a note marked CONFIRMED while flagging which file shifted."
+      zh: "先看看三次扫描的对照实验：改动一行源码后，记忆仍标着 CONFIRMED，但改动标记会提醒你重新核对。"
+    layer2_url:
+      en: "/projects/repolens-rs/memory/"
+      zh: "/zh/projects/repolens-rs/memory/"
+    layer2_label:
+      en: "Try the memory experiment"
+      zh: "进入记忆核对实验"
+    related_notes:
+      - starting-a-notebook
+      - reproduce-before-patching
+
+  ghrunners:
+    thread: restraint
+    layer1_title:
+      en: "Why this piece is in the room"
+      zh: "这件器物为何陈列于此"
+    layer1_story:
+      en: "When an automated worker on your own machine falls silent, the easiest impulse is to restart it blindly — risking a live job in progress. This private local prototype gathers scattered clues from the operating system first, and refuses to guess when a folder is locked."
+      zh: "当自己电脑上的自动化任务机悄然失联，最省事的冲动是直接重启——却可能打断正在跑的任务。这个私有、本地原型先从系统各处拼齐线索，遇到读不到的权限就如实标出，绝不替你胡猜。"
+    layer2_prompt:
+      en: "Try reading three fictional system snapshots first: see what each clue actually proves and what stays unknown."
+      zh: "先试着读三份模拟的状态快照，看看每条线索到底能确定什么、又有哪些事还不能下结论。"
+    layer2_url:
+      en: "/projects/ghrunners/diagnosis/"
+      zh: "/zh/projects/ghrunners/diagnosis/"
+    layer2_label:
+      en: "Read three diagnostic snapshots"
+      zh: "进入状态断案练习"
+    related_notes:
+      - reproduce-before-patching
+      - starting-a-notebook
+
+  explainer-engine:
+    thread: warrant
+    layer1_title:
+      en: "Why this piece is in the room"
+      zh: "这件器物为何陈列于此"
+    layer1_story:
+      en: "Complex code relationships often make more sense in motion than in paragraphs, yet animated diagrams are dangerously easy to make convincing even when wrong. This experiment turns declarative scripts into short narrated films — and puts a citation check at the doorway before a single frame renders."
+      zh: "代码里抽象的关联往往画成动画比大段文字更直白，但动画越精美，越容易让人放松警惕。这个实验把声明式脚本编成配音短片，并在渲染第一帧之前设下一道引用核对关卡。"
+    layer2_prompt:
+      en: "Watch the three short films right below, or open the interactive citation puzzle to see what the gate catches — and what slips past it."
+      zh: "可以先看下方的三段成片，也可以打开引用求证展品，亲手试探校验门能拦住什么、又拦不住什么。"
+    layer2_url:
+      en: "/projects/explainer-engine/citations/"
+      zh: "/zh/projects/explainer-engine/citations/"
+    layer2_label:
+      en: "Test the citation puzzle"
+      zh: "试探引用校验门"
+    secondary_url:
+      en: "#examples"
+      zh: "#examples"
+    secondary_label:
+      en: "Jump to the three films"
+      zh: "直接观看三段短片"
+    related_notes:
+      - extraction-trigger
+      - starting-a-notebook
+
+note_connections:
+  building-gm-crypto-web:
+    thread: identity
+    question:
+      en: "Why bring a systems library into the browser with nothing uploaded?"
+      zh: "为什么要把一个底层密码库搬进浏览器，而且不上传任何数据？"
+    paired_exhibit: cipher-bench
+    neighbor_note: byte-identity
+
+  byte-identity:
+    thread: identity
+    question:
+      en: "Why is 'looks roughly right' worthless when two implementations talk?"
+      zh: "为什么两个实现互通时，「看着差不多」毫无意义？"
+    paired_exhibit: bit-flip
+    neighbor_note: unsafe-opt-in
+
+  constant-time-ci-gate:
+    thread: warrant
+    question:
+      en: "How do you automate a noisy timing detector without crying wolf?"
+      zh: "怎样把一个容易受噪声干扰的时序检测器放进 CI，又不至于天天误报？"
+    paired_exhibit: timing-trace
+    neighbor_note: constant-time-warrant
+
+  constant-time-warrant:
+    thread: warrant
+    question:
+      en: "What actually entitles a piece of software to claim constant-time care?"
+      zh: "一句关于常量时间的说法，究竟需要哪些依据才能站得住？"
+    paired_exhibit: timing-trace
+    neighbor_note: constant-time-ci-gate
+
+  extraction-trigger:
+    thread: restraint
+    question:
+      en: "When should you resist abstracting a shared core too early?"
+      zh: "什么时候该忍住不提前抽象，等真正的复用条件出现？"
+    paired_exhibit: short-films
+    neighbor_note: releases-that-change-nothing
+
+  releases-that-change-nothing:
+    thread: restraint
+    question:
+      en: "Should a package cut a new version when nothing in its output bytes changed?"
+      zh: "如果对外的输出字节什么都没变，还值得发一个新版本吗？"
+    paired_exhibit: bit-flip
+    neighbor_note: unsafe-opt-in
+
+  reproduce-before-patching:
+    thread: restraint
+    question:
+      en: "Why does reproducing a bug cleanly matter more than rushing a clever patch?"
+      zh: "为什么把问题干净地复现出来，比急着打一个聪明的补丁更重要？"
+    paired_exhibit: diagnosis
+    neighbor_note: starting-a-notebook
+
+  starting-a-notebook:
+    thread: warrant
+    question:
+      en: "What makes a public note worth a stranger's quiet attention?"
+      zh: "一篇公开的笔记要做到什么，才值得陌生人驻足读完？"
+    paired_exhibit: memory
+    neighbor_note: constant-time-warrant
+
+  unsafe-opt-in:
+    thread: restraint
+    question:
+      en: "How do you isolate sharp performance tools behind a deliberate boundary?"
+      zh: "怎样把锋利的性能优化关进显式边界里，而不是混进默认构建？"
+    paired_exhibit: bit-flip
+    neighbor_note: byte-identity

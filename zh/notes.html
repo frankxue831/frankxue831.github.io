@@ -8,11 +8,12 @@ alternate: /notes/
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">04</span>
-    <p class="page-header__eyebrow">(04)  笔记</p>
+    <span class="ghost-num" aria-hidden="true">02</span>
+    <p class="page-header__eyebrow">(02)  笔记</p>
     <h1 class="page-header__title">
-        工作<em>笔记。</em>
+        驻足片刻的<em>思考记录。</em>
     </h1>
     <p class="page-header__lede">
         这些工作笔记关心的是：软件说法怎样变得可核对——靠接口、测试、发版证据、运行边界，以及已交付系统背后的取舍。只读一篇的话，从<a href="{{ '/zh/notes/constant-time-warrant/' | relative_url }}">讲常量时间说法的那篇</a>开始。
@@ -20,14 +21,31 @@ alternate: /notes/
 </section>
 
 <section class="section wrap">
+    <aside class="notes-threads" aria-label="{{ t.gallery.notes_threads_heading | escape }}">
+        <p class="notes-threads__kicker">{{ t.gallery.notes_threads_heading }}</p>
+        <div class="notes-threads__grid">
+            {% for thread in gallery.threads %}
+            <div class="notes-threads__item">
+                <p class="notes-threads__num">{{ t.gallery.threads_kicker }} · {{ thread.num }}</p>
+                <p class="notes-threads__title">{{ thread.title.zh }}</p>
+                <p class="notes-threads__summary">{{ thread.summary.zh }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </aside>
+
     {%- assign notes = site.notes | where: "lang", "zh" | sort: "date" | reverse -%}
     {%- if notes.size > 0 -%}
     <ul class="work-list">
         {%- for note in notes -%}
+        {%- assign note_slug = note.url | remove_first: '/zh/notes/' | remove: '/' -%}
+        {%- assign conn = gallery.note_connections[note_slug] -%}
+        {%- assign note_thread = gallery.threads | where: 'slug', conn.thread | first -%}
         <li class="work-list__item reveal">
             <a class="work-list__row" href="{{ note.url | relative_url }}">
                 <span class="work-list__head">
                     <span class="work-list__title">{{ note.title }}</span>
+                    {% if note_thread %}<span class="work-list__thread">{{ note_thread.title.zh }}</span>{% endif %}
                 </span>
                 <span class="work-list__meta">
                     <span class="work-list__year">{{ note.date | date: "%Y-%m-%d" }}</span>
@@ -45,6 +63,6 @@ alternate: /notes/
     {%- endif -%}
 
     <a href="{{ '/zh/projects/' | relative_url }}" class="preview__link preview__link--section">
-        查看全部作品 <span aria-hidden="true">→</span>
+        步入陈列厅 <span aria-hidden="true">→</span>
     </a>
 </section>

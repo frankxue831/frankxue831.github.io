@@ -1,32 +1,60 @@
 ---
 layout: default
-title: Work
+title: Collection
 permalink: /projects/
-description: Selected projects by Frank Xue — Rust cryptography, agent tooling, developer infrastructure, and verified explanation.
+description: Frank Xue's personal gallery collection — interactive phenomena, short animated films, usable Rust and Python instruments, and working prototypes, with status and limits visible.
 lang: en
 alternate: /zh/projects/
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">03</span>
-    <p class="page-header__eyebrow">(03)  Work</p>
+    <span class="ghost-num" aria-hidden="true">01</span>
+    <p class="page-header__eyebrow">(01)  Collection</p>
     <h1 class="page-header__title">
-        Selected
-        <em>work.</em>
+        In the
+        <em>gallery.</em>
     </h1>
     <p class="page-header__lede">
-        A short, honest list. Things I'm building and documenting — mostly
-        in Rust, mostly at the seam between developer tools and the systems
-        they sit on top of. A project lands here once I can state honestly
-        what it does, where it stands, and what its limits are. Each page
-        carries its own release state and evidence, so what you can check
-        from outside is visible per project rather than promised here.
+        Phenomena you can touch, short films you can watch, and software
+        instruments you can run — placed on the same table because they grow
+        from the same questions. A piece enters this room once I can state
+        honestly what it does, where it stands, and what its limits are.
     </p>
 </section>
 
 <section class="section wrap">
+    <header class="collection-subhead">
+        <p class="collection-subhead__kicker">01 · {{ t.gallery.exhibits_heading }}</p>
+        <p class="collection-subhead__note">No background required. Pick up any piece directly — every exhibit links onward to its underlying notes and code.</p>
+    </header>
+
+    <div class="collection-exhibits">
+        {% for item in gallery.exhibits %}
+        <article class="gallery-card reveal">
+            <div class="gallery-card__top">
+                <p class="gallery-card__kicker">{{ item.medium.en }}</p>
+                {% include exhibit-motif.html motif=item.motif %}
+            </div>
+            <h2 class="gallery-card__title">
+                <a href="{{ item.url.en | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>{{ item.title.en }}</a>
+            </h2>
+            <p class="gallery-card__text">{{ item.question.en }}</p>
+            <a class="gallery-card__link" href="{{ item.url.en | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>
+                {{ item.action_label.en }} <span aria-hidden="true">{% if item.external %}↗{% else %}→{% endif %}</span>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+
     {% include lab-nav.html %}
+
+    <header class="collection-subhead collection-subhead--instruments">
+        <p class="collection-subhead__kicker">02 · {{ t.gallery.instruments_heading }}</p>
+        <p class="collection-subhead__note">A short, honest studio ledger. Each dossier states its own release state, verification evidence, and limits — or <a href="{{ '/agents/' | relative_url }}">pick an instrument by task →</a></p>
+    </header>
+
     <ul class="work-list">
         {% for project in site.data.projects %}
         <li class="work-list__item reveal">
@@ -87,6 +115,6 @@ alternate: /zh/projects/
     </ul>
 
     <a href="{{ '/notes/' | relative_url }}" class="preview__link preview__link--section">
-        Read the notes <span aria-hidden="true">→</span>
+        Read the thought records <span aria-hidden="true">→</span>
     </a>
 </section>
