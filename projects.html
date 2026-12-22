@@ -5,6 +5,7 @@ permalink: /projects/
 description: Frank Xue's personal gallery collection — interactive phenomena, short animated films, usable Rust and Python instruments, and working prototypes, with status and limits visible.
 lang: en
 alternate: /zh/projects/
+exhibit_js: labs
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
@@ -50,8 +51,17 @@ alternate: /zh/projects/
 
     {% include lab-nav.html %}
 
+    <div class="collection-workbench" id="workbench">
+        <header class="collection-subhead collection-subhead--instruments">
+            <p class="collection-subhead__kicker">02 · {{ t.gallery.workbench_heading }}</p>
+            <p class="collection-subhead__note">{{ site.data.workbench.en.lede | escape }}</p>
+        </header>
+
+        {% include work-bench.html %}
+    </div>
+
     <header class="collection-subhead collection-subhead--instruments">
-        <p class="collection-subhead__kicker">02 · {{ t.gallery.instruments_heading }}</p>
+        <p class="collection-subhead__kicker">03 · {{ t.gallery.instruments_heading }}</p>
         <p class="collection-subhead__note">A short, honest studio ledger. Each dossier states its own release state, verification evidence, and limits — or <a href="{{ '/agents/' | relative_url }}">pick an instrument by task →</a></p>
     </header>
 

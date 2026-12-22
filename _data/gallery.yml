@@ -48,6 +48,9 @@ threads:
       - label: { en: "When a Note Outlives the Code", zh: "当记忆比代码老去" }
         kind: { en: "Experiment", zh: "对照实验" }
         url: { en: "/projects/repolens-rs/memory/", zh: "/zh/projects/repolens-rs/memory/" }
+      - label: { en: "Click twice as Grok: six AI visits", zh: "替 Grok 点两下：六场 AI 访客回放" }
+        kind: { en: "Interactive replay", zh: "互动回放" }
+        url: { en: "/notes/six-agents-in-the-study/", zh: "/zh/notes/six-agents-in-the-study/" }
       - label: { en: "What warrants a constant-time claim", zh: "常量时间这件事，怎么才算站得住" }
         kind: { en: "Thought record", zh: "思考记录" }
         url: { en: "/notes/constant-time-warrant/", zh: "/zh/notes/constant-time-warrant/" }
@@ -96,6 +99,30 @@ exhibits:
     related_notes:
       - constant-time-warrant
       - constant-time-ci-gate
+
+  - slug: agent-replays
+    kind: phenomenon
+    motif: replay
+    thread: warrant
+    placed_on: "2026-12-20"
+    medium:
+      en: "Interactive replay"
+      zh: "互动回放"
+    title:
+      en: "Click Twice as Grok: Six AI Visits"
+      zh: "替 Grok 点两下：六场 AI 访客回放"
+    question:
+      en: "Six AI agents toured earlier versions of this room with only raw screenshots — run Grok's opening two clicks yourself, then compare what they clicked against what they recalled."
+      zh: "六场未曾见过本站的 AI 访客仅凭视口截图自由逛了这间书房——先亲手替 Grok 点出前两下，再对照它们的真实落点与事后自述。"
+    action_label:
+      en: "Replay the six visits"
+      zh: "进入六场回放"
+    url:
+      en: "/notes/six-agents-in-the-study/"
+      zh: "/zh/notes/six-agents-in-the-study/"
+    instrument_slug: repolens-rs
+    related_notes:
+      - starting-a-notebook
 
   - slug: bit-flip
     kind: phenomenon
@@ -338,8 +365,8 @@ project_layers:
       en: "#examples"
       zh: "#examples"
     secondary_label:
-      en: "Jump to the three films"
-      zh: "直接观看三段短片"
+      en: "Watch the three films below"
+      zh: "在本页看三段短片"
     related_notes:
       - extraction-trigger
       - starting-a-notebook
@@ -399,6 +426,14 @@ note_connections:
       en: "Why does reproducing a bug cleanly matter more than rushing a clever patch?"
       zh: "为什么把问题干净地复现出来，比急着打一个聪明的补丁更重要？"
     paired_exhibit: diagnosis
+    neighbor_note: starting-a-notebook
+
+  six-agents-in-the-study:
+    thread: warrant
+    question:
+      en: "When an AI agent browses a room freely, where do its real clicks and its own recollection diverge?"
+      zh: "当 AI 访客自由逛一遍这间屋子，它的真实点击落点与事后自述会在哪些地方对不上？"
+    paired_exhibit: memory
     neighbor_note: starting-a-notebook
 
   starting-a-notebook:

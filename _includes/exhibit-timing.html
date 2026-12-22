@@ -72,6 +72,7 @@
                                 <text class="timing-svg-label" x="250" y="170" text-anchor="middle">{% if zh %}输入类 B{% else %}Class B{% endif %}</text>
                                 <text class="timing-svg-accent" x="180" y="16" text-anchor="middle">{% if zh %}|τ| &gt; 1.0 · 必须检出{% else %}|τ| &gt; 1.0 · must fire{% endif %}</text>
                             </svg>
+                            <figcaption class="timing-plate__caption">{% if zh %}曲线为分布形态示意；100 / 5,000 档位仅作噪声收敛直觉演示，|τ| 数值取自 v1.2.0 公开 100K 采样快照。{% else %}Illustrative distribution curves; the 100 and 5,000 toggles demonstrate noise intuition, while all |τ| figures come from the published v1.2.0 100K-sample snapshot.{% endif %}</figcaption>
                         </figure>
                         <div class="timing-readout">
                             <p class="lab-kicker">negative_control</p>
@@ -99,6 +100,7 @@
                                 <text class="timing-svg-label" x="218" y="170" text-anchor="middle">{% if zh %}类 B（偏移）{% else %}Class B (shifted){% endif %}</text>
                                 <text class="timing-svg-accent" x="180" y="16" text-anchor="middle">|τ| ≈ {{ d.leak.before }} → ≈ {{ d.leak.after }}</text>
                             </svg>
+                            <figcaption class="timing-plate__caption">{% if zh %}曲线为分布形态示意；100 / 5,000 档位仅作噪声收敛直觉演示，|τ| 数值取自 v1.2.0 公开 100K 采样快照。{% else %}Illustrative distribution curves; the 100 and 5,000 toggles demonstrate noise intuition, while all |τ| figures come from the published v1.2.0 100K-sample snapshot.{% endif %}</figcaption>
                         </figure>
                         <div class="timing-readout">
                             <p class="lab-kicker">{{ d.leak.what[lang] | escape }}</p>
@@ -126,6 +128,7 @@
                                 <text class="timing-svg-label" x="180" y="170" text-anchor="middle">{% if zh %}输入类 A 与类 B 几乎重合{% else %}Class A &amp; Class B nearly overlap{% endif %}</text>
                                 <text class="timing-svg-calm" x="180" y="16" text-anchor="middle">|τ| = {{ ct_sign.tau }} &le; {{ d.gate_display }}</text>
                             </svg>
+                            <figcaption class="timing-plate__caption">{% if zh %}曲线为分布形态示意；100 / 5,000 档位仅作噪声收敛直觉演示，|τ| 数值取自 v1.2.0 公开 100K 采样快照。{% else %}Illustrative distribution curves; the 100 and 5,000 toggles demonstrate noise intuition, while all |τ| figures come from the published v1.2.0 100K-sample snapshot.{% endif %}</figcaption>
                         </figure>
                         <div class="timing-readout">
                             <p class="lab-kicker">{{ ct_sign.target }} · {{ ct_sign.desc[lang] | escape }}</p>

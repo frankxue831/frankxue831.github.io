@@ -31,7 +31,7 @@ layout: default
 </section>
 
 <section class="section wrap reveal">
-    <article class="prose note">
+    <article class="prose note{% if page.replay_lab %} note--replay{% endif %}">
         {{ content }}
         {% if paired_exhibit or neighbor_note %}
         <aside class="note-resonance" aria-label="{{ g.resonance_heading | escape }}">
@@ -40,8 +40,9 @@ layout: default
             </p>
             <div class="note-resonance__grid">
                 {% if paired_exhibit %}
+                {% assign paired_exhibit_thread = site.data.gallery.threads | where: 'slug', paired_exhibit.thread | first %}
                 <div class="note-resonance__item">
-                    <p class="note-resonance__label">{{ g.paired_exhibit | escape }}</p>
+                    <p class="note-resonance__label">{{ g.paired_exhibit | escape }}{% if paired_exhibit_thread and paired_exhibit.thread != conn.thread %} · {{ paired_exhibit_thread.title[lang] | escape }}{% endif %}</p>
                     <a class="note-resonance__link" href="{{ paired_exhibit.url[lang] | relative_url }}"{% if paired_exhibit.external %} rel="noopener noreferrer"{% endif %}>
                         {{ paired_exhibit.title[lang] | escape }} {% if paired_exhibit.external %}↗{% else %}→{% endif %}
                     </a>
@@ -49,12 +50,17 @@ layout: default
                 </div>
                 {% endif %}
                 {% if neighbor_note %}
+                {% assign neighbor_conn = site.data.gallery.note_connections[conn.neighbor_note] %}
+                {% assign neighbor_thread = site.data.gallery.threads | where: 'slug', neighbor_conn.thread | first %}
                 <div class="note-resonance__item">
+                    {% if neighbor_conn and neighbor_conn.thread == conn.thread %}
                     <p class="note-resonance__label">{{ g.neighbor_note | escape }}</p>
+                    {% else %}
+                    <p class="note-resonance__label">{{ g.neighbor_note_cross | escape }}{% if neighbor_thread %} · {{ neighbor_thread.title[lang] | escape }}{% endif %}</p>
+                    {% endif %}
                     <a class="note-resonance__link" href="{{ neighbor_note.url | relative_url }}">
                         {{ neighbor_note.title | escape }} →
                     </a>
-                    {% assign neighbor_conn = site.data.gallery.note_connections[conn.neighbor_note] %}
                     {% if neighbor_conn %}
                     <p class="note-resonance__desc">{{ neighbor_conn.question[lang] | escape }}</p>
                     {% endif %}

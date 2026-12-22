@@ -456,6 +456,39 @@ async function main() {
       }, { ...reduced, colorScheme });
     }
 
+    await test('closing a running replay restores the opener and a stable completed frame', async page => {
+      await page.click('#studyShutter');
+      await page.click('#fromCabinetRelay');
+      await page.click('.grok-relay__hotspot--s1');
+      await page.click('[data-relay-slot="0"]');
+      const rippleHidden = await page.isHidden('[data-relay-ripple]');
+      await page.click('[data-relay-slot="1"]');
+      await page.click('.grok-relay__hotspot--s2');
+      await page.click('[data-relay-replay]');
+      await page.keyboard.press('Escape');
+      assert(await page.isVisible('#fromCabinetRelay:focus'));
+      await page.click('#fromCabinetRelay');
+      assert(await page.isVisible('[data-relay-slot="2"][aria-pressed="true"]'));
+      assert(await page.isEnabled('[data-relay-replay]'));
+      assert(await page.isHidden('[data-relay-ripple]'));
+      await page.click('#agentRelayClose');
+      assert(await page.isVisible('#fromCabinetRelay:focus'));
+      assert(rippleHidden, 'manual frame selection must clear the click animation');
+    });
+
+    await test('quickly reopening a replay keeps focus in the notebook', async page => {
+      await enter(page);
+      await page.click('#notebookSnapshot');
+      await page.evaluate(() => {
+        document.getElementById('agentRelayClose').click();
+        document.getElementById('notebookSnapshot').click();
+      });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert(await page.isVisible('#agentRelayDialog[open]'));
+      await page.keyboard.press('Escape');
+      assert(await page.isVisible('#notebookSnapshot:focus'));
+    }, reduced);
+
     await test('rapid double Escape releases the lock', async page => {
       await enter(page);
       await page.keyboard.press('Escape');
@@ -547,6 +580,35 @@ async function main() {
       const root = new URL(lang === 'en' ? './' : 'zh/', base);
       const lab = new URL('projects/repolens-rs/memory/', root);
       const destinations = labs.map(path => new URL(`projects/${path}/`, root).href);
+      const replay = new URL('notes/six-agents-in-the-study/', root);
+      await test(lang + ' replay links and hints follow the selected frame', async page => {
+        await page.goto(replay.href);
+        await page.click('.grok-relay__hotspot--s1');
+        const hint = page.locator('[data-relay-panel="1"] .grok-relay__whisper');
+        const next = await hint.innerText();
+        await page.click('[data-relay-slot="0"]');
+        assert(await page.isHidden('.grok-relay__hotspot--s2'));
+        assert.match(await hint.innerText(), /01/);
+        await page.click('[data-relay-slot="1"]');
+        assert.equal(await hint.innerText(), next);
+        await page.click('.grok-relay__hotspot--s2');
+        assert(await page.isVisible('[data-relay-panel="2"]'));
+        await page.click('a[href="#replay-record-P05"]');
+        assert.match(await page.locator('#replayCaptionTitle').innerText(), /P05.*16/);
+        assert.match(await page.getAttribute('#replayFrame', 'src'), /p05-16\.webp$/);
+        assert(await page.isVisible('#replayPanelInterview'));
+      }, reduced);
+
+      await test(lang + ' skip link reaches all six records without JavaScript', async page => {
+        await page.goto(replay.href);
+        await page.click('.grok-relay__skip');
+        const summary = page.locator('.replay-fallback > summary');
+        const box = await summary.boundingBox();
+        assert(box && box.y >= 0 && box.y < page.viewportSize().height);
+        await summary.click();
+        assert.equal(await page.locator('.replay-fallback__session:visible').count(), 6);
+      }, { ...reduced, viewport: { width: 320, height: 640 }, javaScriptEnabled: false });
+
       await test(lang + ' actions update each plate and survive navigating the book', async page => {
         await page.goto(root.href);
         await enter(page);

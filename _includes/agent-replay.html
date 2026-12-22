@@ -1,0 +1,195 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign replay = site.data.agent_replays -%}
+{%- assign ui = replay.ui[lang] -%}
+{%- assign questions = replay.questions[lang] -%}
+{%- assign moments = replay.moments[lang] -%}
+{%- assign first_session = replay.sessions.first -%}
+{%- assign first_step = first_session.steps.first -%}
+
+<section class="replay-wrap" id="replay-theater" aria-label="{{ ui.region_aria | escape }}">
+    <div class="replay-moments" aria-label="{{ ui.moments_label | escape }}">
+        <p class="replay-moments__label">{{ ui.moments_label | escape }}</p>
+        <div class="replay-moments__grid">
+            {%- for m in moments -%}
+            <button type="button"
+                    class="replay-moment"
+                    data-replay-jump="{{ m.session }}:{{ m.step }}:{% if m.after %}after{% else %}before{% endif %}:{{ m.panel }}">
+                <span class="replay-moment__tag">{{ m.tag | escape }}</span>
+                <span class="replay-moment__title">{{ m.title | escape }}</span>
+                <span class="replay-moment__hint">{{ m.hint | escape }}</span>
+            </button>
+            {%- endfor -%}
+        </div>
+    </div>
+
+    <div class="replay-app" id="replayStageAnchor" data-replay-app>
+        <div class="replay-sessions" role="tablist" aria-label="{{ ui.sessions_aria | escape }}">
+            {%- for s in replay.sessions -%}
+            <button type="button"
+                    class="replay-session"
+                    role="tab"
+                    data-session="{{ s.id }}"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                <span class="replay-session__id">{{ s.id }}{% if s.tag %} · {{ s.tag | escape }}{% endif %}</span>
+                <span class="replay-session__meta">{{ s.step_count }}{{ ui.steps_unit }} · {% if s.end_type == 'stop' %}{{ ui.chip_stop }}{% else %}{{ ui.chip_cap }}{% endif %}</span>
+            </button>
+            {%- endfor -%}
+        </div>
+
+        <div class="replay-grid">
+            <div class="replay-stage">
+                <div class="replay-toolbar">
+                    <div class="replay-switch" role="group" aria-label="{{ ui.before | escape }} / {{ ui.after | escape }}">
+                        <button type="button" class="replay-switch__btn" data-phase="before" aria-pressed="true">{{ ui.before | escape }}</button>
+                        <button type="button" class="replay-switch__btn" data-phase="after" aria-pressed="false">{{ ui.after | escape }}</button>
+                    </div>
+                    <div class="replay-tools">
+                        <button type="button" class="replay-tool" data-action="toggle-mark" aria-pressed="true">{{ ui.hide_mark | escape }}</button>
+                        <button type="button" class="replay-tool" data-action="enlarge">{{ ui.enlarge | escape }} ↗</button>
+                    </div>
+                </div>
+
+                <button type="button" class="replay-scene" data-action="enlarge" aria-label="{{ ui.enlarge | escape }}">
+                    <img id="replayFrame"
+                         src="{{ replay.img_base | append: first_step.i | relative_url }}"
+                         width="{{ replay.viewport.width }}"
+                         height="{{ replay.viewport.height }}"
+                         alt="{{ first_session.id }} · {{ ui.step_prefix }}01{{ ui.step_suffix }} ({{ ui.before }})">
+                    <span class="replay-mark" id="replayMark" hidden aria-hidden="true"></span>
+                </button>
+
+                <div class="replay-caption" id="replayCaptionBox" aria-live="polite">
+                    <div class="replay-caption__top">
+                        <strong class="replay-caption__title" id="replayCaptionTitle">{{ first_session.id }} · {{ ui.step_prefix }}01{{ ui.step_suffix }} · {{ ui.op_click }}</strong>
+                        <span class="replay-caption__coords" id="replayCoords">({{ first_step.args[0] }}, {{ first_step.args[1] }})</span>
+                    </div>
+                    <p class="replay-caption__state" id="replayState">{{ ui.state_before | escape }}</p>
+                </div>
+
+                <div class="replay-track" aria-hidden="true"><i class="replay-track__fill" id="replayProgress"></i></div>
+
+                <div class="replay-controls">
+                    <div class="replay-controls__group">
+                        <button type="button" class="replay-btn" data-action="prev" disabled>← {{ ui.prev | escape }}</button>
+                        <span class="replay-index" id="replayIndex">01 / {{ first_session.step_count | prepend: '00' | slice: -2, 2 }}</span>
+                        <button type="button" class="replay-btn" data-action="next">{{ ui.next | escape }} →</button>
+                    </div>
+                    <div class="replay-controls__group">
+                        <select id="replayPace" class="replay-select" aria-label="{{ ui.pace_label | escape }}">
+                            <option value="3800">{{ ui.pace_slow | escape }}</option>
+                            <option value="2300" selected>{{ ui.pace_normal | escape }}</option>
+                            <option value="1200">{{ ui.pace_fast | escape }}</option>
+                        </select>
+                        <button type="button" class="replay-btn replay-btn--primary" data-action="play">▶ {{ ui.play | escape }}</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="replay-aside" aria-label="{{ ui.tab_steps | escape }} / {{ ui.tab_interview | escape }}">
+                <div class="replay-aside__tabs" role="tablist">
+                    <button type="button" class="replay-aside__tab" role="tab" data-panel="steps" aria-selected="true" aria-controls="replayPanelSteps">{{ ui.tab_steps | escape }}</button>
+                    <button type="button" class="replay-aside__tab" role="tab" data-panel="interview" aria-selected="false" aria-controls="replayPanelInterview">{{ ui.tab_interview | escape }}</button>
+                </div>
+
+                <div class="replay-panel replay-panel--steps" id="replayPanelSteps" role="tabpanel">
+                    <div class="replay-aside__head">
+                        <span class="replay-badge" id="replayAsideBadge">{{ first_session.id }}</span>
+                        <span class="replay-aside__stats" id="replayAsideStats">{{ first_session.step_count }}{{ ui.steps_unit }} · {{ ui.end_stop }}</span>
+                    </div>
+                    <ol class="replay-steplist" id="replayStepList"></ol>
+                </div>
+
+                <div class="replay-panel replay-panel--interview" id="replayPanelInterview" role="tabpanel" hidden>
+                    <p class="replay-interview__intro">{{ ui.interview_intro | escape }}</p>
+                    <dl class="replay-interview" id="replayInterviewList"></dl>
+                </div>
+            </aside>
+        </div>
+
+        <p class="replay-footnote">{{ ui.footnote | escape }}</p>
+
+        <dialog class="replay-zoom" id="replayZoom" aria-label="{{ ui.enlarge | escape }}">
+            <div class="replay-zoom__head">
+                <span class="replay-zoom__title" id="replayZoomTitle"></span>
+                <button type="button" class="replay-btn" data-action="close-zoom">{{ ui.close_zoom | escape }}</button>
+            </div>
+            <button type="button" class="replay-scene replay-scene--zoom" data-action="close-zoom" aria-label="{{ ui.close_zoom | escape }}">
+                <img id="replayZoomImg"
+                     src="{{ replay.img_base | append: first_step.i | relative_url }}"
+                     width="{{ replay.viewport.width }}"
+                     height="{{ replay.viewport.height }}"
+                     alt="">
+                <span class="replay-mark" id="replayZoomMark" hidden aria-hidden="true"></span>
+            </button>
+        </dialog>
+    </div>
+
+    <details class="replay-fallback">
+        <summary>{{ ui.fallback_summary | escape }}</summary>
+        <div class="replay-fallback__body">
+            <div class="replay-fallback__frames">
+                {%- assign p01_00 = replay.sessions[0].steps[0].i -%}
+                {%- assign p02_08 = replay.sessions[1].steps[8].i -%}
+                {%- assign p05_16 = replay.sessions[4].steps[16].j -%}
+                <figure class="replay-fallback__fig">
+                    <img src="{{ replay.img_base | append: p01_00 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}00 号初始首页截图（960×640，右下角遮挡为事后脱敏所加）{% else %}Frame 00 initial 960×640 home screenshot (bottom-right mask added later for anonymization){% endif %}">
+                    <figcaption>{% if lang == 'zh' %}六场共用的初始首页画面（960 × 640；右下角遮挡为事后脱敏所加，当时会话收到的是原始画面）。{% else %}Shared initial 960 × 640 home screen across all six runs (bottom-right mask added later for anonymization; sessions saw the unmasked screen).{% endif %}</figcaption>
+                </figure>
+                <figure class="replay-fallback__fig">
+                    <img src="{{ replay.img_base | append: p02_08 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}P02 第 9 步操作前画面：RepoLens 实验手记标签栏{% else %}P02 before step 9: RepoLens memory experiment tabs{% endif %}">
+                    <figcaption>{% if lang == 'zh' %}P02 第 9–10 步点击 (575, 224) 与 (838, 224)，略低于「修改前 / 还原后」标签栏。{% else %}P02 steps 9–10 clicked (575, 224) and (838, 224), just below the scan tabs.{% endif %}</figcaption>
+                </figure>
+                <figure class="replay-fallback__fig">
+                    <img src="{{ replay.img_base | append: p05_16 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}P05 第 17 步操作后画面：SM3 比特翻转行与滚出视口的计数{% else %}P05 after step 17: SM3 bit-flip row with top counter scrolled out{% endif %}">
+                    <figcaption>{% if lang == 'zh' %}P05 第 17 步翻动 c 行比特后，右上角「改变位数 / 256」已滚出视口顶部。{% else %}P05 after step 17 flipping a bit in row c while the top changed-bit counter is scrolled out of view.{% endif %}</figcaption>
+                </figure>
+            </div>
+
+            {%- for s in replay.sessions -%}
+            <section class="replay-fallback__session" id="replay-record-{{ s.id }}">
+                <h3>{{ s.id }}{% if s.tag %} · {{ s.tag | escape }}{% endif %} · {{ s.step_count }}{{ ui.steps_unit }} · {% if s.end_type == 'stop' %}{{ ui.end_stop }}{% else %}{{ ui.end_cap }}{% endif %}</h3>
+                <ol class="replay-fallback__steps">
+                    {%- for st in s.steps -%}
+                    <li>
+                        {%- if st.op == 'click' -%}
+                        {{ ui.op_click }} ({{ st.args[0] }}, {{ st.args[1] }})
+                        {%- elsif st.op == 'scroll' -%}
+                        {{ ui.op_scroll }} {% if st.args[0] >= 0 %}{{ ui.scroll_down }}{% else %}{{ ui.scroll_up }}{% endif %} {{ st.args[0] | abs }} px
+                        {%- else -%}
+                        {{ ui.op_stop }}
+                        {%- endif -%}
+                        {%- unless st.sent or st.op == 'stop' -%} — {{ ui.state_after_archived }}{%- endunless -%}
+                    </li>
+                    {%- endfor -%}
+                </ol>
+                <dl class="replay-fallback__qa">
+                    {%- assign answers = s.interview[lang] -%}
+                    {%- for q in questions -%}
+                    <dt>{{ forloop.index }}. {{ q | escape }}</dt>
+                    <dd>{{ answers[forloop.index0] | escape }}</dd>
+                    {%- endfor -%}
+                </dl>
+            </section>
+            {%- endfor -%}
+        </div>
+    </details>
+
+    <script type="application/json" id="replayData">{
+        "imgBase": {{ replay.img_base | relative_url | jsonify }},
+        "width": {{ replay.viewport.width }},
+        "height": {{ replay.viewport.height }},
+        "ui": {{ ui | jsonify }},
+        "questions": {{ questions | jsonify }},
+        "sessions": [
+            {%- for s in replay.sessions -%}
+            {
+                "id": {{ s.id | jsonify }},
+                "tag": {{ s.tag | default: "" | jsonify }},
+                "endType": {{ s.end_type | jsonify }},
+                "steps": {{ s.steps | jsonify }},
+                "interview": {{ s.interview[lang] | jsonify }}
+            }{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+        ]
+    }</script>
+</section>

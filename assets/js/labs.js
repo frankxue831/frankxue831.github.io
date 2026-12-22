@@ -79,6 +79,26 @@
     window.addEventListener('pageshow', selectRange);
   }
 
+  const benchWrap = byId('benchSm3Wrap');
+  const benchMap = byId('benchSm3Map');
+  if (benchWrap && benchMap && benchMap.dataset.base) {
+    const radios = document.querySelectorAll('input[name="bench-sm3"]');
+    if (radios.length) {
+      const toBits = hex => Array.from(hex, ch => parseInt(ch, 16).toString(2).padStart(4, '0')).join('');
+      const base = toBits(benchMap.dataset.base);
+      const cells = Array.from({ length: base.length }, () => benchMap.appendChild(document.createElement('i')));
+      const paint = digest => {
+        const next = toBits(digest || benchMap.dataset.base);
+        for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-changed', base[i] !== next[i]);
+      };
+      for (const input of radios) {
+        input.addEventListener('change', () => { if (input.checked) paint(input.dataset.digest); });
+        if (input.checked) paint(input.dataset.digest);
+      }
+      benchWrap.hidden = false;
+    }
+  }
+
   const timing = byId('timing-demo');
   if (timing) {
     const controls = byId('timing-budget');

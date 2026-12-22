@@ -5,6 +5,7 @@ permalink: /zh/projects/
 description: Frank Xue 的个人陈列厅——可亲手触碰的互动现象、动画短片、可用的软件器物与原型，状态与限制皆写在明面上。
 lang: zh
 alternate: /projects/
+exhibit_js: labs
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
@@ -46,8 +47,17 @@ alternate: /projects/
 
     {% include lab-nav.html %}
 
+    <div class="collection-workbench" id="workbench">
+        <header class="collection-subhead collection-subhead--instruments">
+            <p class="collection-subhead__kicker">02 · {{ t.gallery.workbench_heading }}</p>
+            <p class="collection-subhead__note">{{ site.data.workbench.zh.lede | escape }}</p>
+        </header>
+
+        {% include work-bench.html %}
+    </div>
+
     <header class="collection-subhead collection-subhead--instruments">
-        <p class="collection-subhead__kicker">02 · {{ t.gallery.instruments_heading }}</p>
+        <p class="collection-subhead__kicker">03 · {{ t.gallery.instruments_heading }}</p>
         <p class="collection-subhead__note">一份短而诚实的器物清单。每份档案都写清自己的发布状态、核对依据与使用边界，也可<a href="{{ '/zh/agents/' | relative_url }}">按手头任务选用器物 →</a></p>
     </header>
 

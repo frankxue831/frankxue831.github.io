@@ -662,7 +662,9 @@ case_study_scripts = %w[contents.js].freeze
 command_scripts = %w[copy.js].freeze
 explainer_only_scripts = %w[video-captions.js].freeze
 lab_scripts = %w[labs.js].freeze
-known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts + lab_scripts
+replay_scripts = %w[replay.js].freeze
+relay_scripts = %w[grok-relay.js].freeze
+known_scripts = global_scripts + home_only_scripts + case_study_scripts + command_scripts + explainer_only_scripts + lab_scripts + replay_scripts + relay_scripts
 
 known_scripts.each do |script|
   record(failures, "Missing script asset: assets/js/#{script}") unless SITE.join("assets/js", script).exist?
@@ -676,7 +678,9 @@ Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
   expected.concat(home_only_scripts) if home_pages.include?(source)
   expected.concat(case_study_scripts) if project_pages.include?(source)
   expected.concat(command_scripts) if %w[projects/gm-crypto-rs/index.html projects/repolens-rs/memory/index.html].include?(source.delete_prefix("zh/"))
-  expected.concat(lab_scripts) if %w[projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html exhibits/timing-trace/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(lab_scripts) if %w[projects/index.html projects/gm-crypto-rs/bit-flip/index.html projects/explainer-engine/citations/index.html exhibits/timing-trace/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(replay_scripts) if %w[notes/six-agents-in-the-study/index.html].include?(source.delete_prefix("zh/"))
+  expected.concat(relay_scripts) if home_pages.include?(source) || %w[notes/six-agents-in-the-study/index.html].include?(source.delete_prefix("zh/"))
 
   expected.concat(explainer_only_scripts) if %w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].include?(source)
 
@@ -2253,11 +2257,91 @@ else
     record(failures, "_data/gallery.yml: note #{note_slug} pairs unknown exhibit #{conn['paired_exhibit'].inspect}") unless exhibit_slugs.include?(conn["paired_exhibit"])
     record(failures, "_data/gallery.yml: note #{note_slug} references unknown neighbor #{conn['neighbor_note'].inspect}") unless en_note_slugs.include?(conn["neighbor_note"])
   end
+  en_note_slugs.each do |note_slug|
+    unless (gallery["note_connections"] || {}).key?(note_slug)
+      record(failures, "_data/gallery.yml: note #{note_slug} is missing from note_connections")
+    end
+  end
+
+  # Verify the homepage actually rendered the gallery pulse, companion cards, and curatorial threads
+  # (catches Liquid scope clobbering such as an include reassigning `gallery`).
+  { "index.html" => "en", "zh/index.html" => "zh" }.each do |relative, lang|
+    html = read_file(SITE.join(relative), failures)
+    next if html.empty?
+    pulse_kicker = html[%r{<span class="hero-proof__pulse-kicker">(.*?)</span>}m, 1].to_s
+    expected_label = gallery.dig("pulse", "label", lang).to_s
+    expected_date = gallery.dig("pulse", "updated_on").to_s
+    unless pulse_kicker.include?(expected_label) && pulse_kicker.include?(expected_date)
+      record(failures, "#{relative}: hero pulse kicker #{pulse_kicker.inspect} missing label #{expected_label.inspect} or date #{expected_date.inspect}")
+    end
+    grid = html[%r{<div class="gallery-grid">(.*?)</div>\s*</div>}m, 1].to_s
+    companion_count = grid.scan(/<article class="gallery-card\b/).length
+    record(failures, "#{relative}: expected 3 companion exhibit cards in .gallery-grid, found #{companion_count}") unless companion_count == 3
+    threads_html = html[%r{<div class="gallery-threads">(.*?)</div>}m, 1].to_s
+    thread_count = threads_html.scan(/<article class="thread-card">/).length
+    expected_threads = Array(gallery["threads"]).length
+    record(failures, "#{relative}: expected #{expected_threads} curatorial threads in .gallery-threads, found #{thread_count}") unless thread_count == expected_threads
+  end
+
+  # Plan A: Collection Hall hosts the interactive specimen workbench in both locales.
+  { "projects/index.html" => "/exhibits/timing-trace/",
+    "zh/projects/index.html" => "/zh/exhibits/timing-trace/" }.each do |relative, timing_href|
+    html = read_file(SITE.join(relative), failures)
+    next if html.empty?
+    record(failures, "#{relative}: missing Collection Hall specimen workbench (#workBench)") unless html.include?(%(id="workBench"))
+    panel_count = html.scan(/class="workbench__panel /).length
+    record(failures, "#{relative}: expected 4 workbench panels, found #{panel_count}") unless panel_count == 4
+    unless html.include?(%(class="workbench-sm3__fallback-cipher" href="#{timing_href}"))
+      record(failures, "#{relative}: workbench timing link must point to #{timing_href}")
+    end
+  end
+end
+
+# Explainer Engine's secondary threshold link must remain an in-page jump (#examples), never /#examples.
+home_ids = read_file(SITE.join("index.html"), failures).scan(/\bid="([^"]+)"/).flatten
+Pathname.glob(SITE.join("**/*.html").to_s).each do |path|
+  rel = path.relative_path_from(SITE).to_s
+  html = path.read(encoding: "UTF-8")
+  html.scan(/href="\/#([^"]+)"/).flatten.uniq.each do |frag|
+    record(failures, "#{rel}: broken root-anchor href=\"/##{frag}\" (no id=#{frag.inspect} on index.html)") unless home_ids.include?(frag)
+  end
+
+  page_url = rel == "index.html" ? "/" : "/#{rel.delete_suffix('index.html')}"
+  %w[exhibit-resonance gallery-connections note-resonance].each do |cls|
+    block = html[%r{<aside class="#{cls}".*?</aside>}m]
+    next unless block
+    hrefs = block.scan(/href="([^"]+)"/).flatten
+    dups = hrefs.select { |h| hrefs.count(h) > 1 }.uniq
+    record(failures, "#{rel}: duplicate link(s) in .#{cls}: #{dups.join(', ')}") unless dups.empty?
+    record(failures, "#{rel}: self-link #{page_url.inspect} in .#{cls}") if hrefs.include?(page_url)
+  end
+end
+
+%w[projects/explainer-engine/index.html zh/projects/explainer-engine/index.html].each do |relative|
+  html = read_file(SITE.join(relative), failures)
+  threshold = html[%r{<aside class="gallery-threshold.*?</aside>}m].to_s
+  record(failures, "#{relative}: threshold film button must use in-page href=\"#examples\"") unless threshold.include?(%(href="#examples"))
+end
+
+# 404 recovery page must mirror primary nav order (Home -> Collection -> Notes -> About -> Contact).
+unless not_found_html.empty?
+  { "en" => %w[/ /projects/ /notes/ /about/ /contact/],
+    "zh" => %w[/zh/ /zh/projects/ /zh/notes/ /zh/about/ /zh/contact/] }.each do |loc, expected_hrefs|
+    raw = not_found_html[/data-nav-items-#{loc}="([^"]+)"/, 1].to_s.gsub("&quot;", '"')
+    hrefs = raw.scan(/"href":"([^"]+)"/).flatten
+    record(failures, "404.html: data-nav-items-#{loc} order #{hrefs.inspect} != #{expected_hrefs.inspect}") unless hrefs == expected_hrefs
+  end
+end
+
+# Guard against resume-contrast self-explanation creeping back into About.
+{ "about.html" => "rather than a resume", "zh/about.html" => "在线简历" }.each do |relative, phrase|
+  src = read_file(ROOT.join(relative), failures)
+  record(failures, "#{relative}: avoid resume-contrast framing #{phrase.inspect}") if src.include?(phrase)
 end
 
 {
-  "exhibits/timing-trace/index.html" => ["has not been independently audited", "detection events", "SECURITY.md @ v1.2.0", "&le; 0.20"],
-  "zh/exhibits/timing-trace/index.html" => ["未经独立安全审计", "统计检测事件", "SECURITY.md @ v1.2.0", "&le; 0.20"]
+  "exhibits/timing-trace/index.html" => ["has not been independently audited", "detection events", "SECURITY.md @ v1.2.0", "&le; 0.20", "Illustrative distribution curves"],
+  "zh/exhibits/timing-trace/index.html" => ["未经独立安全审计", "统计检测事件", "SECURITY.md @ v1.2.0", "&le; 0.20", "曲线为分布形态示意"]
 }.each do |relative, phrases|
   html = read_file(SITE.join(relative), failures)
   next if html.empty?

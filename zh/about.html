@@ -18,9 +18,6 @@ alternate: /about/
 <section class="section wrap reveal">
     <div class="prose">
         <p>
-            我更愿意把这里看作一间敞开的个人陈列室，而不是在线简历或封闭的研究室。研究室负责探索未知、容留半成品与弯路；陈列室则经过挑选，只摆下那些自己做过的器物、有趣的互动现象和思考记录，让任何带着好奇心走进来的人都能随意看看。
-        </p>
-        <p>
             我叫 Fengxiang（Frank）Xue，是一名软件工程师，有数学和计算机科学背景。我喜欢借助 AI 做软件，也很享受把想法做出来的过程。我想继续探索，看看借助 AI 还能创造什么有价值的东西。
         </p>
         <p>
@@ -30,16 +27,12 @@ alternate: /about/
             在使用国密工具的过程中，我发现 Rust 生态中的相关工具还比较少，于是开始了 <a href="{{ '/zh/projects/gm-crypto-rs/' | relative_url }}">gm-crypto-rs</a>。我提出需求，借助 AI 编程助手实现，再关注实际使用体验，以及与 GmSSL 等现有实现的兼容性。
         </p>
         <p>
-            我还在学习 Rust，也在摸索怎样更好地使用 AI。比起一进门就自我介绍，我更希望你先逛逛屋子里的展品——它们各自做到哪一步、还有哪些不足，也都如实留在这里。
+            我还在学习 Rust，也在摸索怎样更好地使用 AI。屋子里的展品记录着目前做到哪一步，也如实留着各自的边界与不足。
         </p>
     </div>
 
     {% assign public_project = site.data.projects | where: 'release_source', 'public_tag' | first %}
     <ul class="facts" aria-label="一览">
-        <li>
-            <span>领域</span>
-            <span>软件工程</span>
-        </li>
         <li>
             <span>兴趣</span>
             <span><span class="nowrap">借助 AI 做软件</span>、<span class="nowrap">开发者工具</span>、<span class="nowrap">密码学</span>、<span class="nowrap">能按源码核对的讲解</span></span>

@@ -24,17 +24,18 @@ alternate: /zh/
             </h1>
 
             <p class="hero__lede">
-                Not everything from a private workshop needs an audience — only the pieces that hold a clear question, an honest answer, or a phenomenon you can see for yourself. You do not need a technical background to look around; touch what catches your eye, and follow any thread as far as curiosity takes you.
+                Tools, interactive phenomena, short animated films, and working notes — kept here because each holds a clear question or something worth trying firsthand. You do not need a technical background to look around; touch what catches your eye, and follow any thread as far as curiosity takes you.
             </p>
 
-            <p class="hero__lede">
-                On the tables and walls are usable software instruments, interactive phenomena, short animated films, and working notes — most built in Rust and Python with AI coding assistants. Where a piece is published (<code>gm-crypto-rs</code> is on crates.io as <code>gmcrypto-core</code>, unaudited), in public pre-release (<code>RepoLens</code> and <code>Explainer Engine</code>), or still a private local prototype (<code>ghrunners</code>), its label says so plainly.
-            </p>
-
-            <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
-                Explore the collection
-                <span class="hero__cta__arrow" aria-hidden="true">→</span>
-            </a>
+            <div class="hero__actions">
+                <a href="{{ '/projects/' | relative_url }}" class="hero__cta">
+                    Explore the collection
+                    <span class="hero__cta__arrow" aria-hidden="true">→</span>
+                </a>
+                <a href="{{ '/projects/#workbench' | relative_url }}" class="hero__bench-jump">
+                    {{ t.gallery.open_workbench }} <span aria-hidden="true">→</span>
+                </a>
+            </div>
         </div>
 
         <aside class="hero-proof" aria-label="On view in the gallery">
@@ -77,7 +78,7 @@ alternate: /zh/
             </ul>
 
             <p class="hero-proof__note">
-                Each studio dossier links to public source where available and states what is published, pre-release, or private.
+                Each studio dossier links to public source where available and states plainly whether a piece is published (unaudited), in public pre-release, or a private local prototype.
                 <a href="{{ '/agents/' | relative_url }}">Use an instrument by task <span aria-hidden="true">→</span></a>
             </p>
         </aside>
@@ -228,7 +229,7 @@ alternate: /zh/
             <p class="preview__label">About</p>
             <div class="preview__body">
                 <p>
-                    A gallery works best when the pieces speak before its host does. If you have wandered this far and are curious who arranged the table — and how a background in mathematics and computer science led to these experiments — the longer note is brief.
+                    If you have wandered this far and are curious who arranged these pieces — and what sparked them in the first place — there is a short note inside.
                 </p>
                 <a href="{{ '/about/' | relative_url }}" class="preview__link">
                     Meet the keeper <span aria-hidden="true">→</span>
@@ -240,9 +241,9 @@ alternate: /zh/
             <p class="preview__label">In the open</p>
             <div class="preview__body">
                 <p>
-                    <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em>
+                    For questions or suggestions about a piece, <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em>
                     (<a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">@{{ site.github_username }}</a>)
-                    keeps questions next to the code, with issue links for the crypto library, the online tool, RepoLens, and the video tool on the contact page. For other conversations,
+                    keeps the thread next to the code, with each project's issue link on the contact page. For other conversations,
                     <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="noopener noreferrer">LinkedIn</a> works well.
                 </p>
                 <a href="{{ '/contact/' | relative_url }}" class="preview__link">

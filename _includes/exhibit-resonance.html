@@ -14,6 +14,7 @@
         {{ g.resonance_heading | escape }}{% if thread %} · {{ thread.title[lang] | escape }}{% endif %}
     </p>
     <div class="exhibit-resonance__grid">
+        {%- assign emitted_urls = "|" | append: page.url | append: "|" -%}
         {% if exhibit.related_notes.size > 0 %}
         <div class="exhibit-resonance__col">
             <p class="exhibit-resonance__label">{{ g.paired_note | escape }}</p>
@@ -23,27 +24,39 @@
                 {% if lang == 'zh' %}{% assign target_url = '/zh/notes/' | append: slug | append: '/' %}{% endif %}
                 {% assign matched_note = lang_notes | where: 'url', target_url | first %}
                 {% if matched_note %}
+                {% assign token = "|" | append: matched_note.url | append: "|" %}
+                {% unless emitted_urls contains token %}
+                {% assign emitted_urls = emitted_urls | append: matched_note.url | append: "|" %}
                 <li><a href="{{ matched_note.url | relative_url }}">{{ matched_note.title | escape }} →</a></li>
+                {% endunless %}
                 {% endif %}
                 {% endfor %}
             </ul>
         </div>
         {% endif %}
         {% if thread %}
+        {%- capture thread_items -%}
+            {% for piece in thread.pieces %}
+            {% assign piece_token = "|" | append: piece.url[lang] | append: "|" %}
+            {% unless emitted_urls contains piece_token %}
+            {% assign emitted_urls = emitted_urls | append: piece.url[lang] | append: "|" %}
+            <li>
+                <a href="{{ piece.url[lang] | relative_url }}">
+                    <span>{{ piece.kind[lang] | escape }}</span> · {{ piece.label[lang] | escape }} →
+                </a>
+            </li>
+            {% endunless %}
+            {% endfor %}
+        {%- endcapture -%}
+        {% assign thread_items_clean = thread_items | strip %}
+        {% if thread_items_clean != '' %}
         <div class="exhibit-resonance__col">
             <p class="exhibit-resonance__label">{{ g.threads_kicker | escape }} {{ thread.num }}</p>
             <ul>
-                {% for piece in thread.pieces %}
-                {% unless piece.url[lang] == page.url %}
-                <li>
-                    <a href="{{ piece.url[lang] | relative_url }}">
-                        <span>{{ piece.kind[lang] | escape }}</span> · {{ piece.label[lang] | escape }} →
-                    </a>
-                </li>
-                {% endunless %}
-                {% endfor %}
+                {{ thread_items }}
             </ul>
         </div>
+        {% endif %}
         {% endif %}
     </div>
 </aside>

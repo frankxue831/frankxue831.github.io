@@ -1,0 +1,397 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign wb = site.data.workbench[lang] -%}
+{%- assign cf_hook = site.data.cipher_folio[lang].bench_hook -%}
+{%- assign mem = site.data.i18n[lang].memory -%}
+{%- assign sm3_data = site.data.sm3_flips -%}
+{%- assign cite_data = site.data.citation -%}
+{%- assign runner_data = site.data.runner_cases -%}
+{%- assign runner_case = runner_data.cases[0] -%}
+{%- assign runner_labels = runner_data.labels[lang] -%}
+{%- assign p_gm = site.data.projects | where: 'slug', 'gm-crypto-rs' | first -%}
+{%- assign p_rl = site.data.projects | where: 'slug', 'repolens-rs' | first -%}
+{%- assign p_ex = site.data.projects | where: 'slug', 'explainer-engine' | first -%}
+{%- assign p_gh = site.data.projects | where: 'slug', 'ghrunners' | first -%}
+{%- if lang == 'zh' -%}
+  {%- assign d_gm = p_gm.zh_detail_url -%}
+  {%- assign d_rl = p_rl.zh_detail_url -%}
+  {%- assign d_ex = p_ex.zh_detail_url -%}
+  {%- assign d_gh = p_gh.zh_detail_url -%}
+  {%- assign timing_url = '/zh/exhibits/timing-trace/' -%}
+{%- else -%}
+  {%- assign d_gm = p_gm.detail_url -%}
+  {%- assign d_rl = p_rl.detail_url -%}
+  {%- assign d_ex = p_ex.detail_url -%}
+  {%- assign d_gh = p_gh.detail_url -%}
+  {%- assign timing_url = '/exhibits/timing-trace/' -%}
+{%- endif -%}
+{%- assign sm3_bit2 = sm3_data.flips[2] -%}
+{%- assign sm3_bit13 = sm3_data.flips[13] -%}
+{%- assign sm3_bit23 = sm3_data.flips[23] -%}
+
+<div class="workbench" id="workBench">
+    <input type="radio" name="bench-project" id="bench-p-sm3" class="workbench__radio" checked>
+    <input type="radio" name="bench-project" id="bench-p-repolens" class="workbench__radio">
+    <input type="radio" name="bench-project" id="bench-p-explainer" class="workbench__radio">
+    <input type="radio" name="bench-project" id="bench-p-ghrunners" class="workbench__radio">
+
+    <div class="workbench__tabs" role="group" aria-label="{{ wb.tabs_legend | escape }}">
+        <label for="bench-p-sm3" class="workbench__tab">
+            <span class="workbench__tab-meta">01 · {{ p_gm.title | escape }}</span>
+            <span class="workbench__tab-hook">{{ wb.sm3.hook | escape }}</span>
+        </label>
+        <label for="bench-p-repolens" class="workbench__tab">
+            <span class="workbench__tab-meta">02 · {{ p_rl.title | escape }}</span>
+            <span class="workbench__tab-hook">{{ wb.repolens.hook | escape }}</span>
+        </label>
+        <label for="bench-p-explainer" class="workbench__tab">
+            <span class="workbench__tab-meta">03 · {{ p_ex.title | escape }}</span>
+            <span class="workbench__tab-hook">{{ wb.explainer.hook | escape }}</span>
+        </label>
+        <label for="bench-p-ghrunners" class="workbench__tab">
+            <span class="workbench__tab-meta">04 · {{ p_gh.title | escape }}</span>
+            <span class="workbench__tab-hook">{{ wb.ghrunners.hook | escape }}</span>
+        </label>
+    </div>
+
+    <div class="workbench__panels">
+        {%- comment -%} 01 · gm-crypto-rs (SM3 single-bit avalanche) {%- endcomment -%}
+        <div class="workbench__panel workbench__panel--sm3">
+            <div class="workbench__stage">
+                <p class="workbench__mode">{{ wb.sm3.mode_tag | escape }}</p>
+                <p class="workbench__prompt">{{ wb.sm3.prompt | escape }}</p>
+
+                <div class="workbench-sm3">
+                    <input type="radio" name="bench-sm3" id="bench-sm3-base" class="workbench__radio" data-digest="{{ sm3_data.digest }}">
+                    <input type="radio" name="bench-sm3" id="bench-sm3-bit2" class="workbench__radio" data-digest="{{ sm3_bit2.digest }}" checked>
+                    <input type="radio" name="bench-sm3" id="bench-sm3-bit13" class="workbench__radio" data-digest="{{ sm3_bit13.digest }}">
+                    <input type="radio" name="bench-sm3" id="bench-sm3-bit23" class="workbench__radio" data-digest="{{ sm3_bit23.digest }}">
+
+                    <div class="workbench-sm3__choices" role="group" aria-label="{{ wb.sm3.legend | escape }}">
+                        <label for="bench-sm3-base">
+                            <strong>{{ wb.sm3.options.base.chip }}</strong>
+                            <span>{{ wb.sm3.options.base.meta }}</span>
+                        </label>
+                        <label for="bench-sm3-bit2">
+                            <strong>{{ wb.sm3.options.bit2.chip }}</strong>
+                            <span>{{ wb.sm3.options.bit2.meta }}</span>
+                        </label>
+                        <label for="bench-sm3-bit13">
+                            <strong>{{ wb.sm3.options.bit13.chip }}</strong>
+                            <span>{{ wb.sm3.options.bit13.meta }}</span>
+                        </label>
+                        <label for="bench-sm3-bit23">
+                            <strong>{{ wb.sm3.options.bit23.chip }}</strong>
+                            <span>{{ wb.sm3.options.bit23.meta }}</span>
+                        </label>
+                    </div>
+
+                    <div class="workbench-sm3__grid-wrap" id="benchSm3Wrap" hidden>
+                        <div class="workbench-sm3__map" id="benchSm3Map" aria-hidden="true" data-base="{{ sm3_data.digest }}"></div>
+                        <p class="workbench-sm3__key">
+                            <span>{{ wb.sm3.key_changed | escape }}</span>
+                            <span>{{ wb.sm3.key_same | escape }}</span>
+                        </p>
+                    </div>
+
+                    <div class="workbench-sm3__views" aria-live="polite" aria-atomic="true">
+                        <div class="workbench-sm3__view workbench-sm3__view--base">
+                            <div class="workbench-sm3__stat">
+                                <span class="workbench-sm3__num">0</span>
+                                <span class="workbench-sm3__unit">{{ wb.sm3.changed_unit | escape }}</span>
+                            </div>
+                            <p class="workbench-sm3__note">{{ wb.sm3.options.base.note | escape }}</p>
+                            <dl class="workbench-sm3__digests">
+                                <dt>{{ wb.sm3.digest_base | escape }}</dt><dd><code>{{ sm3_data.digest }}</code></dd>
+                                <dt>{{ wb.sm3.digest_now | escape }}</dt><dd><code>{{ sm3_data.digest }}</code></dd>
+                            </dl>
+                        </div>
+                        <div class="workbench-sm3__view workbench-sm3__view--bit2">
+                            <div class="workbench-sm3__stat">
+                                <span class="workbench-sm3__num">{{ sm3_bit2.changed }}</span>
+                                <span class="workbench-sm3__unit">{{ wb.sm3.changed_unit | escape }}</span>
+                            </div>
+                            <p class="workbench-sm3__note">{{ wb.sm3.options.bit2.note | escape }}</p>
+                            <dl class="workbench-sm3__digests">
+                                <dt>{{ wb.sm3.digest_base | escape }}</dt><dd><code>{{ sm3_data.digest }}</code></dd>
+                                <dt>{{ wb.sm3.digest_now | escape }}</dt><dd><code>{{ sm3_bit2.digest }}</code></dd>
+                            </dl>
+                        </div>
+                        <div class="workbench-sm3__view workbench-sm3__view--bit13">
+                            <div class="workbench-sm3__stat">
+                                <span class="workbench-sm3__num">{{ sm3_bit13.changed }}</span>
+                                <span class="workbench-sm3__unit">{{ wb.sm3.changed_unit | escape }}</span>
+                            </div>
+                            <p class="workbench-sm3__note">{{ wb.sm3.options.bit13.note | escape }}</p>
+                            <dl class="workbench-sm3__digests">
+                                <dt>{{ wb.sm3.digest_base | escape }}</dt><dd><code>{{ sm3_data.digest }}</code></dd>
+                                <dt>{{ wb.sm3.digest_now | escape }}</dt><dd><code>{{ sm3_bit13.digest }}</code></dd>
+                            </dl>
+                        </div>
+                        <div class="workbench-sm3__view workbench-sm3__view--bit23">
+                            <div class="workbench-sm3__stat">
+                                <span class="workbench-sm3__num">{{ sm3_bit23.changed }}</span>
+                                <span class="workbench-sm3__unit">{{ wb.sm3.changed_unit | escape }}</span>
+                            </div>
+                            <p class="workbench-sm3__note">{{ wb.sm3.options.bit23.note | escape }}</p>
+                            <dl class="workbench-sm3__digests">
+                                <dt>{{ wb.sm3.digest_base | escape }}</dt><dd><code>{{ sm3_data.digest }}</code></dd>
+                                <dt>{{ wb.sm3.digest_now | escape }}</dt><dd><code>{{ sm3_bit23.digest }}</code></dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="workbench-sm3__deeper">
+                        <p>{{ cf_hook.prompt | escape }}</p>
+                        <button type="button" class="workbench-sm3__open-cipher" id="fromBenchCipher" hidden aria-haspopup="dialog">{{ cf_hook.open_cta | escape }} <span aria-hidden="true">↗</span></button>
+                        <a class="workbench-sm3__fallback-cipher" href="{{ timing_url | relative_url }}">{{ cf_hook.fallback_cta | escape }} <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workbench__aside">
+                <div class="workbench__head">
+                    <h3>{{ p_gm.title | escape }}</h3>
+                    <span class="status-pill" data-status="{{ p_gm.status }}">{{ p_gm.status_label[lang] | escape }}</span>
+                    <span class="workbench__rel">{{ p_gm.release | escape }}</span>
+                </div>
+                <p class="workbench__summary">
+                    {{ wb.sm3.summary_before | escape }}<a href="{{ p_gm.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a>{{ wb.sm3.summary_after | escape }}
+                </p>
+                <div class="workbench__how">
+                    <p class="workbench__how-label">{{ wb.how_label | escape }}</p>
+                    <p>{{ wb.sm3.how | escape }}</p>
+                </div>
+                <div class="workbench__actions">
+                    <a class="atelier-btn workbench__btn" href="{{ p_gm.trial_url[lang] }}">
+                        <span>{{ wb.sm3.primary_cta | escape }}</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <div class="workbench__links">
+                        <a href="{{ d_gm | relative_url }}">{{ wb.read_case | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ d_gm | append: p_gm.lab.path | append: '/' | relative_url }}">{{ wb.sm3.extra_lab | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ p_gm.guide_url[lang] | relative_url }}">{{ wb.sm3.extra_guide | escape }} <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <p class="workbench__truth">{{ wb.sm3.truth | escape }}</p>
+            </div>
+        </div>
+
+        {%- comment -%} 02 · RepoLens (3-scan recorded memory replay) {%- endcomment -%}
+        <div class="workbench__panel workbench__panel--repolens">
+            <div class="workbench__stage">
+                <p class="workbench__mode">{{ wb.repolens.mode_tag | escape }}</p>
+                <p class="workbench__prompt">{{ wb.repolens.prompt | escape }}</p>
+
+                <div class="workbench-rl__quote">
+                    <span>{{ wb.repolens.saved_memory_label | escape }}</span>
+                    <p>{{ wb.repolens.saved_memory_text | escape }}</p>
+                </div>
+
+                <div class="workbench-rl">
+                    <input type="radio" name="bench-rl" id="bench-rl-saved" class="workbench__radio">
+                    <input type="radio" name="bench-rl" id="bench-rl-edited" class="workbench__radio" checked>
+                    <input type="radio" name="bench-rl" id="bench-rl-restored" class="workbench__radio">
+
+                    <div class="workbench-rl__steps" role="group" aria-label="{{ wb.repolens.legend | escape }}">
+                        <label for="bench-rl-saved">1 · {{ mem.saved | escape }}</label>
+                        <label for="bench-rl-edited">2 · {{ mem.edited | escape }}</label>
+                        <label for="bench-rl-restored">3 · {{ mem.restored | escape }}</label>
+                    </div>
+
+                    <div class="workbench-rl__states" aria-live="polite" aria-atomic="true">
+                        <div class="workbench-rl__state workbench-rl__state--saved">
+                            <div class="workbench-code">
+                                <span class="workbench-code__file">src/auth.rs</span>
+                                <code>pub fn token_ttl_secs() -&gt; u64 { <strong>3600</strong> }</code>
+                            </div>
+                            <dl class="workbench-rl__fields">
+                                <div><dt>groundingStatus</dt><dd>CONFIRMED</dd></div>
+                                <div><dt>changedAnchors</dt><dd><samp>[]</samp></dd></div>
+                            </dl>
+                            <p class="workbench-rl__explain">{{ mem.saved_note | escape }}</p>
+                        </div>
+
+                        <div class="workbench-rl__state workbench-rl__state--edited">
+                            <div class="workbench-code workbench-code--changed">
+                                <span class="workbench-code__file">src/auth.rs</span>
+                                <code>pub fn token_ttl_secs() -&gt; u64 { <strong>86400</strong> }</code>
+                            </div>
+                            <dl class="workbench-rl__fields">
+                                <div><dt>groundingStatus</dt><dd>CONFIRMED</dd></div>
+                                <div class="is-flagged"><dt>changedAnchors</dt><dd><samp>["src/auth.rs"]</samp></dd></div>
+                            </dl>
+                            <p class="workbench-rl__explain">{{ mem.edited_note | escape }}</p>
+                        </div>
+
+                        <div class="workbench-rl__state workbench-rl__state--restored">
+                            <div class="workbench-code">
+                                <span class="workbench-code__file">src/auth.rs</span>
+                                <code>pub fn token_ttl_secs() -&gt; u64 { <strong>3600</strong> }</code>
+                            </div>
+                            <dl class="workbench-rl__fields">
+                                <div><dt>groundingStatus</dt><dd>CONFIRMED</dd></div>
+                                <div><dt>changedAnchors</dt><dd><samp>[]</samp></dd></div>
+                            </dl>
+                            <p class="workbench-rl__explain">{{ mem.restored_note | escape }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workbench__aside">
+                <div class="workbench__head">
+                    <h3>{{ p_rl.title | escape }}</h3>
+                    <span class="status-pill" data-status="{{ p_rl.status }}">{{ p_rl.status_label[lang] | escape }}</span>
+                </div>
+                <p class="workbench__summary">{{ wb.repolens.summary | escape }}</p>
+                <div class="workbench__how">
+                    <p class="workbench__how-label">{{ wb.how_label | escape }}</p>
+                    <p>{{ wb.repolens.how | escape }}</p>
+                </div>
+                <div class="workbench__actions">
+                    <a class="atelier-btn workbench__btn" href="{{ p_rl.trial_url[lang] | relative_url }}">
+                        <span>{{ wb.repolens.primary_cta | escape }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <div class="workbench__links">
+                        <a href="{{ d_rl | relative_url }}">{{ wb.read_case | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ p_rl.repo_url }}" rel="noopener noreferrer">{{ wb.source_link | escape }} <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+                <p class="workbench__truth">{{ wb.repolens.truth | escape }}</p>
+            </div>
+        </div>
+
+        {%- comment -%} 03 · Explainer Engine (citation-gate range twist) {%- endcomment -%}
+        <div class="workbench__panel workbench__panel--explainer">
+            <div class="workbench__stage">
+                <p class="workbench__mode">{{ wb.explainer.mode_tag | escape }}</p>
+                <p class="workbench__prompt">{{ wb.explainer.prompt | escape }}</p>
+
+                <div class="workbench-cite">
+                    <input type="radio" name="bench-cite" id="bench-cite-56" class="workbench__radio" checked>
+                    <input type="radio" name="bench-cite" id="bench-cite-57" class="workbench__radio">
+                    <input type="radio" name="bench-cite" id="bench-cite-58" class="workbench__radio">
+
+                    <div class="workbench-cite__ranges" role="group" aria-label="{{ wb.explainer.legend | escape }}">
+                        <label for="bench-cite-56" aria-label="{{ wb.explainer.range_56_aria | escape }}">{{ wb.explainer.range_56 | escape }}</label>
+                        <label for="bench-cite-57" aria-label="{{ wb.explainer.range_56_57_aria | escape }}">{{ wb.explainer.range_56_57 | escape }}</label>
+                        <label for="bench-cite-58" aria-label="{{ wb.explainer.range_56_58_aria | escape }}">{{ wb.explainer.range_56_58 | escape }}</label>
+                    </div>
+
+                    <div class="workbench-cite__code">
+                        <span class="workbench-code__file">explainer/plan/evidence.py · {{ p_ex.release }}</span>
+                        {% for line in cite_data.lines %}
+                        <div class="workbench-cite__line" data-line="{{ line[0] }}">
+                            <span>{{ line[0] }}</span>
+                            <code>{% if line[1] == 'TOKENS_PER_LINE' %}<mark>{{ line[1] }}</mark>{% else %}{{ line[1] }}{% endif %} = {% if line[2] == 2 %}<mark>2</mark>{% else %}{{ line[2] }}{% endif %}</code>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="workbench-cite__verdicts" aria-live="polite" aria-atomic="true">
+                        <div class="workbench-cite__verdict workbench-cite__verdict--56 is-pass">
+                            <strong>{{ wb.explainer.verdict_pass | escape }}</strong>
+                            <p>{{ wb.explainer.note_56 | escape }}</p>
+                        </div>
+                        <div class="workbench-cite__verdict workbench-cite__verdict--57 is-fail">
+                            <strong>{{ wb.explainer.verdict_fail | escape }}</strong>
+                            <p>{{ wb.explainer.note_56_57 | escape }}</p>
+                        </div>
+                        <div class="workbench-cite__verdict workbench-cite__verdict--58 is-pass">
+                            <strong>{{ wb.explainer.verdict_pass | escape }}</strong>
+                            <p>{{ wb.explainer.note_56_58 | escape }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workbench__aside">
+                <div class="workbench__head">
+                    <h3>{{ p_ex.title | escape }}</h3>
+                    <span class="status-pill" data-status="{{ p_ex.status }}">{{ p_ex.status_label[lang] | escape }}</span>
+                    <span class="workbench__rel">{{ p_ex.release | escape }}</span>
+                </div>
+                <p class="workbench__summary">{{ wb.explainer.summary | escape }}</p>
+                <div class="workbench__how">
+                    <p class="workbench__how-label">{{ wb.how_label | escape }}</p>
+                    <p>{{ wb.explainer.how | escape }}</p>
+                </div>
+                <div class="workbench__actions">
+                    <a class="atelier-btn workbench__btn" href="{{ p_ex.trial_url[lang] | relative_url }}">
+                        <span>{{ wb.explainer.primary_cta | escape }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <div class="workbench__links">
+                        <a href="{{ d_ex | relative_url }}">{{ wb.read_case | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ d_ex | append: p_ex.lab.path | append: '/' | relative_url }}">{{ wb.explainer.extra_lab | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ p_ex.repo_url }}" rel="noopener noreferrer">{{ wb.source_link | escape }} <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+                <p class="workbench__truth">{{ wb.explainer.truth | escape }}</p>
+            </div>
+        </div>
+
+        {%- comment -%} 04 · ghrunners (fictional macOS snapshot diagnosis) {%- endcomment -%}
+        <div class="workbench__panel workbench__panel--ghrunners">
+            <div class="workbench__stage">
+                <p class="workbench__mode">{{ wb.ghrunners.mode_tag | escape }}</p>
+                <p class="workbench__prompt">{{ wb.ghrunners.prompt | escape }}</p>
+
+                <dl class="workbench-run__clues">
+                    {% for clue in runner_case.clues %}
+                    <div>
+                        <dt>{{ clue.source[lang] | escape }}</dt>
+                        <dd>{{ clue[lang] | escape }}</dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+
+                <div class="workbench-run">
+                    {% for choice in runner_data.choices %}
+                    <input type="radio" name="bench-run" id="bench-run-{{ choice.id }}" class="workbench__radio">
+                    {% endfor %}
+
+                    <div class="workbench-run__choices" role="group" aria-label="{{ wb.ghrunners.legend | escape }}">
+                        {% for choice in runner_data.choices %}
+                        <label for="bench-run-{{ choice.id }}">{{ choice[lang] | escape }}</label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="workbench-run__feedback" aria-live="polite" aria-atomic="true">
+                        <p class="workbench-run__idle">{{ wb.ghrunners.idle_prompt | escape }}</p>
+                        {% for choice in runner_data.choices %}
+                        {% assign reply = runner_case.feedback[choice.id] %}
+                        <p class="workbench-run__reply workbench-run__reply--{{ choice.id }} {% if runner_case.correct == choice.id %}is-correct{% else %}is-retry{% endif %}">
+                            <strong>{% if runner_case.correct == choice.id %}{{ runner_labels.correct | escape }}{% else %}{{ runner_labels.retry | escape }}{% endif %}</strong>
+                            {{ reply[lang] | escape }}
+                        </p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="workbench__aside">
+                <div class="workbench__head">
+                    <h3>{{ p_gh.title | escape }}</h3>
+                    <span class="status-pill" data-status="{{ p_gh.status }}">{{ p_gh.status_label[lang] | escape }}</span>
+                </div>
+                <p class="workbench__summary">{{ wb.ghrunners.summary | escape }}</p>
+                <div class="workbench__how">
+                    <p class="workbench__how-label">{{ wb.how_label | escape }}</p>
+                    <p>{{ wb.ghrunners.how | escape }}</p>
+                </div>
+                <div class="workbench__actions">
+                    <a class="atelier-btn workbench__btn" href="{{ d_gh | append: p_gh.lab.path | append: '/' | relative_url }}">
+                        <span>{{ wb.ghrunners.primary_cta | escape }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <div class="workbench__links">
+                        <a href="{{ d_gh | relative_url }}">{{ wb.read_case | escape }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ p_gh.guide_url[lang] | relative_url }}">{{ wb.ghrunners.extra_evidence | escape }} <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <p class="workbench__truth">{{ wb.ghrunners.truth | escape }}</p>
+            </div>
+        </div>
+    </div>
+</div>

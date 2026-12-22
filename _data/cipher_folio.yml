@@ -1,0 +1,157 @@
+# Diegetic Mountain Study desk inspection sheet for gm-crypto-rs.
+# Timing measurements come from _data/dudect.yml (SECURITY.md @ v1.2.0);
+# SM3 samples come from _data/sm3_flips.yml (gmcrypto-core v1.21.0).
+
+en:
+  desk:
+    seal: "SM"
+    caption: "Cipher & timing"
+    aria: "gm-crypto-rs — Can timing leak a secret? Open the desk cipher sheet"
+    volume: "gm-crypto-rs · v1.21.0"
+    question: "Can timing leak a secret?"
+    invite: "Click to inspect on the desk"
+    phone_label: "Cipher & timing"
+  folio:
+    aria: "gm-crypto-rs — Cipher and timing inspection sheet"
+    kicker: "gm-crypto-rs · v1.21.0 · Pure-Rust SM2 / SM3 / SM4"
+    close: "Back to the study"
+    title: "The math looked solid. A stopwatch caught a real leak."
+    tabs_legend: "Choose what to inspect"
+    tab_timing: "01 · Catch a timing leak"
+    tab_sm3: "02 · Flip one bit (SM3)"
+    timing:
+      mode: "Published dudect measurements · SECURITY.md @ v1.2.0 (illustrative curves, no live browser timing)"
+      prompt: "Even when ciphertext looks random, a tiny timing difference between secret inputs can leak keys. Switch between four recorded runs from gm-crypto-rs:"
+      legend: "Choose a recorded dudect timing run"
+      class_a: "Class A timing"
+      class_b: "Class B timing"
+      gate_label: "PR check ≤ 0.20"
+      sentinel_label: "0.55"
+      control_label: "Must fire > 1.0"
+      axis_label: "|τ| timing-difference statistic"
+      svg_aria: "Illustrative timing-distribution separation and calibrated |τ| scale from 0 to above 1.0, showing the 0.20 PR check threshold, 0.55 sentinel, and > 1.0 negative-control zone."
+      runs:
+        leak_before:
+          chip: "Real leak caught"
+          sub: "crypto-bigint 0.6"
+          tau: "≈ 0.70"
+          badge: "Over limit — caught"
+          title: "An upstream dependency leaked timing — caught by direct measurement."
+          body: "In crypto-bigint 0.6, ConstMontyForm::invert split the two input classes to |τ| ≈ 0.70, far past the 0.20 PR check limit. No code review spotted it first — the timing harness did."
+        leak_after:
+          chip: "After the fix"
+          sub: "crypto-bigint 0.7.3"
+          tau: "≈ 0.006"
+          badge: "Within limit"
+          title: "Upgrading to 0.7.3 collapsed the timing split back near zero."
+          body: "Re-running the same direct invert diagnostic dropped |τ| from ≈ 0.70 to ≈ 0.006. The two timing distributions overlap again, inside the 0.20 limit."
+        control:
+          chip: "Deliberate leak"
+          sub: "negative_control"
+          tau: "> 1.0"
+          badge: "Must fire"
+          title: "A detector that only reports green proves nothing."
+          body: "negative_control deliberately runs 1,000 extra loop iterations on one secret byte. It must fire above 1.0 on every run — if it ever goes quiet, the harness is broken and every green check loses meaning."
+        ct_sign:
+          chip: "SM2 signing"
+          sub: "ct_sign"
+          tau: "0.0044"
+          badge: "Within limit"
+          title: "Secret private-key split measured inside the 0.20 PR limit."
+          body: "Measured over 100K samples on the v1.2.0 snapshot, SM2 signing split by private key d read |τ| = 0.0044. Still a detection event under a budget — never proof that no leak exists."
+    sm3:
+      mode: "Precomputed SM3 samples · gmcrypto-core v1.21.0 (not hashed live in browser)"
+      prompt: "Changing one bit in abc scrambles roughly half of the 256 digest bits — yet scrambling output alone never prevents timing leaks:"
+      to_timing: "Why scrambled output isn’t enough → check tab 01."
+    how:
+      label: "How it was built"
+      body: "I’m new to Rust: I defined the requirements, used AI coding assistants to implement features, and don’t regularly review every line by hand. That’s why the timing harness, byte-for-byte GmSSL comparisons, and a browser WebAssembly tool with 11/11 live self-checks stay out in the open."
+    actions:
+      try_live: "Open the online tool (live WASM)"
+      try_note: "Runs gmcrypto-core v1.21.0 locally in your browser — starts by running 11/11 GB/T self-checks."
+      case_study: "Read how it’s built"
+      warrant_note: "Why put a failing control in CI"
+      rust_guide: "Run SM3 in Rust"
+      source_record: "v1.2.0 SECURITY.md"
+    truth: "Curves illustrate separation; |τ| values replay published v1.2.0 measurements (no live timing in browser). Passing timing checks is evidence under tested conditions, not proof of constant-time behavior. Neither the library nor the online tool has been independently audited — do not use production keys."
+  bench_hook:
+    prompt: "Scrambled output alone isn’t enough — if the math takes a fraction longer on one secret key, it still leaks."
+    open_cta: "Inspect the real timing leak we caught"
+    fallback_cta: "See the real timing leak measurements"
+
+zh:
+  desk:
+    seal: "密"
+    caption: "密码与时序"
+    aria: "gm-crypto-rs — 算得慢一点，秘密就会漏？打开桌案验密笺"
+    volume: "gm-crypto-rs · v1.21.0"
+    question: "算得慢一点，秘密就会漏？"
+    invite: "点击展开桌案验密笺"
+    phone_label: "密码与时序"
+  folio:
+    aria: "gm-crypto-rs — 桌案验密笺与时序测量回放"
+    kicker: "gm-crypto-rs · v1.21.0 · 纯 Rust 国密 SM2 / SM3 / SM4"
+    close: "退回书房"
+    title: "输出密不透风，计时器却抓到了一次真泄漏。"
+    tabs_legend: "选择要查看的检验项"
+    tab_timing: "01 · 测时序泄漏"
+    tab_sm3: "02 · 改一位看雪崩"
+    timing:
+      mode: "公开 dudect 实测回放 · SECURITY.md @ v1.2.0（曲线为示意，浏览器不实时测速）"
+      prompt: "密文看着完全随机，可只要面对不同秘密输入时耗时差了一丁点，密钥就可能顺着时间漏出去。切换 gm-crypto-rs 四组公开记录看看："
+      legend: "选择一组公开的 dudect 时序测量记录"
+      class_a: "输入类 A 耗时"
+      class_b: "输入类 B 耗时"
+      gate_label: "PR 检查 ≤ 0.20"
+      sentinel_label: "0.55"
+      control_label: "必须检出 > 1.0"
+      axis_label: "|τ| 时序差异统计量"
+      svg_aria: "两组输入耗时分布分离示意图与 |τ| 标尺（0 至大于 1.0），标出 0.20 PR 检查阈值、0.55 哨兵值与大于 1.0 的负对照报警区。"
+      runs:
+        leak_before:
+          chip: "抓到的真泄漏"
+          sub: "crypto-bigint 0.6"
+          tau: "≈ 0.70"
+          badge: "超过阈值——已检出"
+          title: "上游依赖真的漏了时序——是实测直接抓到的。"
+          body: "crypto-bigint 0.6 的 ConstMontyForm::invert 把两组输入耗时拉到了 |τ| ≈ 0.70，远超 0.20 的 PR 检查阈值。不是演习，也不是靠肉眼读代码先发现的。"
+        leak_after:
+          chip: "升级修复后"
+          sub: "crypto-bigint 0.7.3"
+          tau: "≈ 0.006"
+          badge: "在阈值内"
+          title: "升级到 0.7.3 后，两组耗时重新收拢回零附近。"
+          body: "重跑同一项域求逆诊断，|τ| 从 ≈ 0.70 降到 ≈ 0.006，两条耗时分布几乎重合，回到 0.20 阈值以内。"
+        control:
+          chip: "故意放水对照"
+          sub: "negative_control"
+          tau: "> 1.0"
+          badge: "必须检出泄漏"
+          title: "一个只会报绿灯的检测器，什么也说明不了。"
+          body: "negative_control 故意按秘密字节多跑 1,000 次空转循环，要求每一轮都必须超过 1.0 拉响警报——哪天它不响了，说明检测器自己断线了，其他绿勾也一起作废。"
+        ct_sign:
+          chip: "SM2 签名路径"
+          sub: "ct_sign"
+          tau: "0.0044"
+          badge: "在阈值内"
+          title: "按私钥 d 分类的 SM2 签名，测得 |τ| = 0.0044。"
+          body: "在 v1.2.0 公开快照的 100K 次采样里落在 0.20 阈值内。但 dudect 报的是检测事件，低 |τ| 只说明在给定预算下没测到泄漏，不是常量时间证明。"
+    sm3:
+      mode: "SM3 预计算样本 · gmcrypto-core v1.21.0（浏览器在此不实时计算）"
+      prompt: "把 abc 翻转一个比特，256 位摘要就会打乱近一半——但光靠输出打乱，拦不住时序侧信道："
+      to_timing: "只看输出还不够，切回 01 看计时器抓到的真实泄漏。"
+    how:
+      label: "怎么做的"
+      body: "我是 Rust 新手：需求由我提出、实现借助 AI 编程助手，并不经常逐行细审代码。正因如此，才把「必须报警的时序检测」、与 GmSSL 的逐字节比对，以及打开就会现场跑完 11/11 自检的 WebAssembly 在线工具都放在明面上。"
+    actions:
+      try_live: "打开国密在线工具（WASM 实算）"
+      try_note: "将 gmcrypto-core v1.21.0 编译到浏览器本地运行——打开即现场跑完 11/11 国标自检。"
+      case_study: "读完整案例：怎么做的"
+      warrant_note: "读笔记：为什么放负对照"
+      rust_guide: "本地跑 Rust SM3 示例"
+      source_record: "v1.2.0 实测原件"
+    truth: "上方曲线用于直观示意分布分离，|τ| 数值回放自公开 v1.2.0 实测快照（浏览器不实时测速）；通过时序检查只能作为测试条件下的证据，不能证明常量时间行为。核心库与在线工具均未经独立审计，请勿使用生产密钥。"
+  bench_hook:
+    prompt: "输出看着完全打乱了，可只要耗时随密钥慢了一点点，秘密照样会漏。"
+    open_cta: "展开桌案验密笺：看一次真抓到的时序泄漏"
+    fallback_cta: "查看公开时序泄漏实测记录"

@@ -30,9 +30,22 @@
                     <span aria-hidden="true">→</span>
                 </a>
                 {% if layer.secondary_url %}
-                <a class="gallery-threshold__secondary" href="{{ layer.secondary_url[lang] | relative_url }}">
+                {% assign sec_raw = layer.secondary_url[lang] %}
+                {% assign sec_first = sec_raw | slice: 0, 1 %}
+                {% assign sec_http = sec_raw | slice: 0, 4 %}
+                {% if sec_first == '#' %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw }}">
+                    {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">↓</span>
+                </a>
+                {% elsif sec_http == 'http' %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw }}" rel="noopener noreferrer">
                     {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">↗</span>
                 </a>
+                {% else %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw | relative_url }}">
+                    {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">→</span>
+                </a>
+                {% endif %}
                 {% endif %}
             </div>
         </div>

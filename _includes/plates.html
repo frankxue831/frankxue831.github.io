@@ -1,12 +1,12 @@
-{%- assign gallery = site.data.plates[page.lang] -%}
+{%- assign plate_set = site.data.plates[page.lang] -%}
 {%- assign changed_count = site.data.sm3_flips.flips[2].changed -%}
 {%- assign same_count = 256 | minus: changed_count -%}
 <div id="studyPlates">
     {% for entry in include.chapters %}
-    {%- assign plate = gallery.plates[entry.lab.path] -%}
+    {%- assign plate = plate_set.plates[entry.lab.path] -%}
     <div class="study-plate" data-plate="{{ entry.lab.number | plus: 0 }}" hidden>
         <figure class="plate-print">
-            <div class="plate-number" aria-hidden="true"><span>{{ gallery.figure }} {{ entry.lab.number }}</span></div>
+            <div class="plate-number" aria-hidden="true"><span>{{ plate_set.figure }} {{ entry.lab.number }}</span></div>
             <svg xmlns="http://www.w3.org/2000/svg" class="plate-art" viewBox="0 0 600 520" role="img"
                  aria-label="{{ plate.alt | escape }}" focusable="false"
                  fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">

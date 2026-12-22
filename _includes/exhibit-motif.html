@@ -66,5 +66,12 @@
     <path class="motif-stroke" d="M14 56 C24 56 30 18 44 18 C58 18 64 56 76 56"/>
     <path class="motif-accent" d="M40 56 C52 56 60 22 74 22 C88 22 96 56 108 56"/>
     <line class="motif-rule-dash" x1="58" y1="10" x2="58" y2="62"/>
+{%- when 'replay' -%}
+    <rect class="motif-stroke" x="12" y="12" width="96" height="48" rx="2"/>
+    <line class="motif-rule" x1="12" y1="22" x2="108" y2="22"/>
+    <circle class="motif-accent" cx="76" cy="39" r="9"/>
+    <circle class="motif-accent-fill" cx="76" cy="39" r="2.5"/>
+    <line class="motif-rule-dash" x1="28" y1="48" x2="67" y2="41"/>
+    <circle class="motif-stroke" cx="28" cy="48" r="3"/>
 {%- endcase -%}
 </svg>

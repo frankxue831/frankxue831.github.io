@@ -1,0 +1,211 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign replay = site.data.agent_replays -%}
+{%- assign r = replay.relay[lang] -%}
+{%- assign frames = replay.relay.frames -%}
+{%- assign f0_url = replay.img_base | append: frames.f0 | relative_url -%}
+{%- assign f1_url = replay.img_base | append: frames.f1 | relative_url -%}
+{%- assign f2_url = replay.img_base | append: frames.f2 | relative_url -%}
+{%- assign is_dialog = false -%}
+{%- if include.mode == 'dialog' -%}{%- assign is_dialog = true -%}{%- endif -%}
+{%- if lang == 'zh' -%}
+  {%- assign note_url = '/zh/notes/six-agents-in-the-study/' | relative_url -%}
+{%- else -%}
+  {%- assign note_url = '/notes/six-agents-in-the-study/' | relative_url -%}
+{%- endif -%}
+
+{%- if is_dialog -%}
+<dialog id="agentRelayDialog" class="relay-dialog" aria-labelledby="relayDialogTitle" aria-label="{{ r.dialog_aria | escape }}" hidden>
+    <div class="relay-sheet">
+{%- else -%}
+<section class="grok-relay-block" id="grok-relay" aria-labelledby="relayInlineTitle">
+{%- endif -%}
+
+        <header class="grok-relay__head">
+            <span class="grok-relay__badge">{{ r.badge | escape }}</span>
+            {%- if is_dialog -%}
+            <button type="button"
+                    id="agentRelayClose"
+                    class="cipher-sheet__close"
+                    data-close-study="← {{ r.close | escape }}"
+                    data-close-notebook="← {{ r.close_notebook | escape }}">← {{ r.close | escape }}</button>
+            {%- else -%}
+            <a class="grok-relay__skip" href="#replay-theater">{{ r.skip_to_all | escape }}</a>
+            {%- endif -%}
+        </header>
+
+        <h2 id="{% if is_dialog %}relayDialogTitle{% else %}relayInlineTitle{% endif %}" class="grok-relay__title">{{ r.title | escape }}</h2>
+        <p class="grok-relay__lead">{{ r.lead | escape }}</p>
+
+        <div class="grok-relay"
+             data-grok-relay
+             data-state="0"
+             data-f0="{{ f0_url }}"
+             data-f1="{{ f1_url }}"
+             data-f2="{{ f2_url }}"
+             data-label-0="{{ r.frame_label_0 | escape }}"
+             data-label-1="{{ r.frame_label_1 | escape }}"
+             data-label-2="{{ r.frame_label_2 | escape }}"
+             data-alt-0="{{ r.frame_alt_0 | escape }}"
+             data-alt-1="{{ r.frame_alt_1 | escape }}"
+             data-alt-2="{{ r.frame_alt_2 | escape }}"
+             data-slot1-wait="{{ r.slot_1_wait | escape }}"
+             data-slot1-done="{{ r.slot_1_done | escape }}"
+             data-slot2-wait="{{ r.slot_2_wait | escape }}"
+             data-slot2-done="{{ r.slot_2_done | escape }}"
+             data-replay-label="{{ r.btn_replay | escape }}"
+             data-replaying-label="{{ r.btn_replaying | escape }}"
+             data-announce-1="{{ r.announce_1 | escape }}"
+             data-announce-2="{{ r.announce_2 | escape }}"
+             data-announce-reset="{{ r.announce_reset | escape }}">
+
+            <div class="grok-relay__grid">
+                <div class="grok-relay__screen">
+                    <div class="grok-relay__frame-bar">
+                        <span class="grok-relay__frame-pill" data-relay-frame-pill>{{ r.frame_label_0 | escape }}</span>
+                    </div>
+                    <div class="grok-relay__stage">
+                        <img class="grok-relay__img"
+                             src="{{ f0_url }}"
+                             width="{{ replay.viewport.width }}"
+                             height="{{ replay.viewport.height }}"
+                             {% if is_dialog %}loading="lazy" {% endif %}
+                             alt="{{ r.frame_alt_0 | escape }}">
+                        <span class="grok-relay__ghost" data-relay-ghost hidden aria-hidden="true">1</span>
+                        <span class="grok-relay__trail" data-relay-trail hidden aria-hidden="true"></span>
+                        <span class="grok-relay__ripple" data-relay-ripple hidden aria-hidden="true"></span>
+                        <span class="grok-relay__playmark grok-relay__playmark--s1" data-relay-playmark="1" hidden aria-hidden="true"></span>
+                        <span class="grok-relay__playmark grok-relay__playmark--s2" data-relay-playmark="2" hidden aria-hidden="true"></span>
+
+                        <button type="button"
+                                class="grok-relay__hotspot grok-relay__hotspot--s1"
+                                data-relay-hit="1"
+                                aria-label="{{ r.hotspot_1_aria | escape }}">
+                            <span class="grok-relay__ring" aria-hidden="true"></span>
+                            <span class="grok-relay__tag" aria-hidden="true">{{ r.hotspot_1_tag | escape }}</span>
+                        </button>
+
+                        <button type="button"
+                                class="grok-relay__hotspot grok-relay__hotspot--s2"
+                                data-relay-hit="2"
+                                hidden
+                                aria-label="{{ r.hotspot_2_aria | escape }}">
+                            <span class="grok-relay__ring" aria-hidden="true"></span>
+                            <span class="grok-relay__tag" aria-hidden="true">{{ r.hotspot_2_tag | escape }}</span>
+                        </button>
+                    </div>
+
+                    <div class="grok-relay__film" role="group" aria-label="{{ r.film_aria | escape }}">
+                        <button type="button" class="grok-relay__slot is-unlocked is-active" data-relay-slot="0" aria-pressed="true">
+                            <span class="grok-relay__thumb">
+                                <img src="{{ f0_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_0 | escape }}">
+                            </span>
+                            <span class="grok-relay__slot-meta">
+                                <strong>00</strong>
+                                <span data-slot-sub>{{ r.slot_0_sub | escape }}</span>
+                            </span>
+                        </button>
+                        <button type="button" class="grok-relay__slot" data-relay-slot="1" disabled aria-pressed="false">
+                            <span class="grok-relay__thumb">
+                                <img src="{{ f1_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_1 | escape }}">
+                            </span>
+                            <span class="grok-relay__slot-meta">
+                                <strong>01</strong>
+                                <span data-slot-sub>{{ r.slot_1_wait | escape }}</span>
+                            </span>
+                        </button>
+                        <button type="button" class="grok-relay__slot" data-relay-slot="2" disabled aria-pressed="false">
+                            <span class="grok-relay__thumb">
+                                <img src="{{ f2_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_2 | escape }}">
+                            </span>
+                            <span class="grok-relay__slot-meta">
+                                <strong>02</strong>
+                                <span data-slot-sub>{{ r.slot_2_wait | escape }}</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grok-relay__rail">
+                    <div class="grok-relay__panel" data-relay-panel="0">
+                        <div class="grok-relay__card grok-relay__card--grok">
+                            <p class="grok-relay__role">{{ r.role_grok_1 | escape }}</p>
+                            <p class="grok-relay__note">{{ r.grok_saw_1 | escape }}</p>
+                            <pre class="grok-relay__json"><code>{"op":"click","x":788,"y":418}</code></pre>
+                        </div>
+                        <div class="grok-relay__card grok-relay__card--you">
+                            <p class="grok-relay__role">{{ r.role_you | escape }}</p>
+                            <p class="grok-relay__note">{{ r.you_hint_1 | escape }}</p>
+                            <button type="button" class="grok-relay__act" data-relay-hit="1">{{ r.btn_click_1 | escape }}</button>
+                            <p class="grok-relay__whisper">{{ r.ring_hint | escape }}</p>
+                        </div>
+                    </div>
+
+                    <div class="grok-relay__panel" data-relay-panel="1" hidden>
+                        <p class="grok-relay__stamp">{{ r.stamp_1 | escape }}</p>
+                        <div class="grok-relay__card grok-relay__card--grok">
+                            <p class="grok-relay__role">{{ r.role_grok_2 | escape }}</p>
+                            <p class="grok-relay__note">{{ r.grok_saw_2 | escape }}</p>
+                            <pre class="grok-relay__json"><code>{"op":"click","x":788,"y":290}</code></pre>
+                        </div>
+                        <div class="grok-relay__card grok-relay__card--you">
+                            <p class="grok-relay__role">{{ r.role_you | escape }}</p>
+                            <button type="button" class="grok-relay__act" data-relay-hit="2">{{ r.btn_click_2 | escape }}</button>
+                            <p class="grok-relay__whisper" data-return-to-1="{{ r.return_to_1 | escape }}">{{ r.ring_hint_2 | escape }}</p>
+                        </div>
+                    </div>
+
+                    <div class="grok-relay__panel" data-relay-panel="2" hidden>
+                        <div class="grok-relay__done">
+                            <h3 class="grok-relay__done-title">{{ r.done_title | escape }}</h3>
+                            <ul class="grok-relay__loop">
+                                <li>{{ r.loop_1 | escape }}</li>
+                                <li>{{ r.loop_2 | escape }}</li>
+                                <li>{{ r.loop_3 | escape }}</li>
+                            </ul>
+                            <p class="grok-relay__scope">{% if is_dialog %}{{ r.scope_note_dialog | escape }}{% else %}{{ r.scope_note | escape }}{% endif %}</p>
+                            <div class="grok-relay__controls">
+                                <button type="button" class="replay-btn" data-relay-replay>{{ r.btn_replay | escape }}</button>
+                                <button type="button" class="replay-btn" data-relay-reset>{{ r.btn_reset | escape }}</button>
+                            </div>
+                            {%- if is_dialog -%}
+                            <a class="atelier-btn grok-relay__cta" href="{{ note_url }}#P02-03">
+                                <span>{{ r.cta_dialog | escape }}</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                            {%- else -%}
+                            <button type="button" class="atelier-btn grok-relay__cta" data-replay-jump="P02:3:before:steps">{{ r.cta_inline | escape }}</button>
+                            {%- endif -%}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="sr-only" aria-live="polite" data-relay-live></p>
+        </div>
+
+        {%- unless is_dialog -%}
+        <div class="grok-relay-nojs">
+            <div class="grok-relay-nojs__grid">
+                <figure class="grok-relay-nojs__fig">
+                    <img src="{{ f0_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_0 | escape }}">
+                    <figcaption>{{ r.nojs_cap_0 | escape }}</figcaption>
+                </figure>
+                <figure class="grok-relay-nojs__fig">
+                    <img src="{{ f1_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_1 | escape }}">
+                    <figcaption>{{ r.nojs_cap_1 | escape }}</figcaption>
+                </figure>
+                <figure class="grok-relay-nojs__fig">
+                    <img src="{{ f2_url }}" width="960" height="640" loading="lazy" alt="{{ r.frame_alt_2 | escape }}">
+                    <figcaption>{{ r.nojs_cap_2 | escape }}</figcaption>
+                </figure>
+            </div>
+            <p class="grok-relay__scope">{{ r.scope_note | escape }}</p>
+        </div>
+        {%- endunless -%}
+
+{%- if is_dialog -%}
+    </div>
+</dialog>
+{%- else -%}
+</section>
+{%- endif -%}

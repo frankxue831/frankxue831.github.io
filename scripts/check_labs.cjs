@@ -97,6 +97,27 @@ async function citations(page, scripts) {
   }
 }
 
+async function timing(page, scripts) {
+  await page.click('label[for="trace-control"]');
+  assert(await page.isChecked('#trace-control') && await page.isVisible('#panel-control'));
+  await page.click('label[for="trace-quiet"]');
+  assert(await page.isChecked('#trace-quiet') && await page.isVisible('#panel-quiet'));
+  await page.click('label[for="trace-leak"]');
+  assert(await page.isChecked('#trace-leak') && await page.isVisible('#panel-leak'));
+  if (scripts) {
+    assert(await page.isVisible('#timing-budget'));
+    for (const level of ['low', 'mid', 'high']) {
+      await page.click(`[data-budget="${level}"]`);
+      assert.equal(await page.getAttribute(`[data-budget="${level}"]`, 'aria-pressed'), 'true');
+      assert(await page.locator(`#timing-demo.budget-${level}`).count() === 1);
+      await fits(page);
+    }
+  } else {
+    assert(await page.isHidden('#timing-budget'));
+  }
+  await fallback(page, 'timing-table', 5);
+}
+
 const labs = {
   'gm-crypto-rs/bit-flip': flip,
   'repolens-rs/memory': null, // check_study.cjs covers the notebook and replay.
@@ -136,6 +157,45 @@ async function run(browser, lang, width, colorScheme) {
         console.error('FAIL', name, error.message, errors.splice(0));
         process.exitCode = 1;
       }
+    }
+
+    const timingPath = `${lang === 'zh' ? 'zh/' : ''}exhibits/timing-trace/`;
+    const timingName = `${engine} ${lang} ${width}px ${colorScheme}${scripts ? '' : ' no JS'} exhibits/timing-trace`;
+    try {
+      assert.equal((await page.goto(new URL(timingPath, base).href)).status(), 200);
+      if (scripts) await page.evaluate(() => document.fonts.ready);
+      else await page.waitForLoadState('networkidle');
+      await fits(page);
+      await timing(page, scripts);
+      await fits(page);
+      assert.deepEqual(errors.splice(0), []);
+      console.log('PASS', timingName);
+    } catch (error) {
+      console.error('FAIL', timingName, error.message, errors.splice(0));
+      process.exitCode = 1;
+    }
+
+    const collectionPath = `${lang === 'zh' ? 'zh/' : ''}projects/`;
+    const benchName = `${engine} ${lang} ${width}px ${colorScheme}${scripts ? '' : ' no JS'} projects#workbench`;
+    try {
+      assert.equal((await page.goto(new URL(collectionPath, base).href)).status(), 200);
+      if (scripts) await page.evaluate(() => document.fonts.ready);
+      else await page.waitForLoadState('networkidle');
+      assert(await page.isVisible('#workBench'));
+      if (scripts) {
+        assert(await page.isVisible('#benchSm3Wrap'));
+        assert.equal(await page.locator('#benchSm3Map .is-changed').count(), 115);
+      } else {
+        assert(await page.isHidden('#benchSm3Wrap'));
+      }
+      await page.click('label[for="bench-p-repolens"]');
+      assert(await page.isVisible('.workbench__panel--repolens'));
+      await fits(page);
+      assert.deepEqual(errors.splice(0), []);
+      console.log('PASS', benchName);
+    } catch (error) {
+      console.error('FAIL', benchName, error.message, errors.splice(0));
+      process.exitCode = 1;
     }
   } finally {
     await page.context().close();

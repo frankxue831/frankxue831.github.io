@@ -35,6 +35,23 @@
     <div class="desk-layer" id="turn">
         <img width="1536" height="1024" alt="" data-src="{{ '/assets/img/desk/folio.webp' | relative_url }}">
         <span id="watch" aria-hidden="true"></span>
+        {%- assign snap = site.data.i18n[page.lang].study.notebook_snapshot -%}
+        {%- assign snap_img = site.data.agent_replays.img_base | append: site.data.agent_replays.relay.frames.f0 | relative_url -%}
+        <button type="button"
+                id="notebookSnapshot"
+                class="folio-snapshot"
+                data-open-relay="notebook"
+                aria-haspopup="dialog"
+                aria-label="{{ snap.aria | escape }}">
+            <span class="folio-snapshot__frame">
+                <img src="{{ snap_img }}" width="960" height="640" loading="lazy" alt="{{ snap.alt | escape }}">
+                <span class="folio-snapshot__mark" aria-hidden="true"></span>
+            </span>
+            <span class="folio-snapshot__copy">
+                <strong>{{ snap.title | escape }}</strong>
+                <span>{{ snap.sub | escape }} ↗</span>
+            </span>
+        </button>
         {% include plates.html chapters=chapters %}
     </div>
     <div class="desk-layer" id="cover" aria-hidden="true">
