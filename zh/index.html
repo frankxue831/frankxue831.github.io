@@ -1,48 +1,53 @@
 ---
 layout: default
 title: Frank Xue
-description: 软件工程师，借助 AI 开发有用的软件，享受创造的过程。这里收录部分项目，并说明各自的进展和使用限制。
+description: Frank Xue 的个人陈列室——可用的软件器物、互动现象、动画短片与思考手记，附各件作品的发布状态、依据与使用限制。
 permalink: /zh/
 lang: zh
 alternate: /
 ---
 
+{% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
+{% assign pulse_exhibit = gallery.exhibits | where: 'slug', gallery.pulse.featured_slug | first %}
 {% include study-stage.html %}
 <section class="hero wrap" id="overview">
     {% assign projects = site.data.projects %}
     {% assign public_project = projects | where: 'release_source', 'public_tag' | first %}
-    {% assign t = site.data.i18n[page.lang] %}
 
     <div class="hero__grid">
         <div class="hero__copy">
-            <p class="hero__eyebrow">Frank Xue — 软件工程师</p>
+            <p class="hero__eyebrow">Frank Xue · 个人陈列室</p>
 
             <h1 class="hero__title">
-                借助 AI，<wbr><em class="nowrap">做有用的软件。</em>
+                造物、发现，<wbr><em class="nowrap">与值得驻足的事</em>
             </h1>
 
             <p class="hero__lede">
-                我喜欢借助 AI 编程助手做软件，也很享受这个过程。我通常从自己遇到的问题出发，写清楚想做什么，再借助 AI 实现。我想继续探索，看看这样还能做出什么有价值的东西。
-            </p>
-
-            <p class="hero__lede">
-                这里的项目大多用 Rust 编写。gm-crypto-rs 实现了国密 SM2、SM3、SM4 算法，核心库以 gmcrypto-core 的名称在 crates.io 发布。RepoLens 为 AI 编程 Agent 提供仓库上下文和记忆，源码已经公开。我的 CI runner 工具是私有原型。用 Python 写的讲解视频工具也公开了源码，目前处于预发布阶段。
+                这里收着一些可用的小器物、可亲手触碰的互动现象、动画短片与思考手记——留下它们，是因为每一件都带着一个清楚的问题，或者本身就值得试一试。来这里不需要特定的专业背景，只管顺着好奇心随意翻看，挑一件感兴趣的慢慢逛。
             </p>
 
             <div class="hero__actions">
                 <a href="{{ '/zh/projects/' | relative_url }}" class="hero__cta">
-                    查看精选项目
+                    步入陈列厅
                     <span class="hero__cta__arrow" aria-hidden="true">→</span>
                 </a>
-                <a href="#work" class="hero__bench-jump">
-                    {{ site.data.workbench.zh.hero_jump }} <span aria-hidden="true">↓</span>
+                <a href="{{ '/zh/projects/#workbench' | relative_url }}" class="hero__bench-jump">
+                    {{ t.gallery.open_workbench }} <span aria-hidden="true">→</span>
                 </a>
             </div>
         </div>
 
-        <aside class="hero-proof" aria-label="作品状态">
+        <aside class="hero-proof" aria-label="当前陈列">
+            {% if pulse_exhibit %}
+            <a class="hero-proof__pulse" href="{{ pulse_exhibit.url.zh | relative_url }}">
+                <span class="hero-proof__pulse-kicker">{{ gallery.pulse.label.zh }} · {{ gallery.pulse.updated_on }}</span>
+                <span class="hero-proof__pulse-title">{{ pulse_exhibit.title.zh }} <span aria-hidden="true">→</span></span>
+            </a>
+            {% endif %}
+
             <div class="hero-proof__header">
-                <p class="hero-proof__label">作品状态</p>
+                <p class="hero-proof__label">{{ t.gallery.on_view }}</p>
                 {% if public_project %}
                 <p class="hero-proof__recent">
                     公开发布：
@@ -73,67 +78,113 @@ alternate: /
             </ul>
 
             <p class="hero-proof__note">
-                案例页附有可公开查阅的源码链接，也会注明哪些项目已经发版。
-                <a href="{{ '/zh/agents/' | relative_url }}">按用途选择作品 <span aria-hidden="true">→</span></a>
+                项目源码公开时，研究室档案会附上链接，并标明各件作品是已公开发布（未经独立审计）、公开源码并处于预发布，还是私有、本地原型。
+                <a href="{{ '/zh/agents/' | relative_url }}">按用途选用器物 <span aria-hidden="true">→</span></a>
             </p>
         </aside>
     </div>
 </section>
 
-<section class="section wrap reveal" aria-labelledby="about-h">
+<section class="section wrap" aria-labelledby="work-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">02</span>
-        <p class="section__num">(02)  关于</p>
-        <h2 id="about-h" class="section__title">
-            简单介绍<em class="nowrap">一下自己。</em>
+        <span class="ghost-num" aria-hidden="true">01</span>
+        <p class="section__num">(01)  展厅陈列</p>
+        <h2 id="work-h" class="section__title">
+            不必懂术语，<wbr><em class="nowrap">先亲手试试。</em>
         </h2>
     </header>
 
-    <div class="preview">
-        <p class="preview__label">一句话</p>
-        <div class="preview__body">
-            <p>
-                我是软件工程师，希望软件<em>清楚易懂</em>：代码便于审计，工具能清晰呈现自身状态，界面让日常操作容易理解。
-            </p>
-            <a href="{{ '/zh/about/' | relative_url }}" class="preview__link">
-                了解更多 <span aria-hidden="true">→</span>
-            </a>
+    {% assign lead_exhibit = pulse_exhibit | default: gallery.exhibits.first %}
+    {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
+    <div class="gallery-showcase">
+        <article class="gallery-card gallery-card--lead reveal">
+            <div class="gallery-card__visual">
+                {% include exhibit-motif.html motif=lead_exhibit.motif %}
+            </div>
+            <div class="gallery-card__body">
+                <p class="gallery-card__kicker">{{ lead_exhibit.medium.zh }}</p>
+                <h3 class="gallery-card__title">{{ lead_exhibit.title.zh }}</h3>
+                <p class="gallery-card__text">{{ lead_exhibit.question.zh }}</p>
+                <p class="gallery-card__caveat">
+                    关联器物：<a href="{{ featured.zh_detail_url | relative_url }}">gm-crypto-rs</a>（核心 crate <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> 已发布于 crates.io）。这个库没有经过独立审计。
+                </p>
+                <div class="gallery-card__actions">
+                    <a class="atelier-btn" href="{{ lead_exhibit.url.zh | relative_url }}">
+                        <span>{{ lead_exhibit.action_label.zh }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    {% assign lead_note_slug = lead_exhibit.related_notes.first | default: 'byte-identity' %}
+                    <a class="gallery-card__quiet" href="{{ '/zh/notes/' | append: lead_note_slug | append: '/' | relative_url }}">阅读关联手记 →</a>
+                </div>
+            </div>
+        </article>
+
+        <div class="gallery-grid">
+            {% assign companion_slugs = "bit-flip,memory,short-films" | split: "," %}
+            {% for slug in companion_slugs %}
+            {% assign item = gallery.exhibits | where: 'slug', slug | first %}
+            {% if item %}
+            <article class="gallery-card reveal">
+                <div class="gallery-card__top">
+                    <p class="gallery-card__kicker">{{ item.medium.zh }}</p>
+                    {% include exhibit-motif.html motif=item.motif %}
+                </div>
+                <h3 class="gallery-card__title">
+                    <a href="{{ item.url.zh | relative_url }}">{{ item.title.zh }}</a>
+                </h3>
+                <p class="gallery-card__text">{{ item.question.zh }}</p>
+                <a class="gallery-card__link" href="{{ item.url.zh | relative_url }}">
+                    {{ item.action_label.zh }} <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            {% endif %}
+            {% endfor %}
         </div>
     </div>
+
+    <a href="{{ '/zh/projects/' | relative_url }}" class="preview__link preview__link--section">
+        查看全部陈列品 <span aria-hidden="true">→</span>
+    </a>
 </section>
 
-<section class="section wrap" id="work" aria-labelledby="work-h">
+<section class="section wrap reveal" aria-labelledby="threads-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">03</span>
-        <p class="section__num">(03)  作品</p>
-        <h2 id="work-h" class="section__title">
-            {{ site.data.workbench.zh.heading_lead }}<em class="nowrap">{{ site.data.workbench.zh.heading_em }}</em>
+        <span class="ghost-num" aria-hidden="true">02</span>
+        <p class="section__num">(02)  策展暗线</p>
+        <h2 id="threads-h" class="section__title">
+            展品之间的<em>回响。</em>
         </h2>
     </header>
 
-    <p class="workbench__lede">{{ site.data.workbench.zh.lede }}</p>
-
-    {% include work-bench.html %}
-
-    {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
-    <p class="workbench__footnote">
-        <strong>gm-crypto-rs</strong> 的核心 crate 已以
-        <a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> 发布至 crates.io。这个库没有经过独立审计。
-    </p>
-
-    <a href="{{ '/zh/projects/' | relative_url }}" class="preview__link preview__link--section">
-        查看全部项目 <span aria-hidden="true">→</span>
-    </a>
+    <div class="gallery-threads">
+        {% for thread in gallery.threads %}
+        <article class="thread-card">
+            <p class="thread-card__num">{{ t.gallery.threads_kicker }} · {{ thread.num }}</p>
+            <h3 class="thread-card__title">{{ thread.title.zh }}</h3>
+            <p class="thread-card__summary">{{ thread.summary.zh }}</p>
+            <ul class="thread-card__list">
+                {% for piece in thread.pieces %}
+                <li>
+                    <a href="{{ piece.url.zh | relative_url }}">
+                        <span class="thread-card__kind">{{ piece.kind.zh }}</span>
+                        <span class="thread-card__name">{{ piece.label.zh }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endfor %}
+    </div>
 </section>
 
 {%- assign latest_notes = site.notes | where: "lang", "zh" | sort: "date" | reverse -%}
 {%- if latest_notes.size > 0 -%}
 <section class="section wrap reveal" aria-labelledby="writing-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">04</span>
-        <p class="section__num">(04)  笔记</p>
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <p class="section__num">(03)  笔记</p>
         <h2 id="writing-h" class="section__title">
-            思考<em>一个问题。</em>
+            驻足片刻的<em>思考记录。</em>
         </h2>
     </header>
 
@@ -164,26 +215,39 @@ alternate: /
 </section>
 {%- endif -%}
 
-<section class="section wrap reveal" aria-labelledby="contact-h">
+<section class="section wrap reveal" aria-labelledby="about-h">
     <header class="section__head">
-        <span class="ghost-num" aria-hidden="true">05</span>
-        <p class="section__num">(05)  联系</p>
-        <h2 id="contact-h" class="section__title">
-            打个<em>招呼。</em>
+        <span class="ghost-num" aria-hidden="true">04</span>
+        <p class="section__num">(04)  空间主人</p>
+        <h2 id="about-h" class="section__title">
+            关于这间<em>屋子的主人。</em>
         </h2>
     </header>
 
-    <div class="preview">
-        <p class="preview__label">联系方式</p>
-        <div class="preview__body">
-            <p>
-                目前最直接的联系方式是 <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em>：
-                <a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">@{{ site.github_username }}</a>。密码库、在线工具、RepoLens 和讲解视频工具的反馈入口都在联系页。其他交流可以通过
-                <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="noopener noreferrer">LinkedIn</a>。
-            </p>
-            <a href="{{ '/zh/contact/' | relative_url }}" class="preview__link">
-                联系我 <span aria-hidden="true">→</span>
-            </a>
+    <div class="gallery-keeper">
+        <div class="gallery-keeper__col">
+            <p class="preview__label">关于</p>
+            <div class="preview__body">
+                <p>
+                    如果逛到这里，对摆下这些物件的人、以及它们最初为何开始感到好奇，可以进来看看。
+                </p>
+                <a href="{{ '/zh/about/' | relative_url }}" class="preview__link">
+                    认识空间主人 <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="gallery-keeper__col">
+            <p class="preview__label">公开交流</p>
+            <div class="preview__body">
+                <p>
+                    公开项目的问题和建议，欢迎在 <em><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub</a></em>（<a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">@{{ site.github_username }}</a>）对应的仓库提出，各公开项目的反馈入口都列在联系页。其他交流可以通过
+                    <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" rel="noopener noreferrer">LinkedIn</a> 联系我。
+                </p>
+                <a href="{{ '/zh/contact/' | relative_url }}" class="preview__link">
+                    留个口信或打个招呼 <span aria-hidden="true">→</span>
+                </a>
+            </div>
         </div>
     </div>
 </section>

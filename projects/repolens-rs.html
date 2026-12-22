@@ -68,6 +68,8 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
     </div>
 </section>
 
+{% include gallery-threshold.html %}
+
 <section class="section wrap reveal">
     <article class="project-detail prose">
         {% include project-summary.html %}
@@ -119,17 +121,15 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
             wrong by design.
         </p>
         <p>
-            <strong>Publish the calibrated status before the surface is
-            complete.</strong> Agent tooling is full of inflated claims, and a
-            tool that overstates erodes the very trust it exists to build. So the
-            shipped boundaries are labeled out loud: <code>validate-plan</code> is
-            warnings-only (a clean run doesn't prove a plan valid),
-            <code>remember</code> is workspace-markdown handoff — not the typed
-            graph, <code>eval</code> is scaffolding (it launches no agents and
-            grades nothing; a human fills the scorecard), and <code>state</code>
-            is read-only inspection. <strong>Cost:</strong> the page reads less
-            impressive than a vaguer one would, because the gaps are stated
-            instead of glossed.
+            <strong>Document each command’s current scope directly.</strong>
+            The current limits of each command are stated as they stand:
+            <code>validate-plan</code> is warnings-only (a clean run does not
+            prove a plan valid), <code>remember</code> is workspace-markdown
+            handoff — not the typed graph, <code>eval</code> is scaffolding (it
+            launches no agents and grades nothing; a human fills the scorecard),
+            and <code>state</code> is read-only inspection.
+            <strong>Cost:</strong> even when a check reports no warnings, a
+            person still needs to review the plan against the repository.
         </p>
         <p>
             <strong>Grade context recovery with concrete tasks.</strong>
@@ -172,6 +172,8 @@ summary_outcome: "Repository packs and typed memory help agents restart with gro
             <li>Not multi-repo or org-wide memory today.</li>
             <li>No guarantee that recalled memory is correct.</li>
         </ul>
+
+        {% include gallery-connections.html %}
 
         <div class="project-detail__links">
             <a href="{{ '/projects/' | relative_url }}">← All work</a>

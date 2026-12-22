@@ -5,7 +5,7 @@ permalink: /notes/building-gm-crypto-web/
 lang: en
 alternate: /zh/notes/building-gm-crypto-web/
 description: "Why gm-crypto-rs got a browser tool, how it runs SM2/SM3/SM4 locally in WebAssembly, what its self-test actually proves, and where its limits are."
-excerpt: "A small browser tool for checking SM2, SM3 and SM4 against known vectors without installing anything — and the parts I'd rather say out loud than leave implied."
+excerpt: "A small browser tool for running SM2, SM3 and SM4 locally without installing anything — its self-test uses GB/T vectors for SM3 and SM4 and a round trip for SM2."
 ---
 
 Most of the time I spend debugging SM2, SM3 or SM4 isn't spent on the
@@ -30,7 +30,7 @@ page runs gm-crypto-rs itself: the `gmcrypto-core` crate at 1.16.0,
 `wasm-bindgen`. The release build is size-optimised with link-time
 optimisation, but the arithmetic is the same arithmetic the crate ships.
 
-> **Update, 2026-10-28:** the tool now runs `gmcrypto-core` v1.17.0,
+> **Update, 2026-10-28:** at that update, the tool moved to `gmcrypto-core` v1.17.0,
 > [pinned to the v1.17.0 commit](https://github.com/frankxue831/gm-crypto-web/blob/1eb3248f41ee9d5bf6eee0481879f92ca1416687/Cargo.toml#L11)
 > ([PR #12](https://github.com/frankxue831/gm-crypto-web/pull/12)). The 1.16.0 link above
 > shows what it ran when this note was written.

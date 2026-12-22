@@ -8,10 +8,10 @@ alternate: /zh/about/
 ---
 
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">02</span>
-    <p class="page-header__eyebrow">(02)  About</p>
+    <span class="ghost-num" aria-hidden="true">04</span>
+    <p class="page-header__eyebrow">(04)  About</p>
     <h1 class="page-header__title">
-        About <em>me.</em>
+        The room, <em>and who keeps it.</em>
     </h1>
 </section>
 
@@ -27,16 +27,12 @@ alternate: /zh/about/
             While working with Chinese cryptographic tools, I found relatively few related tools in the Rust ecosystem, which led me to start <a href="{{ '/projects/gm-crypto-rs/' | relative_url }}">gm-crypto-rs</a>. I set out the requirements, used AI coding assistants to implement them, and focused on practical usability and compatibility with existing implementations such as GmSSL.
         </p>
         <p>
-            I'm still learning Rust and exploring how to use AI more effectively. This site records some of my attempts: what I have made, where each project stands, and what still needs work.
+            I'm still learning Rust and exploring how to use AI more effectively. The pieces in this room show what I have made so far, where each stands, and what still needs work.
         </p>
     </div>
 
     {% assign public_project = site.data.projects | where: 'release_source', 'public_tag' | first %}
     <ul class="facts" aria-label="At a glance">
-        <li>
-            <span>Discipline</span>
-            <span>Software engineering</span>
-        </li>
         <li>
             <span>Interests</span>
             <span>Building with AI, developer tools, cryptography, verified explanation</span>

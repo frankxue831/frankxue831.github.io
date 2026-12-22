@@ -68,7 +68,7 @@ en:
       body: "I’m new to Rust: I defined the requirements, used AI coding assistants to implement features, and don’t regularly review every line by hand. That’s why the timing harness, byte-for-byte GmSSL comparisons, and a browser WebAssembly tool with 11/11 live self-checks stay out in the open."
     actions:
       try_live: "Open the online tool (live WASM)"
-      try_note: "Runs gmcrypto-core v1.21.0 locally in your browser — starts by running 11/11 GB/T self-checks."
+      try_note: "Runs gmcrypto-core v1.21.0 locally in your browser — the 11/11 self-test uses GB/T vectors for SM3 and SM4 and a round trip for SM2."
       case_study: "Read how it’s built"
       warrant_note: "Why put a failing control in CI"
       rust_guide: "Run SM3 in Rust"
@@ -145,7 +145,7 @@ zh:
       body: "我是 Rust 新手：需求由我提出、实现借助 AI 编程助手，并不经常逐行细审代码。正因如此，才把「必须报警的时序检测」、与 GmSSL 的逐字节比对，以及打开就会现场跑完 11/11 自检的 WebAssembly 在线工具都放在明面上。"
     actions:
       try_live: "打开国密在线工具（WASM 实算）"
-      try_note: "将 gmcrypto-core v1.21.0 编译到浏览器本地运行——打开即现场跑完 11/11 国标自检。"
+      try_note: "将 gmcrypto-core v1.21.0 编译到浏览器本地运行——打开即跑 11/11 自检（SM3、SM4 对照国标向量，SM2 做往返校验）。"
       case_study: "读完整案例：怎么做的"
       warrant_note: "读笔记：为什么放负对照"
       rust_guide: "本地跑 Rust SM3 示例"

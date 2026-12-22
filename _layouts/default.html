@@ -43,7 +43,7 @@
     {% if page.project_slug == 'gm-crypto-rs' or page.copy_commands %}
     <script src="{{ '/assets/js/copy.js' | relative_url }}" defer></script>
     {% endif %}
-    {% if page.lab_project == 'gm-crypto-rs' or page.lab_project == 'explainer-engine' %}
+    {% if page.lab_project == 'gm-crypto-rs' or page.lab_project == 'explainer-engine' or page.exhibit_js == 'labs' %}
     <script src="{{ '/assets/js/labs.js' | relative_url }}" defer></script>
     {% endif %}
     {% if page.replay_lab %}

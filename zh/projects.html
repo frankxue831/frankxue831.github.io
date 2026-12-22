@@ -1,26 +1,66 @@
 ---
 layout: default
-title: 作品
+title: 陈列
 permalink: /zh/projects/
-description: Frank Xue 的精选作品——Rust 密码学、Agent 工具、开发者基础设施、能按源码核对的讲解；状态与限制写在明面上。
+description: Frank Xue 的个人陈列厅——可亲手触碰的互动现象、动画短片、可用的软件器物与原型，标明各自状态与使用限制。
 lang: zh
 alternate: /projects/
+exhibit_js: labs
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">03</span>
-    <p class="page-header__eyebrow">(03)  作品</p>
+    <span class="ghost-num" aria-hidden="true">01</span>
+    <p class="page-header__eyebrow">(01)  陈列</p>
     <h1 class="page-header__title">
-        精选<em>作品。</em>
+        陈列室里的<em>展品。</em>
     </h1>
     <p class="page-header__lede">
-        一份短而诚实的清单。多是 Rust，多在开发者工具和底层系统的接缝上。讲不清做什么、做到哪、限制在哪的，不会放上来。每个项目页都写着自己的发布状态和证据——外面能核对到哪一步，看各自的页面，不在这里用一句话概括。
+        可亲手拨弄的互动现象、可以驻足观看的动画短片，以及能够实际运行的软件器物——它们来自同一批好奇心，便摆在同一张桌案上。
     </p>
 </section>
 
 <section class="section wrap">
+    <header class="collection-subhead">
+        <p class="collection-subhead__kicker">01 · {{ t.gallery.exhibits_heading }}</p>
+        <p class="collection-subhead__note">不需要专业背景，任选一件即可上手。每件展品都连着对应的手记与项目档案；源码公开的项目会附上仓库链接。</p>
+    </header>
+
+    <div class="collection-exhibits">
+        {% for item in gallery.exhibits %}
+        <article class="gallery-card reveal">
+            <div class="gallery-card__top">
+                <p class="gallery-card__kicker">{{ item.medium.zh }}</p>
+                {% include exhibit-motif.html motif=item.motif %}
+            </div>
+            <h2 class="gallery-card__title">
+                <a href="{{ item.url.zh | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>{{ item.title.zh }}</a>
+            </h2>
+            <p class="gallery-card__text">{{ item.question.zh }}</p>
+            <a class="gallery-card__link" href="{{ item.url.zh | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>
+                {{ item.action_label.zh }} <span aria-hidden="true">{% if item.external %}↗{% else %}→{% endif %}</span>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+
     {% include lab-nav.html %}
+
+    <div class="collection-workbench" id="workbench">
+        <header class="collection-subhead collection-subhead--instruments">
+            <p class="collection-subhead__kicker">02 · {{ t.gallery.workbench_heading }}</p>
+            <p class="collection-subhead__note">{{ site.data.workbench.zh.lede | escape }}</p>
+        </header>
+
+        {% include work-bench.html %}
+    </div>
+
+    <header class="collection-subhead collection-subhead--instruments">
+        <p class="collection-subhead__kicker">03 · {{ t.gallery.instruments_heading }}</p>
+        <p class="collection-subhead__note">每份档案都列出了发布状态、核对依据与使用边界，也可<a href="{{ '/zh/agents/' | relative_url }}">按手头任务选用器物 →</a></p>
+    </header>
+
     <ul class="work-list">
         {% for project in site.data.projects %}
         <li class="work-list__item reveal">
@@ -64,6 +104,6 @@ alternate: /projects/
     </ul>
 
     <a href="{{ '/zh/notes/' | relative_url }}" class="preview__link preview__link--section">
-        浏览全部笔记 <span aria-hidden="true">→</span>
+        阅读思考手记 <span aria-hidden="true">→</span>
     </a>
 </section>

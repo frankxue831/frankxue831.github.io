@@ -67,6 +67,8 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
     </div>
 </section>
 
+{% include gallery-threshold.html %}
+
 <section class="section wrap reveal">
     <article class="project-detail prose">
         {% include project-summary.html %}
@@ -100,11 +102,10 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
             存储。<strong>代价：</strong>要维护的环节多了；而且召回出来的记忆虽然经过衰减、也对照过代码，<em>却终究不是</em>事实来源——它本来就可能旧、可能错。
         </p>
         <p>
-            <strong>能力还没补齐的部分，先按现状如实讲清。</strong>
-            Agent 工具普遍爱夸大，可工具一旦说过了头，反而会侵蚀它想建立的信任。所以已经交付到哪、边界在哪，都摊开写明：
-            <code>validate-plan</code> 只给 warning（跑干净并不等于计划成立），<code>remember</code> 是工作区里的 markdown
+            <strong>按当前命令的实际边界标明能力范围。</strong>
+            目前各条命令的限制都直接列出：<code>validate-plan</code> 只给 warning（跑干净并不等于计划成立），<code>remember</code> 是工作区里的 markdown
             交接笔记——不是那张类型化记忆图，<code>eval</code>（评估脚手架）不启动 Agent、也不打分，评分卡由人来填，<code>state</code>
-            是只读检查。<strong>代价：</strong>这一页读起来不如说满的版本有唬人感——因为缺口是讲出来的，而不是糊过去的。
+            是只读检查。<strong>代价：</strong>即使没有警告，仍需有人对照仓库检查计划。
         </p>
         <p>
             <strong>用具体任务评估 Agent 能否找回上下文。</strong>
@@ -140,6 +141,8 @@ summary_outcome: "仓库 pack 和类型化记忆，让 Agent 新开会话也能�
             <li>目前不做多仓库或组织级记忆。</li>
             <li>不保证召回出来的记忆一定对。</li>
         </ul>
+
+        {% include gallery-connections.html %}
 
         <div class="project-detail__links">
             <a href="{{ '/zh/projects/' | relative_url }}">← 全部作品</a>

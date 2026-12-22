@@ -49,7 +49,7 @@ sentinel rather than checked at 0.20 on pull requests. The k-class path carried 
 0.25 nightly gate until 2026-06-07, when shared-runner class-split noise kept firing it
 falsely; HMAC-SM3 followed ten days later for the same noise. Each was demoted with
 the reasoning published rather than quietly relaxed. It's
-an honest trade. Those paths are observed, not enforced, and the split needs ongoing
+an explicit trade-off. Those paths are observed, not enforced, and the split needs ongoing
 maintenance — but it keeps the per-PR signal fast and the check meaningful.
 
 None of this makes the crate "provably constant-time." Nothing does, on real hardware;

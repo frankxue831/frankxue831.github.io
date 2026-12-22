@@ -8,10 +8,10 @@ alternate: /about/
 ---
 
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">02</span>
-    <p class="page-header__eyebrow">(02)  关于</p>
+    <span class="ghost-num" aria-hidden="true">04</span>
+    <p class="page-header__eyebrow">(04)  关于</p>
     <h1 class="page-header__title">
-        关于<em>我。</em>
+        这间陈列室，<wbr><em class="nowrap">与它的主人。</em>
     </h1>
 </section>
 
@@ -27,16 +27,12 @@ alternate: /about/
             在使用国密工具的过程中，我发现 Rust 生态中的相关工具还比较少，于是开始了 <a href="{{ '/zh/projects/gm-crypto-rs/' | relative_url }}">gm-crypto-rs</a>。我提出需求，借助 AI 编程助手实现，再关注实际使用体验，以及与 GmSSL 等现有实现的兼容性。
         </p>
         <p>
-            我还在学习 Rust，也在摸索怎样更好地使用 AI。这个网站记录了我的一些尝试：做出了什么、目前进展如何，以及还有哪些问题需要解决。
+            我还在学习 Rust，也在摸索怎样更好地使用 AI。屋子里的展品记录着目前的进展，也列出了各自的边界与未完成的部分。
         </p>
     </div>
 
     {% assign public_project = site.data.projects | where: 'release_source', 'public_tag' | first %}
     <ul class="facts" aria-label="一览">
-        <li>
-            <span>领域</span>
-            <span>软件工程</span>
-        </li>
         <li>
             <span>兴趣</span>
             <span><span class="nowrap">借助 AI 做软件</span>、<span class="nowrap">开发者工具</span>、<span class="nowrap">密码学</span>、<span class="nowrap">能按源码核对的讲解</span></span>

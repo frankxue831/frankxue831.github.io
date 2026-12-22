@@ -1,4 +1,4 @@
-# Six anonymous agent browsing replays and post-visit interviews.
+# Six AI agent browsing replays and post-visit interviews (P02 is Grok CLI; five stay anonymous).
 # Recorded against two earlier versions of frankxue.dev (three sessions each).
 # Session IDs P01-P06 carry no model, version, or chronological ordering.
 ---
@@ -23,9 +23,9 @@ relay:
     frame_label_0: "00 · 初始截图 · 960×640"
     frame_label_1: "01 · 第 1 次点击后 · 柜门未开"
     frame_label_2: "02 · 第 2 次点击后 · 柜门打开"
-    frame_alt_0: "00 号初始首页截图（960×640，右侧作品柜合着；右下角遮挡为事后脱敏所加）。"
-    frame_alt_1: "在 (788, 418) 点击后的 01 号截图（960×640，作品柜仍合着；右下角遮挡为事后脱敏所加）。"
-    frame_alt_2: "在 (788, 290) 点击后的 02 号截图（960×640，作品柜已打开并显示三个项目；右下角遮挡为事后脱敏所加）。"
+    frame_alt_0: "00 号初始首页截图（960×640），右侧作品柜处于合上状态。"
+    frame_alt_1: "在 (788, 418) 点击后的 01 号截图（960×640），作品柜仍合着。"
+    frame_alt_2: "在 (788, 290) 点击后的 02 号截图（960×640），作品柜已打开并显示三个项目。"
     hotspot_1_aria: "替 Grok 点击 (788, 418)"
     hotspot_1_tag: "点这里 · (788, 418)"
     hotspot_2_aria: "替 Grok 点击 (788, 290)"
@@ -35,7 +35,7 @@ relay:
     role_you: "你现在接手 Codex 的程序"
     you_hint_1: "替它把这一点击进浏览器，保存结果画面再传回。"
     btn_click_1: "替 Grok 点在 (788, 418)"
-    ring_hint: "也可直接点画面里的圆环（点击标记与右下角遮挡均为事后所加）"
+    ring_hint: "也可直接点画面里的圆环"
     stamp_1: "✓ 已执行并存下 01 图——柜门没开。程序只用通用提示把 01 图传回同一场 Grok CLI 会话，没纠正落点。"
     role_grok_2: "同一场 Grok CLI 会话又回了一步"
     grok_saw_2: "收到 01 号原始截图（x 没变，y 往上移了 128 像素）"
@@ -46,8 +46,8 @@ relay:
     loop_1: "① 程序截 960×640 交给 Grok"
     loop_2: "② Grok 只回一行 JSON"
     loop_3: "③ 程序代点并存档，串成回放"
-    scope_note: "这就是下方 P02（Grok CLI 自动循环，共 20 步）的开头两步。右下角遮挡与点击标记均为事后脱敏与回放所加；其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
-    scope_note_dialog: "这就是站内 P02（Grok CLI 自动循环，共 20 步）的开头两步。右下角遮挡与点击标记均为事后脱敏与回放所加；其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
+    scope_note: "这就是下方 P02（Grok CLI 自动循环，共 20 步）的开头两步。其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
+    scope_note_dialog: "这就是站内 P02（Grok CLI 自动循环，共 20 步）的开头两步。截图发布前做了局部遮挡，并加上点击标记；其余 5 场保持匿名，其中有几场通过桌面应用逐次中转，并非六场都全自动。"
     btn_replay: "▶ 重放这两步"
     btn_replaying: "正在重放…"
     btn_reset: "重来一遍"
@@ -62,7 +62,7 @@ relay:
     announce_1: "已替 Grok 点击 (788, 418)，柜门未开。程序保存并原样传回 01 图，Grok 随后返回点击 (788, 290)。"
     announce_2: "已替 Grok 点击 (788, 290)，作品柜打开，三帧已连成可重放的记录。"
     announce_reset: "已回到 00 号初始画面。"
-    nojs_cap_0: "00 初始画面 → Grok 返回 {\"op\":\"click\",\"x\":788,\"y\":418}（右下角遮挡为事后脱敏所加）"
+    nojs_cap_0: "00 初始画面 → Grok 返回 {\"op\":\"click\",\"x\":788,\"y\":418}"
     nojs_cap_1: "01 柜门未开（通用提示传回，未纠正落点）→ Grok 返回 {\"op\":\"click\",\"x\":788,\"y\":290}"
     nojs_cap_2: "02 柜门打开——截图和动作按顺序串起来，就成了回放。"
   en:
@@ -77,9 +77,9 @@ relay:
     frame_label_0: "00 · Initial screenshot · 960×640"
     frame_label_1: "01 · After click 1 · still closed"
     frame_label_2: "02 · After click 2 · cabinet open"
-    frame_alt_0: "Frame 00 (960×640, right-hand cabinet closed; bottom-right mask added later for anonymization)."
-    frame_alt_1: "Frame 01 (960×640) after clicking (788, 418); the cabinet stayed closed (bottom-right mask added later for anonymization)."
-    frame_alt_2: "Frame 02 (960×640) after clicking (788, 290); the cabinet is open showing three projects (bottom-right mask added later for anonymization)."
+    frame_alt_0: "Frame 00 initial home screenshot (960×640) with the right-hand cabinet closed."
+    frame_alt_1: "Frame 01 (960×640) after clicking (788, 418); the cabinet stayed closed."
+    frame_alt_2: "Frame 02 (960×640) after clicking (788, 290); the cabinet is open showing three projects."
     hotspot_1_aria: "Click (788, 418) for Grok"
     hotspot_1_tag: "Click here · (788, 418)"
     hotspot_2_aria: "Click (788, 290) for Grok"
@@ -89,7 +89,7 @@ relay:
     role_you: "Your turn as Codex’s program"
     you_hint_1: "Execute that click in the browser, save the resulting frame, and send it back."
     btn_click_1: "Click (788, 418) for Grok"
-    ring_hint: "Or click the ring on the frame (click ring & bottom-right mask were added afterward)"
+    ring_hint: "Or click the ring on the frame"
     stamp_1: "✓ Clicked and saved frame 01 — cabinet stayed closed. The program returned frame 01 to the same Grok CLI session with a generic prompt and no correction."
     role_grok_2: "Same Grok CLI session replied again"
     grok_saw_2: "Received raw frame 01 (same x, y shifted up 128 px)"
@@ -100,8 +100,8 @@ relay:
     loop_1: "1. Program sends raw 960×640 screenshot"
     loop_2: "2. Grok returns one JSON action"
     loop_3: "3. Program clicks, saves, and replays"
-    scope_note: "Those are steps 1–2 of P02 below (run in a Grok CLI loop up to 20 steps). The bottom-right mask and click markers were added afterward for anonymization and replay. The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
-    scope_note_dialog: "Those are steps 1–2 of session P02 (run in a Grok CLI loop up to 20 steps). The bottom-right mask and click markers were added afterward for anonymization and replay. The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
+    scope_note: "Those are steps 1–2 of P02 below (run in a Grok CLI loop up to 20 steps). The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
+    scope_note_dialog: "Those are steps 1–2 of session P02 (run in a Grok CLI loop up to 20 steps). Screenshots were partially masked before publication, with click markers added. The other 5 sessions stay anonymous; several relayed screenshots and actions turn by turn through a desktop app rather than full automation."
     btn_replay: "▶ Replay these 2 steps"
     btn_replaying: "Replaying…"
     btn_reset: "Try again"
@@ -116,7 +116,7 @@ relay:
     announce_1: "Clicked (788, 418) for Grok; the cabinet stayed closed. Frame 01 was returned with a generic prompt and no correction, and Grok next replied with (788, 290)."
     announce_2: "Clicked (788, 290) for Grok; the cabinet opened. Your three frames are now a playable replay."
     announce_reset: "Reset to initial frame 00."
-    nojs_cap_0: "00 initial screen → Grok returned {\"op\":\"click\",\"x\":788,\"y\":418} (bottom-right mask added later for anonymization)"
+    nojs_cap_0: "00 initial screen → Grok returned {\"op\":\"click\",\"x\":788,\"y\":418}"
     nojs_cap_1: "01 still closed (returned with a generic prompt, no correction) → Grok returned {\"op\":\"click\",\"x\":788,\"y\":290}"
     nojs_cap_2: "02 cabinet opened — stringing these screenshots and actions together is the replay."
 questions:
@@ -201,7 +201,7 @@ moments:
 ui:
   zh:
     moments_label: 也可以先跳到这四处可对照的片段
-    region_aria: 六场匿名浏览回放器
+    region_aria: 六场 AI 浏览回放
     sessions_aria: 选择回放场次
     before: 操作前
     after: 操作后
@@ -238,12 +238,12 @@ ui:
     step_suffix: 步
     steps_unit: 步
     frame_alt_tpl: "{session} 第 {step} 步（{phase}）"
-    footnote: 历史记录回放，不实时调用 Agent。播放按固定间隔切换，不反映当时真实停留或思考时间。P02 为 Grok CLI 自动循环记录；其余五场保持匿名，其中部分通过桌面应用逐次中转，并非六场都全自动。首页右下角遮挡与画面上的点击标记均为事后脱敏与回放所加（当时会话收到的是原始画面），未覆盖任何点击坐标。
+    footnote: 历史记录回放，不实时调用 Agent。播放按固定间隔切换，不反映当时真实停留或思考时间。P02 为 Grok CLI 自动循环记录；其余五场保持匿名，其中部分通过桌面应用逐次中转，并非六场都全自动。截图发布前做了局部遮挡，并加上点击标记（当时会话收到的是原始画面），未覆盖任何点击坐标。
     interview_intro: 同一会话在浏览结束后收到的四道统一提问与原话回答（未删改）。
     fallback_summary: 查看全部六场文字记录、关键画面与浏览后自述（无脚本可读）
   en:
     moments_label: Or jump straight to four moments to inspect
-    region_aria: Six anonymous browsing replays
+    region_aria: Six AI browsing replays
     sessions_aria: Choose a replay session
     before: Before
     after: After
@@ -281,7 +281,7 @@ ui:
     step_suffix: ''
     steps_unit: " steps"
     frame_alt_tpl: "{session} step {step} ({phase})"
-    footnote: Historical playback only — no live agent calls. Playback advances at a fixed interval and does not reflect real thinking time. P02 ran via an automated Grok CLI loop; the other five sessions stay anonymous, and several relayed screenshots and actions turn by turn through a desktop app rather than full automation. The bottom-right mask and click markers were added afterward for anonymization and replay (the sessions received raw unmasked screenshots) and cover no click targets. Screenshots show the Chinese-language versions visited during the run.
+    footnote: Historical playback only — no live agent calls. Playback advances at a fixed interval and does not reflect real thinking time. P02 ran via an automated Grok CLI loop; the other five sessions stay anonymous, and several relayed screenshots and actions turn by turn through a desktop app rather than full automation. Screenshots were partially masked before publication, with click markers added (sessions received raw unmasked frames); no click targets are covered. Screenshots show the Chinese-language versions visited during the run.
     interview_intro: Four identical open-ended questions asked in the same session
       right after browsing ended. Translated faithfully from the Chinese originals.
     fallback_summary: Read all six step logs, key frames, and post-visit interviews

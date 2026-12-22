@@ -58,7 +58,7 @@ en:
     summary: "Gives AI coding agents structured repository context and typed memory across sessions, exposed through 26 MCP tools."
     how: "Instead of stuffing more files into prompts, RepoLens scans a repo into immutable packs paired with a decaying, grounded memory graph — and flags changed anchor files even when a note still reads CONFIRMED."
     primary_cta: "Reproduce this test locally"
-    truth: "Replay of a recorded public MCP test; the browser does not run Rust. Public source on the main branch with no tagged release yet."
+    truth: "Replay of a recorded public MCP test; the browser does not run Rust. Public source on the main branch; pre-release snapshot without a release tag."
   explainer:
     hook: "Citation passed — right claim?"
     mode_tag: "Recorded verification · tag v0.2.0"

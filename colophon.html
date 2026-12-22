@@ -13,8 +13,8 @@ alternate: /zh/colophon/
         How this site is <em>built.</em>
     </h1>
     <p class="page-header__lede">
-        Made to be read, and to be checked. No build magic, nothing
-        phoning home, and the whole thing open to inspect.
+        Made to be read and inspected. Static output, no analytics added by this
+        site, and the full source is public.
     </p>
 </section>
 
@@ -28,7 +28,7 @@ alternate: /zh/colophon/
             <code>github-pages</code> gem plus <code>jekyll-feed</code>,
             <code>jekyll-seo-tag</code>, and <code>jekyll-sitemap</code>; one
             hand-written stylesheet built on design tokens; and approximately
-            2450 lines of vanilla JavaScript across eleven focused files. Every line of that
+            2600 lines of vanilla JavaScript across eleven focused files. Every line of that
             JavaScript is progressive enhancement — each page works with it
             switched off. The site also ships three self-hosted WebP room
             illustrations — the homepage's day and night Mountain Study scenes
@@ -59,11 +59,12 @@ alternate: /zh/colophon/
 
         <h2>How to audit it</h2>
         <p>
-            That nothing here tracks you isn't a promise — it's enforced. A
-            strict <em>Content-Security-Policy</em> pins <code>script-src</code>
+            A <em>Content-Security-Policy</em> restricts <code>script-src</code>
             to this origin (plus the two inline theme and motion scripts, by
-            hash) and sets <code>connect-src 'self'</code>, so the page can't
-            fetch from anywhere else: no analytics, no CDN, no remote calls.
+            hash), limits <code>style-src</code> and <code>font-src</code> to
+            <code>'self'</code>, and sets <code>connect-src 'self'</code> to
+            constrain script-initiated connections (such as <code>fetch</code> or
+            <code>XMLHttpRequest</code>) to this origin.
             Every change is checked by a post-build validator
             (<code>scripts/<wbr>validate_site.rb</code>) that CI runs on each pull
             request and push to main — it verifies metadata, bilingual
@@ -74,13 +75,12 @@ alternate: /zh/colophon/
 
         <h2>Privacy</h2>
         <p>
-            No analytics, no cookies, no third-party resources — no tracking.
-            The theme choice is stored locally in your browser under
-            <code>frankxue.theme</code>; this site does not transmit it, and
-            clearing site data removes it.
-            There's no contact form and no email collected; the way to reach me
-            is a public GitHub issue or discussion, where the conversation stays
-            next to the code.
+            This site does not include analytics scripts or third-party assets.
+            Your theme preference is stored locally in your browser under
+            <code>frankxue.theme</code>; clearing site data removes it.
+            At the hosting layer, GitHub Pages may log visitors' IP addresses for
+            security purposes; see
+            <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noopener noreferrer">GitHub Pages data collection</a>.
         </p>
     </div>
 
@@ -88,7 +88,7 @@ alternate: /zh/colophon/
         <li><span>Generator</span><span>Jekyll only</span></li>
         <li><span>Hosting</span><span>GitHub Pages</span></li>
         <li><span>Type</span><span>EB Garamond &amp; IBM Plex Mono</span></li>
-        <li><span>JavaScript</span><span>~2450 lines across 11 files, progressive enhancement</span></li>
+        <li><span>JavaScript</span><span>~2600 lines across 11 files, progressive enhancement</span></li>
         <li><span>Analytics</span><span>None</span></li>
         <li><span>Source</span><span><a href="https://github.com/{{ site.github_username }}/{{ site.github_username }}.github.io" rel="noopener noreferrer" class="facts__link">View on GitHub</a></span></li>
     </ul>

@@ -1,5 +1,6 @@
 {%- assign lang = page.lang | default: 'en' -%}
 {%- assign cf = site.data.cipher_folio[lang].folio -%}
+{%- assign g = site.data.i18n[lang].gallery -%}
 {%- assign wb = site.data.workbench[lang] -%}
 {%- assign sm3_data = site.data.sm3_flips -%}
 {%- assign sm3_bit2 = sm3_data.flips[2] -%}
@@ -10,9 +11,11 @@
 {%- if lang == 'zh' -%}
   {%- assign d_gm = p_gm.zh_detail_url -%}
   {%- assign warrant_url = '/zh/notes/constant-time-warrant/' -%}
+  {%- assign timing_url = '/zh/exhibits/timing-trace/' -%}
 {%- else -%}
   {%- assign d_gm = p_gm.detail_url -%}
   {%- assign warrant_url = '/notes/constant-time-warrant/' -%}
+  {%- assign timing_url = '/exhibits/timing-trace/' -%}
 {%- endif -%}
 
 <dialog id="cipherFolio" class="cipher-folio" aria-labelledby="cipherFolioTitle" hidden>
@@ -197,6 +200,7 @@
                     <p class="cipher-next__note">{{ cf.actions.try_note | escape }}</p>
                 </div>
                 <div class="workbench__links cipher-next__links">
+                    <a href="{{ timing_url | relative_url }}">{{ g.timing_exhibit_cta | escape }} <span aria-hidden="true">→</span></a>
                     <a href="{{ d_gm | relative_url }}">{{ cf.actions.case_study | escape }} <span aria-hidden="true">→</span></a>
                     <a href="{{ warrant_url | relative_url }}">{{ cf.actions.warrant_note | escape }} <span aria-hidden="true">→</span></a>
                     <a href="{{ p_gm.guide_url[lang] | relative_url }}">{{ cf.actions.rust_guide | escape }} <span aria-hidden="true">→</span></a>

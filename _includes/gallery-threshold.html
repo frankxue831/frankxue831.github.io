@@ -1,0 +1,58 @@
+{%- comment -%}
+  Three-layer progressive gallery threshold placed between .atelier-stage
+  and the six-section Layer 3 studio dossier on project detail pages.
+  Uses <p> and <h3> only (NEVER <h2>) so the six case-study <h2> headings
+  and sticky contents rail remain exact.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign layer = site.data.gallery.project_layers[page.project_slug] -%}
+{%- assign g = site.data.i18n[lang].gallery -%}
+{%- if layer -%}
+{%- assign thread = site.data.gallery.threads | where: 'slug', layer.thread | first -%}
+<aside class="gallery-threshold wrap" aria-label="{{ layer.layer1_title[lang] | escape }}">
+    <div class="gallery-threshold__grid">
+        <div class="gallery-threshold__card">
+            <p class="gallery-threshold__kicker">{{ g.layer1_kicker | escape }}</p>
+            <h3 class="gallery-threshold__title">{{ layer.layer1_title[lang] | escape }}</h3>
+            <p class="gallery-threshold__body">{{ layer.layer1_story[lang] | escape }}</p>
+            {% if thread %}
+            <p class="gallery-threshold__thread">
+                <span>{{ g.threads_kicker | escape }} {{ thread.num }}</span> · {{ thread.title[lang] | escape }}
+            </p>
+            {% endif %}
+        </div>
+        <div class="gallery-threshold__card gallery-threshold__card--action">
+            <p class="gallery-threshold__kicker">{{ g.layer2_kicker | escape }}</p>
+            <p class="gallery-threshold__body">{{ layer.layer2_prompt[lang] | escape }}</p>
+            <div class="gallery-threshold__actions">
+                <a class="atelier-btn" href="{{ layer.layer2_url[lang] | relative_url }}">
+                    <span>{{ layer.layer2_label[lang] | escape }}</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+                {% if layer.secondary_url %}
+                {% assign sec_raw = layer.secondary_url[lang] %}
+                {% assign sec_first = sec_raw | slice: 0, 1 %}
+                {% assign sec_http = sec_raw | slice: 0, 4 %}
+                {% if sec_first == '#' %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw }}">
+                    {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">↓</span>
+                </a>
+                {% elsif sec_http == 'http' %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw }}" rel="noopener noreferrer">
+                    {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">↗</span>
+                </a>
+                {% else %}
+                <a class="gallery-threshold__secondary" href="{{ sec_raw | relative_url }}">
+                    {{ layer.secondary_label[lang] | escape }} <span aria-hidden="true">→</span>
+                </a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="gallery-threshold__divider">
+        <span class="gallery-threshold__kicker">{{ g.layer3_kicker | escape }}</span>
+        <p>{{ g.layer3_note | escape }}</p>
+    </div>
+</aside>
+{%- endif -%}

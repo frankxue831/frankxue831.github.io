@@ -1,0 +1,60 @@
+{%- comment -%}
+  Cross-domain resonance block at the foot of project studio dossiers.
+  Uses <h3> only (NEVER <h2>) so the six case-study <h2> headings stay untouched.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign layer = site.data.gallery.project_layers[page.project_slug] -%}
+{%- assign g = site.data.i18n[lang].gallery -%}
+{%- if layer -%}
+{%- assign thread = site.data.gallery.threads | where: 'slug', layer.thread | first -%}
+{%- assign lang_notes = site.notes | where: 'lang', lang -%}
+<aside class="gallery-connections" aria-label="{{ g.resonance_heading | escape }}">
+    <p class="gallery-connections__kicker">
+        {{ g.resonance_heading | escape }}{% if thread %} · {{ thread.title[lang] | escape }}{% endif %}
+    </p>
+    <div class="gallery-connections__grid">
+        {%- assign emitted_urls = "|" | append: page.url | append: "|" -%}
+        <div class="gallery-connections__group">
+            <h3>{{ g.paired_note | escape }}</h3>
+            <ul>
+                {% for slug in layer.related_notes %}
+                {% assign target_url = '/notes/' | append: slug | append: '/' %}
+                {% if lang == 'zh' %}{% assign target_url = '/zh/notes/' | append: slug | append: '/' %}{% endif %}
+                {% assign matched_note = lang_notes | where: 'url', target_url | first %}
+                {% if matched_note %}
+                {% assign token = "|" | append: matched_note.url | append: "|" %}
+                {% unless emitted_urls contains token %}
+                {% assign emitted_urls = emitted_urls | append: matched_note.url | append: "|" %}
+                <li><a href="{{ matched_note.url | relative_url }}">{{ matched_note.title | escape }} →</a></li>
+                {% endunless %}
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% if thread %}
+        {%- capture thread_items -%}
+            {% for piece in thread.pieces %}
+            {% assign piece_token = "|" | append: piece.url[lang] | append: "|" %}
+            {% unless emitted_urls contains piece_token %}
+            {% assign emitted_urls = emitted_urls | append: piece.url[lang] | append: "|" %}
+            <li>
+                <a href="{{ piece.url[lang] | relative_url }}">
+                    <span>{{ piece.kind[lang] | escape }}</span> · {{ piece.label[lang] | escape }} →
+                </a>
+            </li>
+            {% endunless %}
+            {% endfor %}
+        {%- endcapture -%}
+        {% assign thread_items_clean = thread_items | strip %}
+        {% if thread_items_clean != '' %}
+        <div class="gallery-connections__group">
+            <h3>{{ g.threads_kicker | escape }} {{ thread.num }}</h3>
+            <ul>
+                {{ thread_items }}
+            </ul>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</aside>
+{%- endif -%}

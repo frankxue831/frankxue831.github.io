@@ -8,12 +8,13 @@ alternate: /zh/notes/
 ---
 
 {% assign t = site.data.i18n[page.lang] %}
+{% assign gallery = site.data.gallery %}
 <section class="page-header page-header--plate wrap">
-    <span class="ghost-num" aria-hidden="true">04</span>
-    <p class="page-header__eyebrow">(04)  Notes</p>
+    <span class="ghost-num" aria-hidden="true">02</span>
+    <p class="page-header__eyebrow">(02)  Notes</p>
     <h1 class="page-header__title">
-        Notes,
-        <em>working ones.</em>
+        Traces of
+        <em>thought.</em>
     </h1>
     <p class="page-header__lede">
         These are working notes on how software claims become inspectable:
@@ -28,14 +29,31 @@ alternate: /zh/notes/
 </section>
 
 <section class="section wrap">
+    <aside class="notes-threads" aria-label="{{ t.gallery.notes_threads_heading | escape }}">
+        <p class="notes-threads__kicker">{{ t.gallery.notes_threads_heading }}</p>
+        <div class="notes-threads__grid">
+            {% for thread in gallery.threads %}
+            <div class="notes-threads__item">
+                <p class="notes-threads__num">{{ t.gallery.threads_kicker }} {{ thread.num }}</p>
+                <p class="notes-threads__title">{{ thread.title.en }}</p>
+                <p class="notes-threads__summary">{{ thread.summary.en }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </aside>
+
     {%- assign notes = site.notes | where: "lang", "en" | sort: "date" | reverse -%}
     {%- if notes.size > 0 -%}
     <ul class="work-list">
         {%- for note in notes -%}
+        {%- assign note_slug = note.url | remove_first: '/notes/' | remove: '/' -%}
+        {%- assign conn = gallery.note_connections[note_slug] -%}
+        {%- assign note_thread = gallery.threads | where: 'slug', conn.thread | first -%}
         <li class="work-list__item reveal">
             <a class="work-list__row" href="{{ note.url | relative_url }}">
                 <span class="work-list__head">
                     <span class="work-list__title">{{ note.title }}</span>
+                    {% if note_thread %}<span class="work-list__thread">{{ note_thread.title.en }}</span>{% endif %}
                 </span>
                 <span class="work-list__meta">
                     <span class="work-list__year">{{ note.date | date: "%Y-%m-%d" }}</span>
@@ -53,6 +71,6 @@ alternate: /zh/notes/
     {%- endif -%}
 
     <a href="{{ '/projects/' | relative_url }}" class="preview__link preview__link--section">
-        See all work <span aria-hidden="true">→</span>
+        Browse the collection <span aria-hidden="true">→</span>
     </a>
 </section>

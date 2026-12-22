@@ -16,11 +16,13 @@
   {%- assign d_rl = p_rl.zh_detail_url -%}
   {%- assign d_ex = p_ex.zh_detail_url -%}
   {%- assign d_gh = p_gh.zh_detail_url -%}
+  {%- assign timing_url = '/zh/exhibits/timing-trace/' -%}
 {%- else -%}
   {%- assign d_gm = p_gm.detail_url -%}
   {%- assign d_rl = p_rl.detail_url -%}
   {%- assign d_ex = p_ex.detail_url -%}
   {%- assign d_gh = p_gh.detail_url -%}
+  {%- assign timing_url = '/exhibits/timing-trace/' -%}
 {%- endif -%}
 {%- assign sm3_bit2 = sm3_data.flips[2] -%}
 {%- assign sm3_bit13 = sm3_data.flips[13] -%}
@@ -140,7 +142,7 @@
                     <div class="workbench-sm3__deeper">
                         <p>{{ cf_hook.prompt | escape }}</p>
                         <button type="button" class="workbench-sm3__open-cipher" id="fromBenchCipher" hidden aria-haspopup="dialog">{{ cf_hook.open_cta | escape }} <span aria-hidden="true">↗</span></button>
-                        <a class="workbench-sm3__fallback-cipher" href="{{ d_gm | relative_url }}#evidence">{{ cf_hook.fallback_cta | escape }} <span aria-hidden="true">→</span></a>
+                        <a class="workbench-sm3__fallback-cipher" href="{{ timing_url | relative_url }}">{{ cf_hook.fallback_cta | escape }} <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
             </div>

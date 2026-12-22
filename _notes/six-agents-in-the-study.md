@@ -33,7 +33,7 @@ A while back I asked Codex if a few AI agents that had never seen this site coul
     <section class="replay-card">
         <h2>What these replays cannot prove (limits)</h2>
         <ul>
-            <li><strong>Not all 6 ran fully automatically, and 6 sessions is not 6 models</strong>: `P02` ran in an automated Grok CLI loop; the other 5 stay anonymous, and several relayed screenshots and actions turn by turn through a desktop app. Neither model identity nor site-version mapping is shown.</li>
+            <li><strong>Not all 6 ran fully automatically, and 6 sessions is not 6 models</strong>: `P02` ran in an automated Grok CLI loop; the other 5 stay anonymous, and several relayed screenshots and actions turn by turn through a desktop app.</li>
             <li><strong>Reconstructed from screenshots and actions, not live video</strong>: fixed-interval playback does not reflect real pause time; seeing only static `960 × 640` pixels with no hover mixes UI friction with coordinate-aiming error.</li>
             <li><strong>Logs cannot prove motive or replace real visitors</strong>: scrolling or stopping does not prove reading depth, intent, or how real humans will use the site.</li>
         </ul>
