@@ -61,8 +61,8 @@ threads:
       en: "Restraint & Quiet Boundaries"
       zh: "克制与边界"
     summary:
-      en: "Tools and practices designed to stop at clear borders rather than perform silent magic."
-      zh: "好的器物知道自己该停在哪里——宁可坦承边界，也不在背后自作主张。"
+      en: "Tools and practices with explicit stopping points and inspectable state."
+      zh: "为工具和工程实践划清边界，将状态和前提留在可核对的位置。"
     pieces:
       - label: { en: "Reading a Silent Machine", zh: "机器沉默时，如何断案" }
         kind: { en: "Deduction", zh: "线索断案" }
@@ -87,8 +87,8 @@ exhibits:
       en: "Can a Stopwatch Read a Secret?"
       zh: "秒表能读出秘密吗？"
     question:
-      en: "Even behind a closed door, timing alone can whisper secrets — compare three real recorded measurements and see why a quiet stopwatch is statistical evidence, not proof."
-      zh: "即使隔着紧闭的门，耗时本身也可能泄密——对照三组真实测量曲线，感受为什么安静的秒表只是统计证据，而非绝对证明。"
+      en: "Even behind a closed door, timing alone can whisper secrets — compare three recorded measurements with illustrative curves and see why a quiet stopwatch is statistical evidence, not proof."
+      zh: "即使隔着紧闭的门，耗时本身也可能泄密——对照三组公开测量记录和曲线示意图，感受为什么安静的秒表只是统计证据，而非绝对证明。"
     action_label:
       en: "Explore timing traces"
       zh: "步入时序展品"
@@ -260,8 +260,8 @@ exhibits:
       en: "A Local Cipher Bench in the Browser"
       zh: "浏览器里的密码试验台"
     question:
-      en: "Hash, sign, and encrypt locally in WebAssembly against official test vectors with nothing uploaded. Unaudited — for exploration and testing, not production keys."
-      zh: "在浏览器本地运行 WebAssembly，直接拿国标测试向量核对摘要、签名与加密，不上传任何数据。未经独立审计，仅作探索与测试。"
+      en: "Hash, sign, and encrypt locally in WebAssembly with nothing uploaded. The self-test uses GB/T vectors for SM3 and SM4 and a round trip for SM2. Unaudited — for exploration and testing; do not use production keys."
+      zh: "在浏览器本地运行 WebAssembly，支持摘要、签名与加密，不上传任何数据。内置自检中，SM3、SM4 对照国标向量，SM2 做往返校验。未经独立审计，仅作探索与测试，请勿使用生产密钥。"
     action_label:
       en: "Open the browser bench"
       zh: "打开在线试验台"
@@ -284,7 +284,7 @@ project_layers:
       zh: "密码学容不得「差不多」：差了一个字节的密文看起来同样杂乱无章，而微小的耗时波动又可能隔墙泄密。这件器物探索的是：如何把一套标准算法做得清晰，并让每一个输出字节都能与对照实现逐位核对。"
     layer2_prompt:
       en: "Before stepping into the engineering dossier, flip one input bit to watch an SM3 avalanche — or test a real cipher directly in your browser."
-      zh: "进入技术档案前，不妨先亲手翻动一个比特看看 SM3 的雪崩效应，或直接在浏览器试验台跑一遍国标测试向量。"
+      zh: "进入技术档案前，不妨先亲手翻动一个比特看看 SM3 的雪崩效应，或直接在浏览器试验台试用 SM2、SM3 与 SM4。"
     layer2_url:
       en: "/projects/gm-crypto-rs/bit-flip/"
       zh: "/zh/projects/gm-crypto-rs/bit-flip/"
@@ -329,8 +329,8 @@ project_layers:
       en: "Why this piece is in the room"
       zh: "这件器物为何陈列于此"
     layer1_story:
-      en: "When an automated worker on your own machine falls silent, the easiest impulse is to restart it blindly — risking a live job in progress. This private local prototype gathers scattered clues from the operating system first, and refuses to guess when a folder is locked."
-      zh: "当自己电脑上的自动化任务机悄然失联，最省事的冲动是直接重启——却可能打断正在跑的任务。这个私有、本地原型先从系统各处拼齐线索，遇到读不到的权限就如实标出，绝不替你胡猜。"
+      en: "When a self-hosted runner on your own machine appears offline, restarting it right away can interrupt a job still in progress. This private local prototype collects launchd, process, and log state first, and leaves fields marked unknown when directory permissions block reading."
+      zh: "当本机上的自动化任务机显示离线，直接重启可能会打断正在运行的任务。这个私有、本地原型先汇总 launchd、进程与日志状态，遇到权限受限无法读取的目录时标为未知。"
     layer2_prompt:
       en: "Try reading three fictional system snapshots first: see what each clue actually proves and what stays unknown."
       zh: "先试着读三份模拟的状态快照，看看每条线索到底能确定什么、又有哪些事还不能下结论。"

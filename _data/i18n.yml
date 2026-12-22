@@ -69,7 +69,7 @@
 
 en:
   html_lang: "en"
-  tagline: "An open personal gallery — usable instruments, interactive phenomena, and working notes, kept with their evidence and limits in plain sight."
+  tagline: "An open personal gallery — usable instruments, interactive phenomena, and working notes, with each piece's release status, evidence, and limits."
   # Short suffix for the <title> element on the home page, where page title ==
   # site title. head.html builds the document title so the suffix follows the
   # page locale; jekyll-seo-tag can only read the single global site.tagline.
@@ -89,7 +89,7 @@ en:
     layer1_kicker: "01 · Plain view"
     layer2_kicker: "02 · Touch or watch"
     layer3_kicker: "03 · Studio dossier below"
-    layer3_note: "Everything below belongs to the studio archive: architecture, trade-offs, verification evidence, and source links."
+    layer3_note: "Everything below belongs to the studio archive: architecture, trade-offs, verification evidence, and repository links where source is public."
     threads_kicker: "Curatorial thread"
     resonance_heading: "Where this leads"
     paired_exhibit: "Touch the paired exhibit"
@@ -359,7 +359,7 @@ en:
     tag_note: "Public source on GitHub at tag v0.2.0 (tag-only pre-release). Citation checks verify declared tokens against source, not semantic correctness."
 zh:
   html_lang: "zh-CN"
-  tagline: "一间向好奇者敞开的个人陈列室——收纳可用的器物、可触碰的现象与思考手记，来处与边界皆写在明处。"
+  tagline: "一间个人陈列室——收纳可用的软件器物、互动现象与思考手记，附各件作品的发布状态、核对依据与使用限制。"
   short_tagline: "个人陈列室"
   meta:
     site_description: "Frank Xue 的个人陈列室——可用的软件器物、互动现象、动画短片与思考手记。"
@@ -376,7 +376,7 @@ zh:
     layer1_kicker: "第一层 · 展签直觉"
     layer2_kicker: "第二层 · 亲手体验"
     layer3_kicker: "第三层 · 以下为研究室档案"
-    layer3_note: "以下进入研究室技术档案：实现取舍、验证依据、已知边界与源码链接。"
+    layer3_note: "以下进入研究室技术档案：实现取舍、验证依据、已知边界；项目源码公开时附有仓库链接。"
     threads_kicker: "所属策展暗线"
     resonance_heading: "顺着这条线索继续逛"
     paired_exhibit: "亲手试试关联展品"

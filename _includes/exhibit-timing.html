@@ -21,11 +21,11 @@
         <p class="lab-kicker">{{ g.layer1_kicker | escape }}</p>
         {% if zh %}
         <p class="timing-story__text">
-            如果校验程序一遇到错字符就立刻停下，猜对开头的那次尝试就会多花一点点时间。单看一次，这点差别会被电脑自身的背景抖动淹没；可如果把两类输入各计时十万次，画出两条耗时分布曲线，微小的偏移就会浮出水面。下面三组真实记录来自 <code>gm-crypto-rs</code> 的公开测量快照（<code>v1.2.0</code>，100K 采样）。
+            如果校验程序一遇到错字符就立刻停下，猜对开头的那次尝试就会多花一点点时间。单看一次，这点差别会被电脑自身的背景抖动淹没；可如果把两类输入各计时十万次，比较两条耗时分布，微小的偏移就会浮出水面。下面对照三组来自 <code>gm-crypto-rs</code> 公开测量快照（<code>v1.2.0</code>，100K 采样）的记录，并用示意图表现分布形态。
         </p>
         {% else %}
         <p class="timing-story__text">
-            If a program stops the instant a guess looks wrong, a closer guess takes a fraction of a microsecond longer. In a single run, ordinary computer noise buries that clue. Measure two classes of inputs 100,000 times and compare their timing curves, and a hidden shift can surface. The three cases below come from the published <code>gm-crypto-rs</code> measurement snapshot (<code>v1.2.0</code>, 100K samples).
+            If a program stops the instant a guess looks wrong, a closer guess takes a fraction of a microsecond longer. In a single run, ordinary computer noise buries that clue. Measure two classes of inputs 100,000 times and compare their timing distributions, and a hidden shift can surface. The three cases below pair figures from the published <code>gm-crypto-rs</code> measurement snapshot (<code>v1.2.0</code>, 100K samples) with illustrative distribution curves.
         </p>
         {% endif %}
     </section>

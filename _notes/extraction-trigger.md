@@ -37,11 +37,10 @@ something forces the question.
 The part worth writing down wasn't "leave it where it is" — that's a
 non-decision, indistinguishable from not having thought about it. It was
 drawing the boundary precisely enough to enforce, and naming the one
-exception instead of letting it stay implicit. This repository is private,
-so there's no line to click through the way there would be for a public one;
-what follows is quoted verbatim rather than paraphrased, because a paraphrase
-is the wrong thing to offer as evidence for a claim nobody can go check
-themselves:
+exception instead of letting it stay implicit. When this note was written,
+the repository was not public, so there was no public line to click through.
+What follows is quoted verbatim from the design record at that time rather
+than paraphrased:
 
 > `app/render` is the shared render core. `app/ui` and `explainer/` may
 > depend on it; nothing may depend back on `app/ui` or `explainer/`.

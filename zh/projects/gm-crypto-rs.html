@@ -223,7 +223,7 @@ summary_outcome: "在 CI 里对涉密路径做时序泄漏检查。"
         <ul class="audit-notes">
             <li>检查中设有一个刻意引入时序泄漏的负对照 <code>negative_control</code>，harness 必须检测到这处泄漏；否则，该项时序检查失败（
                 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/crates/gmcrypto-core/benches/timing_leaks.rs#L167" rel="noopener noreferrer">timing_leaks.rs:167 <span aria-hidden="true">&#8599;</span></a>）。</li>
-            <li>也说得老实：这套 harness 只能检测泄漏，并不能证明常量时间（
+            <li>结论边界：这套 harness 只能检测泄漏，并不能证明常量时间（
                 <a href="https://github.com/frankxue831/gm-crypto-rs/blob/v1.11.0/README.md#L76" rel="noopener noreferrer">README.md:76 <span aria-hidden="true">&#8599;</span></a>）。</li>
         </ul>
         <p>

@@ -1793,11 +1793,11 @@ end
 i18n_content = YAML.load_file(ROOT.join("_data/i18n.yml"))
 expected_identity = {
   "en" => {
-    "tagline" => "An open personal gallery — usable instruments, interactive phenomena, and working notes, kept with their evidence and limits in plain sight.",
+    "tagline" => "An open personal gallery — usable instruments, interactive phenomena, and working notes, with each piece's release status, evidence, and limits.",
     "short_tagline" => "Personal Gallery"
   },
   "zh" => {
-    "tagline" => "一间向好奇者敞开的个人陈列室——收纳可用的器物、可触碰的现象与思考手记，来处与边界皆写在明处。",
+    "tagline" => "一间个人陈列室——收纳可用的软件器物、互动现象与思考手记，附各件作品的发布状态、核对依据与使用限制。",
     "short_tagline" => "个人陈列室"
   }
 }.freeze
@@ -1852,13 +1852,13 @@ source_contracts = {
   # status is stated per project and that some work is private or pre-release,
   # and the featured case study's audit disclosure.
   "index.html" => ["Explore the collection", "Browse all notes",
-                   "Each studio dossier links to public source",
+                   "When a project's source is public, its studio dossier links to the repository",
                    "You do not need a technical background to look around",
                    "private local prototype",
                    "public pre-release",
                    "It has not been independently audited"],
   "zh/index.html" => ["步入陈列厅", "浏览全部笔记",
-                      "每份研究室档案都附有可公开查阅的源码链接",
+                      "项目源码公开时，研究室档案会附上链接",
                       "来这里不需要特定的专业背景",
                       "私有、本地原型",
                       "公开源码并处于预发布",

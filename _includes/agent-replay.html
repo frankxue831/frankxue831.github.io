@@ -132,8 +132,8 @@
                 {%- assign p02_08 = replay.sessions[1].steps[8].i -%}
                 {%- assign p05_16 = replay.sessions[4].steps[16].j -%}
                 <figure class="replay-fallback__fig">
-                    <img src="{{ replay.img_base | append: p01_00 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}00 号初始首页截图（960×640，右下角遮挡为事后脱敏所加）{% else %}Frame 00 initial 960×640 home screenshot (bottom-right mask added later for anonymization){% endif %}">
-                    <figcaption>{% if lang == 'zh' %}六场共用的初始首页画面（960 × 640；右下角遮挡为事后脱敏所加，当时会话收到的是原始画面）。{% else %}Shared initial 960 × 640 home screen across all six runs (bottom-right mask added later for anonymization; sessions saw the unmasked screen).{% endif %}</figcaption>
+                    <img src="{{ replay.img_base | append: p01_00 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}00 号初始首页截图（960×640），右侧作品柜处于合上状态{% else %}Frame 00 initial 960×640 home screenshot with the right-hand cabinet closed{% endif %}">
+                    <figcaption>{% if lang == 'zh' %}六场共用的初始首页画面（960 × 640）。截图发布前做了局部遮挡，并加上点击标记；当时会话收到的是原始画面。{% else %}Shared initial 960 × 640 home screen across all six runs. Screenshots were partially masked before publication, with click markers added; sessions saw the unmasked screen.{% endif %}</figcaption>
                 </figure>
                 <figure class="replay-fallback__fig">
                     <img src="{{ replay.img_base | append: p02_08 | relative_url }}" width="960" height="640" loading="lazy" alt="{% if lang == 'zh' %}P02 第 9 步操作前画面：RepoLens 实验手记标签栏{% else %}P02 before step 9: RepoLens memory experiment tabs{% endif %}">

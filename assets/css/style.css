@@ -2084,17 +2084,6 @@ body.lang-zh .hero__cta {
     color: var(--fg);
     margin-bottom: var(--space-6);
 }
-/* The rationale note under the contact list — a standalone paragraph after the
-   <dl> (own the GitHub-first stance), mono + muted to read as an aside. The
-   `.contact-intro` prefix outranks the `.contact-intro p` serif rule below
-   (same single-class specificity would otherwise let source order win). */
-.contact-intro .contact-direct__note {
-    font-family: var(--mono);
-    font-size: var(--text-sm);
-    line-height: 1.55;
-    color: var(--fg-muted);
-    margin-top: var(--space-6);
-}
 
 .contact-direct {
     margin-top: var(--space-8);

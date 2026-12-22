@@ -5,7 +5,7 @@ permalink: /notes/constant-time-warrant/
 lang: en
 alternate: /zh/notes/constant-time-warrant/
 description: "Constant-time claims are common in cryptographic libraries. Two artifacts do more to transfer warrant for a particular claim than explanation: a detector you can watch fire on purpose, and limits stated before anyone asks."
-excerpt: "Explaining constant-time execution is the easy part, and it isn't what a skeptical reader needs. What transfers warrant is a detector that must flag a deliberately introduced leak, and a caveat written before anyone asks for it."
+excerpt: "Explaining constant-time execution is the easy part, and it isn't enough when someone evaluates a specific implementation. What transfers warrant is a detector that must flag a deliberately introduced leak, and a caveat stated up front."
 ---
 
 > **Corrected 2026-10-12 (UTC):** the description of the CI timing check below now matches its actual scope and enforcement.
@@ -19,8 +19,8 @@ So when I needed to present that claim for
 [`gm-crypto-rs`]({{ '/projects/gm-crypto-rs/' | relative_url }}), a pure-Rust SM2/SM3/SM4
 SDK, the interesting question wasn't how to explain constant-time execution. Anyone who
 cares already knows what it means, and anyone who doesn't can find a better explanation than
-mine in thirty seconds. The question was how to transfer *warrant* — how to give a skeptical
-reader grounds to believe this particular claim about this particular code.
+mine in thirty seconds. The question was how to transfer *warrant* — how to give a first-time
+reader grounds to evaluate this particular claim about this particular code.
 
 Two artifacts do more work here than explanation.
 
@@ -66,7 +66,7 @@ harness demonstrably still detects the thing it is looking for."
 
 ## Do you know what it doesn't prove?
 
-The second thing a skeptical reader needs is the boundary of the claim, stated by the person
+The second thing a reader evaluating the library needs is the boundary of the claim, stated by the person
 making it. From the README:
 
 > The harness reports timing-leak detection events. **It does not prove constant-time.** Low

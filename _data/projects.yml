@@ -181,8 +181,8 @@
     en: "ManimSimpleRender turns a storyboard into a Manim video after checking its source citations. Watch three finished examples here. To try your own storyboard with the tagged version, clone the repository, check out the tag shown here, then follow the quick start from the install step."
     zh: "ManimSimpleRender 会先核对分镜脚本引用的源码，再渲染带旁白的 Manim 视频。可以先看站内的三段成片。要用这里标注的版本试做自己的脚本，克隆仓库后先切换到该 tag，再从入门指南的安装步骤开始。"
   limits:
-    en: "The public development branch lets an agent render scenes and inspect video artifacts. MSR-next explores a canvas inside a conversation. There is no verified public interface to create that canvas, read its state or update one part across two follow-up questions."
-    zh: "公开开发分支支持 Agent 渲染场景、检查视频产物。MSR-next 探索的是对话中的画布，目前没有经核实的公开接口能在聊天中创建画布、读取其状态，或在两次追问中局部更新画面。"
+    en: "The public development branch lets an agent render scenes and inspect video output. An interactive canvas inside a conversation is still in exploration. There is no verified public interface to create a canvas, read its state, or update part of the scene during follow-up questions."
+    zh: "公开开发分支支持 Agent 渲染场景、检查视频。对话中的交互画布仍在探索中。目前没有经核实的公开接口可供创建画布、读取状态或在追问时局部更新画面。"
   guide_url:
     en: "https://github.com/frankxue831/ManimSimpleRender/blob/v0.2.0/README.md#quick-start"
     zh: "https://github.com/frankxue831/ManimSimpleRender/blob/v0.2.0/README.md#quick-start"

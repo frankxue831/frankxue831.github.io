@@ -5,7 +5,7 @@ permalink: /notes/starting-a-notebook/
 lang: en
 alternate: /zh/notes/starting-a-notebook/
 description: "What this notebook is for: working notes with claims you can check, not polished announcements."
-excerpt: "A public engineering notebook earns its keep when each note carries one useful claim, a concrete decision, and enough evidence that a skeptical reader can verify both."
+excerpt: "A public engineering notebook is useful when each note carries one clear claim, a concrete decision, and enough evidence for a first-time reader to verify both."
 ---
 
 This section is a public engineering notebook. It is not a blog of announcements, and it is not a polished essay series. It is the place where a working decision gets written down while the trade-off is still sharp — so a later reader, including me, can see *what was claimed* and *what would falsify it*.
@@ -14,7 +14,7 @@ Put the most decision-relevant evidence first, then make its limits easy to find
 
 ## Why keep it public
 
-Private scratch is fine for thought that is still forming. A public note has a different job. It has to survive a cold reader who has not watched the work happen.
+Private scratch is fine for thought that is still forming. A public note serves a first-time reader who did not watch the work happen and needs the context and evidence in front of them.
 
 That means the note is not "what I learned today." It is a small, checkable argument: a claim about software that can be held next to code, a release decision, a gate, or a measurement. The constant-time [warrant note]({{ '/notes/constant-time-warrant/' | relative_url }}) is the template in reverse: the hard part is not defining constant-time; it is transferring warrant for a claim about *this* code. The notebook is for claims of that kind — smaller ones included.
 
@@ -45,10 +45,10 @@ If those three pieces are not there yet, the thought stays private until they ar
 
 ## A worked example
 
-The gm-crypto-rs line that skips crates.io versions is easy to misread as "lazy shipping." The records say something more specific, cycle by cycle: each skipped cycle changed no runtime output byte, and its own entry says why it merged without a published version. The gaps are listed under Evidence on the [case study]({{ '/projects/gm-crypto-rs/' | relative_url }}) and argued for in the releases note — including the gaps a reader can check on crates.io. The notebook is for that middle layer: not the version table alone, and not a vague essay on "shipping discipline," but the claim + the recorded reasons + the places to verify it.
+Why were several version numbers skipped? On crates.io, gm-crypto-rs has gaps in its version line. The records explain each cycle specifically: each skipped cycle changed no runtime output byte, and its own entry says why it merged without a published version. The gaps are listed under Evidence on the [case study]({{ '/projects/gm-crypto-rs/' | relative_url }}) and argued for in the releases note — including the gaps a reader can check on crates.io. The notebook is for that middle layer: not the version table alone, and not a vague essay on "shipping discipline," but the claim + the recorded reasons + the places to verify it.
 
 ## The promise to the reader
 
-Notes may be provisional. Numbers age; gates move; a private snapshot can become a public tag. What should not be provisional is the honesty of the frame: if something is a detection event rather than a proof, the note says so; if source is private, the note does not pretend a visitor can open it; if a release was skipped, the note does not call the work "unpublished" as if it were still coming.
+Notes may be provisional. Numbers age; gates move; a private snapshot can become a public tag. What stays consistent is stating the scope and limits directly: if something is a detection event rather than a proof, the note says so; if source is private, the note does not pretend a visitor can open it; if a release was skipped, the note does not call the work "unpublished" as if it were still coming.
 
 Write it down while it is still annoying. That is when the detail is sharp — and when a later, calmer edit can still keep the claim checkable.
