@@ -1,56 +1,74 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Codex, Claude Code, Devin, Cursor, and others) when working with code in this repository. It is the single source of project instructions; `CLAUDE.md` only imports it (`@AGENTS.md`). Edit this file, not `CLAUDE.md`.
+This is the single source of project instructions for coding agents. Edit this file to change those instructions. [CLAUDE.md](CLAUDE.md) imports it via `@AGENTS.md`.
 
 ## Repository
 
-Personal site for Frank Xue at https://www.frankxue.dev — a Jekyll static site deployed via GitHub Pages (custom domain via `CNAME`). No JS framework and no build step beyond Jekyll; interactivity is nine focused vanilla JavaScript files in `assets/js/` (approximately 1600 lines total: contents rail + glossary scroll-dismiss, command copy, project experiments, shared-404 locale handling, mobile nav, scroll reveal, home Mountain Study stage, theme toggle, and Explainer video captions) used purely as progressive enhancement — every page works with JavaScript disabled.
+[Frank Xue’s Personal Gallery](https://www.frankxue.dev/) is a bilingual Jekyll site on GitHub Pages. Jekyll is the only build step. Use handwritten CSS and vanilla JavaScript for progressive enhancement. Preserve readable content, working navigation and experiment fallbacks with JavaScript disabled.
 
 ## Commands
 
-```bash
-bundle install                # one-time, installs github-pages gem
-bundle exec jekyll serve      # http://localhost:4000, watches + rebuilds
-bundle exec jekyll build      # writes _site/ (also what gh-pages produces)
+Use Ruby 3.3 and Bundler 2.4.22 to match the [Site workflow](.github/workflows/site.yml). Run from the repository root. On macOS the validator needs a UTF-8 locale.
 
-# Post-build validator (the de-facto test harness; CI runs this on every push/PR).
-# The LC_ALL/LANG prefix is required on macOS so the script reads UTF-8 cleanly.
+```sh
+bundle install
+bundle exec jekyll doctor
+bundle exec jekyll build
 LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 ruby scripts/validate_site.rb
-ruby scripts/check_images.rb  # image budget check (also run by CI)
+ruby scripts/check_images.rb
 ```
 
-For a local illustrated notebook and project experiment check, run `node scripts/check_study.cjs` and `node scripts/check_labs.cjs` with the preview running and Playwright Chromium available. Set `BASE_URL` for a different preview port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. The Site workflow also runs both checks against the generated `_site/` after validation, keeping browser test dependencies outside the published site.
+The validator reads `_site/`. Rebuild after source changes. It checks metadata, language pairs, links, assets, CSP and rendered gallery content. Keep `README.md`, `AGENTS.md` and `CLAUDE.md` in the `exclude` list in `_config.yml`. Jekyll can interpret Liquid examples in Markdown code spans.
 
-No JS build and no unit-test or linter suite. The test harness is `scripts/validate_site.rb` — a post-build validator (metadata, hreflang/i18n parity, security headers, asset integrity) that CI runs after `jekyll doctor` and `jekyll build` on every push and PR (`.github/workflows/site.yml`), alongside `scripts/check_images.rb`. Deployment is automatic on push to `main`.
+Follow the [preview instructions](README.md#build-and-preview) and [browser setup](README.md#browser-and-release-checks) in the README. With a loopback server running, use both checks.
 
-Agent instruction files (`AGENTS.md`, `CLAUDE.md`) must stay in `_config.yml`'s `exclude:` list — Jekyll otherwise renders them as pages and runs Liquid over their code spans, which breaks the build.
+```sh
+node scripts/check_study.cjs
+node scripts/check_labs.cjs
+```
+
+Set `BASE_URL` for a different local port, `PLAYWRIGHT` for a local module path, or `CHROME` for a browser executable. Keep browser dependencies outside the site tree.
+
+Pull requests and pushes to `main` run the site checks and the [release comparison](.github/workflows/release-drift.yml). The latter warns on those events and runs in strict mode on scheduled and manual runs. To check releases locally, run `DRIFT_STRICT=1 ruby scripts/check_release_drift.rb` with network access. Report unverified lookups separately. A push to `main` triggers GitHub Pages publication, including for documentation changes.
 
 ## Architecture
 
 ### Bilingual structure (EN at root, ZH under `/zh/`)
 
-The site ships two parallel page trees that mirror each other one-for-one:
-
-- English pages live at the repo root (`index.html`, `about.html`, `projects.html`, `contact.html`, `projects/<slug>.html`).
-- Chinese pages live under `zh/` with the same filenames (`zh/index.html`, `zh/projects/<slug>.html`, …).
-
-Every page **must** declare `lang: en` or `lang: zh` and an `alternate:` URL pointing to its counterpart in the other language in front matter — `_includes/head.html` uses `alternate` to emit `hreflang` SEO tags, and `_includes/nav.html` uses it to decide whether to show the language switcher. The locale roots `/` and `/zh/` are special-cased to always mirror each other, so they don't need `alternate`. Pages without a counterpart (e.g. `404.html`) intentionally omit `alternate` so the switcher hides rather than 404.
-
-All UI strings (nav labels, footer text, language switcher) live in `_data/i18n.yml` keyed by `en` / `zh`. Includes resolve them with `site.data.i18n[page.lang]`. **Never** hardcode user-facing nav/footer strings in templates — add them to `i18n.yml`.
-
-When adding a new page: create the EN version, then the ZH mirror under `zh/`, then cross-link them with `alternate:` in both directions.
+- Give each page `lang: en` or `lang: zh`. Add the English page at the root and its Chinese mirror under `zh/`. Set reciprocal `alternate` URLs in front matter. [The head](_includes/head.html) uses them for `hreflang` and [the navigation](_includes/nav.html) uses them for the language switcher.
+- The homepages `/` and `/zh/` are paired automatically. The shared bilingual `404.html` intentionally omits `alternate`.
+- Keep shared navigation, footer and language labels in `_data/i18n.yml`, keyed by `en` and `zh`. Read them through `site.data.i18n[page.lang]`. Never hardcode them in a template.
+- Put both versions of each note in `_notes/` as `<slug>.md` and `<slug>.zh.md`. Set localized permalinks and reciprocal alternates. The Chinese note needs `locale: zh_CN` and the Chinese social image because the defaults for `zh/` do not apply here. Add the shared slug to `note_connections` in `_data/gallery.yml`, with its thread, paired exhibit and neighboring note. Both languages share `/feed.xml`.
 
 ### Layouts & includes
 
-Only one real layout (`_layouts/default.html`); `_layouts/page.html` is a thin wrapper that delegates. Pages directly use `layout: default`. The `<body>` class encodes both the page slug (`page--<slug>`) and the locale (`lang-en` / `lang-zh`) so CSS can target either.
+`_layouts/default.html` provides the shared page structure. The body classes `page--<slug>` and `lang-<locale>` derive from the URL and language. `_layouts/page.html` delegates to the default layout. `_layouts/note.html` also uses the default and resolves the note’s gallery connections.
+
+### Rotating the homepage
+
+For an existing exhibit, edit [`_data/gallery.yml`](_data/gallery.yml) once for both languages. The hero link and the lead card in **On Display** use the same exhibit. The **On view** panel lists project statuses in `_data/projects.yml` order.
+
+1. Set `pulse.featured_slug` to a slug in `exhibits`. Set `pulse.companion_slugs` to exactly three distinct existing slugs in display order, excluding the lead. Keep `pulse.updated_on` accurate and quoted.
+2. Verify that the lead opens its localized `url` and links to the first `related_notes` entry when present. Each companion’s title and action must open the same localized destination. The external `cipher-bench` entry uses `external: true` and points to the separately deployed `/gm-crypto-web/` site.
+3. Keep `instrument_slug: null` for the site-wide `agent-replays` exhibit. All other exhibits must name a project. The lead shows the paired project’s bilingual `home_caveat` from `project_layers` when supplied, falling back to its localized status. Preserve the independent-audit disclosure for `gm-crypto-rs` in both languages.
+4. Rebuild and validate. Check `/` and `/zh/` on narrow and wide screens. Tab through the cards in both directions and keep focus visible below the sticky header. Verify that in-page links still land on their targets.
+
+The Collection pages at `/projects/` and `/zh/projects/` render the exhibit catalog, the interactive `#workbench` via `_includes/work-bench.html`, and the project list. Keep the full catalog order independent of the homepage rotation.
 
 ### Project detail pages
 
-Each featured project has two HTML files: `projects/<slug>.html` (EN) and `zh/projects/<slug>.html` (ZH). Project copy is currently inlined into these pages — there is no collection or generator. gm-crypto-rs also has a release-history page pair (`projects/gm-crypto-rs-releases.html` → `/projects/gm-crypto-rs/releases/`, plus its ZH mirror); it is guarded separately in `scripts/validate_site.rb` and is not part of the six-section `case_study` skeleton. The `projects.html` index repeats short summaries that must stay in sync with the detail pages. The home page lists every project only in its Status panel (one status pill per project, validator-pinned) and features gm-crypto-rs in section (03), whose summary must also stay in sync with the case study.
+Keep the English and Chinese case studies in `projects/<slug>.html` and `zh/projects/<slug>.html` consistent with the Collection summaries. The bilingual gm-crypto-rs release history has separate templates (`projects/gm-crypto-rs-releases.html` and its Chinese mirror) and validator checks outside the case study structure.
 
-All four detail pages have six sections, enforced per page (both locales) by `scripts/validate_site.rb`'s `case_study` hash, with at least four **Cost:** (`代价：`) trade-off cues and per-page honest-status phrase guards. Three use the skeleton `What it is / The problem / Constraints & key decisions / Evidence / Next / What it isn't`; Explainer Engine leads with its videos: `Three examples to watch / From script to screen / What you can check / Decisions and trade-offs / Where it stands / Limits`. A new project page must be added to that hash, or it silently escapes the discipline.
+Register both locales of each new case study in the `case_study` hash in `scripts/validate_site.rb`. It checks six sections, at least four trade-off cues (`Cost:` or `代价：`) and project-specific status language. Keep `<h2>` headings out of `_includes/gallery-threshold.html` so the contents rail lists only the six case study sections.
 
-`_data/projects.yml` is the source of truth for project facts. It drives the home Status panel on `index.html` / `zh/index.html` and the work-list rendering on `projects.html` / `zh/projects.html` via `{% for project in site.data.projects %}`. Schema per entry: `slug`, `title`, bilingual `years.{en,zh}`, bilingual `tags.{en,zh}`, `status` + bilingual `status_label.{en,zh}`, `release`, `release_source` (`public_tag` / `public_main` / `private_main` / `local_tag`), optional bilingual `release_label.{en,zh}` (renames the Release row, e.g. Explainer Engine's "Tag" for a tag-only release), bilingual `snapshot_label.{en,zh}` (every non-`public_tag` entry), `repo_url`, `crate_url`, `docs_url`, `detail_url`, `zh_detail_url`, `public_source` (boolean — controls whether templates may render a "Source" link; it does not imply a release). `project-summary.html` renders a **Release** row (or its `release_label`) only for `public_tag`; every main-branch, private, or local working state renders a **Snapshot** row from `snapshot_label`.
+- Most projects follow `What it is / The problem / Constraints & key decisions / Evidence / Next / What it isn't`.
+- Explainer Engine follows `Three examples to watch / From script to screen / What you can check / Decisions and trade-offs / Where it stands / Limits`.
+
+Use [`_data/projects.yml`](_data/projects.yml) as the source of truth for project facts. Keep `slug`, `title`, bilingual `years` and `tags`, `status`, bilingual `status_label`, `release` and `release_source` in sync with the evidence. Check `repo_url`, `crate_url`, `docs_url`, `detail_url` and `zh_detail_url`.
+
+- `public_source` determines whether a Source link can be shown. Verify release evidence separately.
+- `_includes/project-summary.html` renders a Release row for `release_source: public_tag`. A bilingual `release_label` may rename that row, as for a tag-only release.
+- For `public_main`, `private_main` and `local_tag`, supply a bilingual `snapshot_label` for the Snapshot row.
 
 The bilingual task index at `/agents/` and `/zh/agents/` also reads project intent, purpose, limits, guide/trial URLs and labels, evidence, and feedback from this data. `/projects.json` exports the same records for direct use. Keep the stored fields visitor-public, use null for unavailable entry points, and update `checked_on` only when verifying the public evidence. The two SM3 guides use `_data/sm3_demo.yml` for the pinned example and expected output. Long-form case studies live in the page templates.
 
@@ -58,7 +76,7 @@ The bilingual RepoLens memory experiment uses `snapshot_commit`, `trial_url` and
 
 ### Design system
 
-`assets/css/style.css` is a single hand-written stylesheet (~4.5k lines, no preprocessor). Jekyll plugins are declared in the `Gemfile` `:jekyll_plugins` group: `github-pages` (umbrella), `jekyll-feed` (atom), `jekyll-seo-tag` (meta / OG / hreflang), `jekyll-sitemap`. All design tokens live in `:root` custom properties at the top: `--bg` / `--fg` / `--accent` for the Mountain Atelier palette, `--serif` / `--sans` / `--mono` for typography, `--space-*` for the spacing scale.
+Use the custom properties in `:root` in [`assets/css/style.css`](assets/css/style.css). The handwritten stylesheet uses `--bg`, `--fg` and `--accent` for the palette, `--serif`, `--sans` and `--mono` for typography, and `--space-*` for spacing. The Jekyll plugins are declared in `Gemfile` and configured in `_config.yml`.
 
 **Type system (updated by #119 / PR #120, Oct 2026; supersedes the hybrid split in `2026-05-17-home-page-readability-design.md`):** serif for identity and reading text, sans for UI, mono for metadata. Serif (`--serif`: EB Garamond → Noto Serif SC local fallback → Songti SC/STSong → SimSun → serif) covers the site mark, navigation, hero title and lede, section headings, and reading text in both EN and ZH: home preview paragraphs, work-list notes, project-detail paragraphs and lists, prose, notes and the contact intro. Sans (`--sans`: system stack) is for interface text: buttons, controls, tags and status. Mono (`--mono`: IBM Plex Mono) is for metadata and compact technical labels, including the uppercase home eyebrow. CJK glyphs fall through automatically via the font-family chain — do not split into separate stacks per locale. Open check (#124, from #119 item 11): ZH serif on real Windows may fall back to SimSun. If that reads badly, fix it with a better ZH serif fallback, or move all ZH text (titles and site mark included) to sans together. Never split ZH body and titles across serif and sans; #129 did that and was reverted in #133.
 
@@ -66,14 +84,25 @@ The aesthetic is **Mountain Atelier** (approved Dec 2026, documented in `docs/su
 
 ### Interactivity & the CSP envelope
 
-Interactivity is progressive enhancement: every page must work with JavaScript disabled, and there is no build step or framework. `_includes/head.html` ships a strict Content-Security-Policy via `<meta>` — `script-src 'self'` plus the **pinned sha256 hashes of the two inline scripts** (the pre-paint theme resolver + the motion gate); `style-src 'self'` (no inline styles); `connect-src 'self'` (no external fetch — analytics, CDNs, and remote data are blocked); `img-src 'self' data:`. `scripts/validate_site.rb` recomputes and pins those inline-script hashes, so any change to an inline script must be re-pinned there or the validator fails.
+Preserve progressive enhancement and the Content Security Policy in [`_includes/head.html`](_includes/head.html). Scripts, styles, fonts and connections are restricted to the same origin, with SHA-256 exceptions for the two inline scripts. Images also allow `data:`. Keep styles in the external stylesheet.
 
-When adding interactivity, reach for the lightest tool that fits, in this order:
+The first inline script resolves the theme before paint. The second handles motion and the homepage study layout and image preload. If either changes, update its hash in the CSP in `head.html`. The validator recomputes both hashes from the generated homepage.
+
+Choose the lightest interaction that meets the requirement, in this order.
 
 1. **CSS only** — hover/affordance states, transitions, reveals (all gated by `prefers-reduced-motion`).
 2. **Native HTML** — `<details>` (audit drawer and `.atelier-note` project disclosures), the Popover API (glossary, with scroll auto-dismiss progressively enhanced in `contents.js`), `@view-transition` (cross-document fade). Declarative, works with zero JS, no new CSP hash.
-3. **A small vanilla-JS IIFE** in `assets/js/` — only when 1–2 can't do it. The nine files are `contents.js` (contents rail + glossary scroll-dismiss), `copy.js` (command copy), `labs.js` (SM3 and citation experiments), `locale-404.js` (shared-404 locale handling), `main.js` (mobile nav), `reveal.js` (scroll reveal + instant hash/above-fold reveal), `study.js` (home Mountain Study stage: cabinet, day/night crossfade, header overlay, reversible notebook transition and four illustrated experiments), `theme.js` (theme toggle), and `video-captions.js` (Explainer captions below the video). External `.js` is governed by `script-src 'self'` and needs no hash.
-4. **A new inline script** — last resort; add its sha256 to the CSP in `head.html` (the validator pins it).
+3. **A small vanilla-JS IIFE** in `assets/js/`. Load it only on pages that need it. Same-origin external scripts need no CSP hash.
+4. **A new inline script** only as a last resort. Update the CSP and the validator’s expected script count together.
+
+[`_layouts/default.html`](_layouts/default.html) loads `main.js`, `theme.js` and `reveal.js` globally. It selects the other scripts by page.
+
+- `study.js` runs the homepage study and illustrated notebook. `grok-relay.js` runs on the homepages and the six-agent note. The note also loads `replay.js`.
+- `labs.js` supports the SM3 and citation experiments, the timing exhibit and the Collection workbench.
+- `contents.js`, `copy.js` and `video-captions.js` handle the contents rail and glossary, command copying and video captions respectively.
+- The shared 404 loads `locale-404.js` directly.
+
+When scripts change, check the page-specific loading rules in `scripts/validate_site.rb`. Both colophons report the script count and approximate line count, which the validator checks against the built files.
 
 External CDNs, web fonts, and analytics are out — fonts are self-hosted and `connect-src` is `'self'`.
 
@@ -104,6 +133,6 @@ When the user asks to update a project page, verify the public release state (e.
 - Public email is intentionally omitted from the site (see comment in `_config.yml`). Don't add `mailto:` links or restore `email:` without an explicit ask — the config comment lists the touchpoints to update if it ever comes back.
 - The footer / hero / contact templates assume the no-email state; check those four files together if the user does ask to restore it.
 - `permalink: pretty` is set globally, so internal links should use trailing-slash paths (`/projects/gm-crypto-rs/`, not `.html`).
-- `projects.html` is a deliberately unfiltered `{% for %}` list ("a short, honest list" at the current 4-project scale). Don't add filter/sort/search UI unless the list outgrows ~5 entries — and if it does, it must be progressive enhancement (works with JS off), tokens only, no framework.
-- Terminal pages (`notes`, `contact`, `projects`) carry an onward `preview__link--section` CTA so reading doesn't dead-end — mirrors the home-page section CTAs. `scripts/validate_site.rb` guards presence on notes/contact; keep the pattern when editing these pages.
+- Keep the project list on both Collection pages unfiltered at its current size. Only consider filtering, sorting or search when it grows beyond about five entries. Preserve access without JavaScript, use existing tokens and avoid frameworks.
+- Keep the onward `preview__link--section` links on notes, contact, Collection and colophon pages. Check both languages.
 - **ZH parity rule (2026-08 audit): claims-parity, native voice.** Disclosures, hedges, limitations, numbers, and framing stance must match EN exactly; register and phrasing stay natively Chinese, and ZH may keep explanatory glosses EN doesn't need. The ZH terminology of record lives as a header comment in `_data/i18n.yml` — use it, and extend it when a new term starts recurring. Avoid future-promising hedges (暂时 / 尚未 / 等…再) where EN states present fact ("today").
