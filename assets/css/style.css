@@ -9377,6 +9377,14 @@ html:not(.no-js) .grok-relay-nojs {
     display: grid;
     gap: var(--space-6);
 }
+/* Keep gallery focus below the header. Leave anchor jumps to their target margins. */
+html:has(
+    .page--home :is(.hero, .section) :is(a:not([href^="#"]), summary):focus-visible,
+    .collection-exhibits a:focus-visible
+) {
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--header-h) + var(--space-4));
+}
 .gallery-card {
     display: flex;
     flex-direction: column;
@@ -9480,6 +9488,7 @@ body.lang-zh .gallery-card__text {
     transition: color var(--dur-fast) var(--ease);
 }
 .gallery-card__caveat a:hover,
+.gallery-card__caveat a:focus-visible,
 .gallery-card__quiet:hover,
 .gallery-card__quiet:focus-visible {
     color: var(--accent);
