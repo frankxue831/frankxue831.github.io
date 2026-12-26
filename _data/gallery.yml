@@ -6,6 +6,8 @@
 pulse:
   updated_on: "2026-12-22"
   featured_slug: "timing-trace"
+  # Three distinct exhibits in display order, excluding featured_slug.
+  companion_slugs: [bit-flip, memory, short-films]
   label:
     en: "Recently placed"
     zh: "近期陈列"
@@ -276,6 +278,10 @@ exhibits:
 project_layers:
   gm-crypto-rs:
     thread: identity
+    # Other instruments use their localized status_label from projects.yml.
+    home_caveat:
+      en: "It has not been independently audited."
+      zh: "这个库没有经过独立审计。"
     layer1_title:
       en: "Why this piece is in the room"
       zh: "这件器物为何陈列于此"

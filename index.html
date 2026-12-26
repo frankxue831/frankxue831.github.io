@@ -40,9 +40,9 @@ alternate: /zh/
 
         <aside class="hero-proof" aria-label="On view in the gallery">
             {% if pulse_exhibit %}
-            <a class="hero-proof__pulse" href="{{ pulse_exhibit.url.en | relative_url }}">
+            <a class="hero-proof__pulse" href="{{ pulse_exhibit.url.en | relative_url }}"{% if pulse_exhibit.external %} rel="noopener noreferrer"{% endif %}>
                 <span class="hero-proof__pulse-kicker">{{ gallery.pulse.label.en }} · {{ gallery.pulse.updated_on }}</span>
-                <span class="hero-proof__pulse-title">{{ pulse_exhibit.title.en }} <span aria-hidden="true">→</span></span>
+                <span class="hero-proof__pulse-title">{{ pulse_exhibit.title.en }} <span aria-hidden="true">{% if pulse_exhibit.external %}↗{% else %}→{% endif %}</span></span>
             </a>
             {% endif %}
 
@@ -73,7 +73,7 @@ alternate: /zh/
                         </span>
                     </a>
                 </li>
-                {% if project.slug == 'gm-crypto-rs' %}{% include tool-row.html variant='proof' parent='gm-crypto-rs' lang='en' %}{% endif %}
+                {% include tool-row.html variant='proof' parent=project.slug lang='en' %}
                 {% endfor %}
             </ul>
 
@@ -95,7 +95,7 @@ alternate: /zh/
     </header>
 
     {% assign lead_exhibit = pulse_exhibit | default: gallery.exhibits.first %}
-    {% assign featured = projects | where: 'slug', 'gm-crypto-rs' | first %}
+    {% assign instrument = projects | where: 'slug', lead_exhibit.instrument_slug | first %}
     <div class="gallery-showcase">
         <article class="gallery-card gallery-card--lead reveal">
             <div class="gallery-card__visual">
@@ -105,23 +105,29 @@ alternate: /zh/
                 <p class="gallery-card__kicker">{{ lead_exhibit.medium.en }}</p>
                 <h3 class="gallery-card__title">{{ lead_exhibit.title.en }}</h3>
                 <p class="gallery-card__text">{{ lead_exhibit.question.en }}</p>
+                {% if lead_exhibit.instrument_slug and instrument %}
+                {% assign caveat = gallery.project_layers[instrument.slug].home_caveat.en %}
                 <p class="gallery-card__caveat">
-                    Paired with <a href="{{ featured.detail_url | relative_url }}">gm-crypto-rs</a> (<a href="{{ featured.crate_url }}" rel="noopener noreferrer">gmcrypto-core</a> on crates.io). It has not been independently audited.
+                    Paired with <a href="{{ instrument.detail_url | relative_url }}">{{ instrument.title | escape }}</a>
+                    {%- if instrument.crate_url %} (<a href="{{ instrument.crate_url | escape }}" rel="noopener noreferrer">{{ instrument.crate_url | split: '/' | last | escape }}</a> on crates.io){% endif %}
+                    {%- if caveat %}. {{ caveat | escape }}{% else %} · {{ instrument.status_label.en | escape }}{% endif %}
                 </p>
+                {% endif %}
                 <div class="gallery-card__actions">
-                    <a class="atelier-btn" href="{{ lead_exhibit.url.en | relative_url }}">
+                    <a class="atelier-btn" href="{{ lead_exhibit.url.en | relative_url }}"{% if lead_exhibit.external %} rel="noopener noreferrer"{% endif %}>
                         <span>{{ lead_exhibit.action_label.en }}</span>
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">{% if lead_exhibit.external %}↗{% else %}→{% endif %}</span>
                     </a>
-                    {% assign lead_note_slug = lead_exhibit.related_notes.first | default: 'byte-identity' %}
+                    {% assign lead_note_slug = lead_exhibit.related_notes.first %}
+                    {% if lead_note_slug %}
                     <a class="gallery-card__quiet" href="{{ '/notes/' | append: lead_note_slug | append: '/' | relative_url }}">Read the paired note →</a>
+                    {% endif %}
                 </div>
             </div>
         </article>
 
         <div class="gallery-grid">
-            {% assign companion_slugs = "bit-flip,memory,short-films" | split: "," %}
-            {% for slug in companion_slugs %}
+            {% for slug in gallery.pulse.companion_slugs %}
             {% assign item = gallery.exhibits | where: 'slug', slug | first %}
             {% if item %}
             <article class="gallery-card reveal">
@@ -130,11 +136,11 @@ alternate: /zh/
                     {% include exhibit-motif.html motif=item.motif %}
                 </div>
                 <h3 class="gallery-card__title">
-                    <a href="{{ item.url.en | relative_url }}">{{ item.title.en }}</a>
+                    <a href="{{ item.url.en | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>{{ item.title.en }}</a>
                 </h3>
                 <p class="gallery-card__text">{{ item.question.en }}</p>
-                <a class="gallery-card__link" href="{{ item.url.en | relative_url }}">
-                    {{ item.action_label.en }} <span aria-hidden="true">→</span>
+                <a class="gallery-card__link" href="{{ item.url.en | relative_url }}"{% if item.external %} rel="noopener noreferrer"{% endif %}>
+                    {{ item.action_label.en }} <span aria-hidden="true">{% if item.external %}↗{% else %}→{% endif %}</span>
                 </a>
             </article>
             {% endif %}

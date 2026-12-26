@@ -9377,6 +9377,11 @@ html:not(.no-js) .grok-relay-nojs {
     display: grid;
     gap: var(--space-6);
 }
+/* Keep keyboard focus in view as it moves between the home panel and gallery. */
+html:has(.hero-proof a:focus-visible, .gallery-showcase a:focus-visible) {
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--header-h) + var(--space-4));
+}
 .gallery-card {
     display: flex;
     flex-direction: column;
