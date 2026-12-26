@@ -39,16 +39,17 @@ ruby scripts/check_images.rb
 ```
 
 To preview the generated `_site/` at [127.0.0.1:4000](http://127.0.0.1:4000/),
-serve it with Python 3. Rebuild after editing source files.
+serve it with Python 3.
 
 ```sh
 python3 -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
-For automatic rebuilds while previewing, run `bundle exec jekyll build --watch`
-in another terminal. The project lockfile omits WEBrick, so
-`bundle exec jekyll serve` does not work under Ruby 3.3, and `--watch` keeps
-production URLs intact in `_site/` for validation.
+After editing a file, leave the server running and rerun
+`bundle exec jekyll build` in another terminal. Refresh the page when the
+build finishes. With the locked dependencies, `build --watch` can overwrite
+`_site/assets/css/style.css` on rebuild. On Ruby 3.3, `bundle exec jekyll serve`
+requires WEBrick, which the project lockfile omits.
 
 ## Browser and release checks
 
