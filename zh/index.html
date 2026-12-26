@@ -106,11 +106,11 @@ alternate: /
                 <h3 class="gallery-card__title">{{ lead_exhibit.title.zh }}</h3>
                 <p class="gallery-card__text">{{ lead_exhibit.question.zh }}</p>
                 {% if lead_exhibit.instrument_slug and instrument %}
-                {% assign caveat = gallery.project_layers[instrument.slug].home_caveat.zh %}
+                {% assign caveat = gallery.project_layers[instrument.slug].home_caveat.zh | strip %}
                 <p class="gallery-card__caveat">
                     关联器物：<a href="{{ instrument.zh_detail_url | relative_url }}">{{ instrument.title | escape }}</a>
                     {%- if instrument.crate_url %}（核心 crate <a href="{{ instrument.crate_url | escape }}" rel="noopener noreferrer">{{ instrument.crate_url | split: '/' | last | escape }}</a> 已发布于 crates.io）{% endif %}
-                    {%- if caveat %}。{{ caveat | escape }}{% else %} · {{ instrument.status_label.zh | escape }}{% endif %}
+                    {%- if caveat != '' %}。{{ caveat | escape }}{% else %} · {{ instrument.status_label.zh | escape }}{% endif %}
                 </p>
                 {% endif %}
                 <div class="gallery-card__actions">

@@ -122,7 +122,7 @@ exhibits:
     url:
       en: "/notes/six-agents-in-the-study/"
       zh: "/zh/notes/six-agents-in-the-study/"
-    instrument_slug: repolens-rs
+    instrument_slug: null  # The visits cover the study as a whole.
     related_notes:
       - starting-a-notebook
 

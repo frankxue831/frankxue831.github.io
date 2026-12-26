@@ -2224,6 +2224,22 @@ if css_path.exist?
 end
 
 # --- Personal Gallery curatorial schema & standalone timing-trace exhibit ---
+def check_external_exhibit(html, item, lang, relative, failures, lead: false)
+  return unless item && item["external"]
+
+  url = item.dig("url", lang)
+  links = html.scan(%r{<a\b[^>]*>.*?</a>}m).select { |link| anchor_urls(link) == [url] }
+  safe = links.all? do |link|
+    rel = link[/\A<a\b[^>]*\srel=["']([^"']*)["']/, 1].to_s.split
+    rel.include?("noopener") && rel.include?("noreferrer")
+  end
+  # Both pulse and lead action carry an arrow. Other cards have a plain title and an action.
+  actions = lead ? links : links.last(1)
+  unless links.size == 2 && safe && actions.all? { |link| link.include?("↗") }
+    record(failures, "#{relative}: external exhibit #{item['slug']} needs two protected links and ↗ on each action")
+  end
+end
+
 gallery_path = ROOT.join("_data/gallery.yml")
 if !gallery_path.exist?
   record(failures, "_data/gallery.yml: missing curatorial catalog")
@@ -2244,8 +2260,23 @@ else
   end
 
   instruments = PROJECTS.to_h { |project| [project["slug"], project] }
+  home_caveats = {}
+  (gallery["project_layers"] || {}).each do |slug, layer|
+    next unless layer.is_a?(Hash) && layer.key?("home_caveat")
+    caveat = layer["home_caveat"]
+    if caveat.is_a?(Hash) && %w[en zh].all? { |lang| caveat[lang].is_a?(String) && caveat[lang].match?(/[^[:space:]]/) }
+      home_caveats[slug] = caveat.slice("en", "zh").transform_values(&:strip)
+    else
+      record(failures, "_data/gallery.yml: project_layers.#{slug}.home_caveat needs nonempty strings for en and zh")
+    end
+  end
+
   Array(gallery["exhibits"]).each do |item|
-    unless instruments.key?(item["instrument_slug"])
+    if item["slug"] == "agent-replays"
+      unless item.key?("instrument_slug") && item["instrument_slug"].nil?
+        record(failures, "_data/gallery.yml: site-wide exhibit agent-replays requires instrument_slug: null")
+      end
+    elsif !instruments.key?(item["instrument_slug"])
       record(failures, "_data/gallery.yml: exhibit #{item['slug']} has unknown instrument_slug #{item['instrument_slug'].inspect}")
     end
     %w[en zh].each do |lang|
@@ -2253,6 +2284,10 @@ else
       if url.empty?
         record(failures, "_data/gallery.yml: exhibit #{item['slug']} missing url.#{lang}")
         next
+      end
+      external = url.match?(%r{\Ahttps?://[^/?#\s]}i)
+      unless (external || url.match?(%r{\A/(?!/)})) && item.fetch("external", false) == external
+        record(failures, "_data/gallery.yml: exhibit #{item['slug']} external flag does not match url.#{lang}")
       end
       target = generated_target_for(url)
       if target.is_a?(String) && !SITE.join(target).exist?
@@ -2287,7 +2322,7 @@ else
       record(failures, "#{relative}: hero pulse kicker #{pulse_kicker.inspect} missing label #{expected_label.inspect} or date #{expected_date.inspect}")
     end
     audit = lang == "zh" ? "这个库没有经过独立审计" : "It has not been independently audited"
-    unless gallery.dig("project_layers", "gm-crypto-rs", "home_caveat", lang).to_s.include?(audit)
+    unless home_caveats.dig("gm-crypto-rs", lang).to_s.include?(audit)
       record(failures, "_data/gallery.yml: missing gm-crypto-rs audit disclosure (#{lang})")
     end
     if (lead = exhibits[featured_slug])
@@ -2300,17 +2335,22 @@ else
       unless anchor_urls(pulse) == [url] && anchor_urls(actions) == [url, note_url].compact
         record(failures, "#{relative}: pulse, lead action or paired note does not match #{featured_slug}")
       end
+      check_external_exhibit(pulse + actions, lead, lang, relative, failures, lead: true)
       if (instrument = instruments[lead["instrument_slug"]])
         pairing = card[%r{<p class="gallery-card__caveat">(.*?)</p>}m, 1].to_s
+        decoded = CGI.unescapeHTML(pairing)
         detail = instrument[lang == "zh" ? "zh_detail_url" : "detail_url"]
         unless anchor_urls(pairing) == [detail, instrument["crate_url"]].compact &&
-               CGI.unescapeHTML(pairing).include?(">#{instrument['title']}</a>")
+               decoded.include?(">#{instrument['title']}</a>")
           record(failures, "#{relative}: incorrect instrument links or title for #{featured_slug}")
         end
-        caveat = gallery.dig("project_layers", instrument["slug"], "home_caveat", lang) || instrument.dig("status_label", lang)
-        unless CGI.unescapeHTML(pairing).include?(caveat.to_s) && pairing.include?(audit) == (instrument["slug"] == "gm-crypto-rs")
+        caveat = home_caveats.dig(instrument["slug"], lang) || instrument.dig("status_label", lang)
+        unless caveat.is_a?(String) && caveat.match?(/[^[:space:]]/) && decoded.include?(caveat) &&
+               decoded.include?(audit) == (instrument["slug"] == "gm-crypto-rs")
           record(failures, "#{relative}: incorrect disclosure for #{instrument['slug']}")
         end
+      elsif card.include?("gallery-card__caveat")
+        record(failures, "#{relative}: unexpected instrument pairing for #{featured_slug}")
       end
     end
     grid = html[%r{<div class="gallery-grid">(.*?)</div>\s*</div>}m, 1].to_s
@@ -2318,6 +2358,9 @@ else
     expected_urls = Array(companions).map { |slug| exhibits.dig(slug, "url", lang) }
     unless cards.size == 3 && cards.map { |item| anchor_urls(item) } == expected_urls.map { |url| [url, url] }
       record(failures, "#{relative}: companion titles and actions must link to #{companions.inspect} in order")
+    end
+    cards.zip(Array(companions)).each do |card, slug|
+      check_external_exhibit(card, exhibits[slug], lang, relative, failures)
     end
     threads_html = html[%r{<div class="gallery-threads">(.*?)</div>}m, 1].to_s
     thread_count = threads_html.scan(/<article class="thread-card">/).length
@@ -2330,6 +2373,9 @@ else
     "zh/projects/index.html" => "/zh/exhibits/timing-trace/" }.each do |relative, timing_href|
     html = read_file(SITE.join(relative), failures)
     next if html.empty?
+    lang = relative.start_with?("zh/") ? "zh" : "en"
+    cards = html.scan(%r{<article class="gallery-card\b.*?</article>}m).join
+    exhibits.each_value { |item| check_external_exhibit(cards, item, lang, relative, failures) }
     record(failures, "#{relative}: missing Collection Hall specimen workbench (#workBench)") unless html.include?(%(id="workBench"))
     panel_count = html.scan(/class="workbench__panel /).length
     record(failures, "#{relative}: expected 4 workbench panels, found #{panel_count}") unless panel_count == 4
