@@ -34,7 +34,7 @@ Run these commands from the repository root.
 bundle install
 bundle exec jekyll doctor
 bundle exec jekyll build
-LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 ruby scripts/validate_site.rb
+ruby scripts/validate_site.rb
 ruby scripts/check_images.rb
 ```
 
@@ -45,8 +45,10 @@ serve it with Python 3. Rebuild after editing source files.
 python3 -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
-For automatic rebuilds, use `bundle exec jekyll serve` if your environment
-provides WEBrick. The project lockfile does not include WEBrick.
+For automatic rebuilds while previewing, run `bundle exec jekyll build --watch`
+in another terminal. The project lockfile omits WEBrick, so
+`bundle exec jekyll serve` does not work under Ruby 3.3, and `--watch` keeps
+production URLs intact in `_site/` for validation.
 
 ## Browser and release checks
 
@@ -64,6 +66,9 @@ export BASE_URL=http://127.0.0.1:4000/
 node scripts/check_study.cjs
 node scripts/check_labs.cjs
 ```
+
+On Linux, pass `--with-deps` to `playwright install` if Chromium system
+libraries are not already installed.
 
 To compare published versions and example pins with GitHub and crates.io,
 run `DRIFT_STRICT=1 ruby scripts/check_release_drift.rb`. This check needs

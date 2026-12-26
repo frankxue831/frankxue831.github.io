@@ -8,13 +8,13 @@ This is the single source of project instructions for coding agents. Edit this f
 
 ## Commands
 
-Use Ruby 3.3 and Bundler 2.4.22 to match the [Site workflow](.github/workflows/site.yml). Run from the repository root. On macOS the validator needs a UTF-8 locale.
+Use Ruby 3.3 and Bundler 2.4.22 to match the [Site workflow](.github/workflows/site.yml). Run from the repository root.
 
 ```sh
 bundle install
 bundle exec jekyll doctor
 bundle exec jekyll build
-LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 ruby scripts/validate_site.rb
+ruby scripts/validate_site.rb
 ruby scripts/check_images.rb
 ```
 
@@ -38,11 +38,11 @@ Pull requests and pushes to `main` run the site checks and the [release comparis
 - Give each page `lang: en` or `lang: zh`. Add the English page at the root and its Chinese mirror under `zh/`. Set reciprocal `alternate` URLs in front matter. [The head](_includes/head.html) uses them for `hreflang` and [the navigation](_includes/nav.html) uses them for the language switcher.
 - The homepages `/` and `/zh/` are paired automatically. The shared bilingual `404.html` intentionally omits `alternate`.
 - Keep shared navigation, footer and language labels in `_data/i18n.yml`, keyed by `en` and `zh`. Read them through `site.data.i18n[page.lang]`. Never hardcode them in a template.
-- Put both versions of each note in `_notes/` as `<slug>.md` and `<slug>.zh.md`. Set localized permalinks and reciprocal alternates. The Chinese note needs `locale: zh_CN` and the Chinese social image because the defaults for `zh/` do not apply here. Add the shared slug to `note_connections` in `_data/gallery.yml`, with its thread, paired exhibit and neighboring note. Both languages share `/feed.xml`.
+- Put both versions of each note in `_notes/` as `<slug>.md` and `<slug>.zh.md`. Set localized permalinks and reciprocal alternates. The Chinese note needs `locale: zh_CN` and the Chinese social image because the defaults for `zh/` do not apply here. Add the shared slug to `note_connections` in `_data/gallery.yml`, with its thread, bilingual `question`, paired exhibit and neighboring note. Both languages share `/feed.xml`.
 
 ### Layouts & includes
 
-`_layouts/default.html` provides the shared page structure. The body classes `page--<slug>` and `lang-<locale>` derive from the URL and language. `_layouts/page.html` delegates to the default layout. `_layouts/note.html` also uses the default and resolves the note’s gallery connections.
+`_layouts/default.html` provides the shared page structure. The body classes `page--<slug>` and `lang-<lang>` (`lang-en` / `lang-zh`) derive from the URL and language. `_layouts/page.html` delegates to the default layout. `_layouts/note.html` also uses the default and resolves the note’s gallery connections.
 
 ### Rotating the homepage
 
@@ -59,7 +59,7 @@ The Collection pages at `/projects/` and `/zh/projects/` render the exhibit cata
 
 Keep the English and Chinese case studies in `projects/<slug>.html` and `zh/projects/<slug>.html` consistent with the Collection summaries. The bilingual gm-crypto-rs release history has separate templates (`projects/gm-crypto-rs-releases.html` and its Chinese mirror) and validator checks outside the case study structure.
 
-Register both locales of each new case study in the `case_study` hash in `scripts/validate_site.rb`. It checks six sections, at least four trade-off cues (`Cost:` or `代价：`) and project-specific status language. Keep `<h2>` headings out of `_includes/gallery-threshold.html` so the contents rail lists only the six case study sections.
+Register both locales of each new case study in `project_pages` and the `case_study` hash in `scripts/validate_site.rb`. It checks six sections, at least four trade-off cues (`Cost:` or `代价：`) and project-specific status language. Keep `<h2>` headings out of `_includes/gallery-threshold.html` so the contents rail lists only the six case study sections.
 
 - Most projects follow `What it is / The problem / Constraints & key decisions / Evidence / Next / What it isn't`.
 - Explainer Engine follows `Three examples to watch / From script to screen / What you can check / Decisions and trade-offs / Where it stands / Limits`.
@@ -134,5 +134,5 @@ When the user asks to update a project page, verify the public release state (e.
 - The footer / hero / contact templates assume the no-email state; check those four files together if the user does ask to restore it.
 - `permalink: pretty` is set globally, so internal links should use trailing-slash paths (`/projects/gm-crypto-rs/`, not `.html`).
 - Keep the project list on both Collection pages unfiltered at its current size. Only consider filtering, sorting or search when it grows beyond about five entries. Preserve access without JavaScript, use existing tokens and avoid frameworks.
-- Keep the onward `preview__link--section` links on notes, contact, Collection and colophon pages. Check both languages.
+- Keep the onward `preview__link--section` links on notes, about, contact, Collection and colophon pages. Check both languages.
 - **ZH parity rule (2026-08 audit): claims-parity, native voice.** Disclosures, hedges, limitations, numbers, and framing stance must match EN exactly; register and phrasing stay natively Chinese, and ZH may keep explanatory glosses EN doesn't need. The ZH terminology of record lives as a header comment in `_data/i18n.yml` — use it, and extend it when a new term starts recurring. Avoid future-promising hedges (暂时 / 尚未 / 等…再) where EN states present fact ("today").
